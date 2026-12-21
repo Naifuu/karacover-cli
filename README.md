@@ -1,4 +1,4 @@
-# karacover
+# karacover CLI
 
 **From link to ready-made karaoke version.**
 
@@ -43,6 +43,15 @@ karacover run "https://youtu.be/<id>"
 ## Install
 
 **Tested on:** Windows with an NVIDIA RTX GPU (PyTorch CUDA 12.8 build), end to end on two songs. On macOS, only the imports and the lyrics lookup were checked; the GPU stages were not run there.
+
+**Get the code:**
+
+```bash
+git clone https://github.com/Naifuu/karacover-cli.git
+cd karacover-cli
+```
+
+The command it installs is `karacover`.
 
 **You need:**
 - **Python 3.10+.**

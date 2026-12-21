@@ -23,6 +23,10 @@ dependencies = [
 # torch / torchaudio are intentionally not listed: install the CUDA build first (see README),
 # otherwise pip pulls a CPU-only wheel.
 
+[project.urls]
+Homepage = "https://github.com/Naifuu/karacover-cli"
+Issues = "https://github.com/Naifuu/karacover-cli/issues"
+
 [project.scripts]
 karacover = "karacover.cli:main"
 
