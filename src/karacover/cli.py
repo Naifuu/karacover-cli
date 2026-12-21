@@ -1,0 +1,159 @@
+"""karacover — From link to ready-made karaoke version.
+
+  karacover run URL                              full pipeline: finds the lyrics itself (resumes where it left off)
+  karacover run URL --artist A --title T         ... when the song is identified wrong
+  karacover run URL --lyrics lyrics.txt          ... with your own lyrics, used as is
+  karacover run URL --from subs                  redo from a stage (e.g. after editing timing.json)
+  karacover status URL|JOB_DIR                   show stage progress and the check report
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+from . import __version__
+from .util import Job, KaraokeError, log
+
+STAGES = ["download", "prepare", "separate", "lyrics", "verify", "align", "check", "subs", "render"]
+
+
+def video_id_from(url: str) -> str | None:
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", url)
+    return m.group(1) if m else None
+
+
+def job_for(target: str, work: Path) -> Job:
+    p = Path(target)
+    if p.is_dir() and (p / "job.json").exists():
+        return Job.load(p)
+    vid = video_id_from(target)
+    d = work / (vid or re.sub(r"\W+", "_", target)[-40:])
+    if (d / "job.json").exists():
+        job = Job.load(d)
+        job.url = job.url or target
+        return job
+    d.mkdir(parents=True, exist_ok=True)
+    job = Job(dir=str(d), url=target, video_id=vid or "")
+    job.save()
+    return job
+
+
+def lyrics_changed(job: Job, a: argparse.Namespace) -> bool:
+    """Did --lyrics, --artist or --title change since the lyrics stage ran?"""
+    if a.lyrics:
+        old = job.f("lyrics.source.txt") if job.f("lyrics.source.txt").exists() else job.f("lyrics.txt")
+        return a.lyrics.exists() and (not old.exists() or a.lyrics.read_bytes() != old.read_bytes())
+    song = json.loads(job.f("song.json").read_text(encoding="utf-8")) if job.f("song.json").exists() else {}
+    hint = song.get("hint", {})
+    return bool(a.artist and a.artist != hint.get("artist") or a.title and a.title != hint.get("title"))
+
+
+def cmd_run(a: argparse.Namespace) -> int:
+    job = job_for(a.target, a.work)
+    if a.title:
+        job.title = a.title
+    if a.artist:
+        job.artist = a.artist
+    if a.subtitle is not None:
+        job.subtitle = a.subtitle
+    job.save()
+    if a.from_stage:
+        job.reset_from(STAGES, a.from_stage)
+        if STAGES.index(a.from_stage) <= STAGES.index("separate"):
+            job.beat = None  # instrumental changes -> re-estimate tempo
+    # changing trim, lyrics or the song invalidates downstream stages
+    if (a.start is not None or a.end is not None) and "prepare" in job.done:
+        job.reset_from(STAGES, "prepare")
+    if "lyrics" in job.done and lyrics_changed(job, a):
+        job.reset_from(STAGES, "lyrics")
+    log(f"job: {job.path}")
+
+    from . import align, check, download, lyrics, prepare, render, separate, subs, verify
+
+    runners = {
+        "download": lambda: download.stage(job),
+        "prepare": lambda: prepare.stage(job, a.start, a.end, a.trim),
+        "separate": lambda: separate.stage(job, a.sep_model, a.model_dir),
+        "lyrics": lambda: lyrics.stage(job, a.lyrics, a.artist, a.title),
+        "verify": lambda: verify.stage(job, a.verify_model),
+        "align": lambda: align.stage(job, a.align_model),
+        "check": lambda: check.stage(job, autofix=not a.no_autofix),
+        "subs": lambda: subs.stage(job, a.font),
+        "render": lambda: render.stage(job, a.out),
+    }
+    last = STAGES.index(a.to_stage) if a.to_stage else len(STAGES) - 1
+    for name in STAGES[:last + 1]:
+        if name in job.done:
+            continue
+        t = time.time()
+        log(f"== {name}")
+        job.reset_from(STAGES, name)  # a stage that runs again makes everything after it stale
+        result = runners[name]()
+        job.mark(name)
+        log(f"   {name} done in {time.time() - t:.0f}s")
+        if name == "render":
+            log(f"OK: {result}")
+    if (job.f("check_report.md")).exists() and "Still suspicious\n\n- none" not in job.f("check_report.md").read_text(encoding="utf-8"):
+        log(f"note: review {job.f('check_report.md')}; fix {job.f('timing.json')} and rerun with --from subs")
+    return 0
+
+
+def cmd_status(a: argparse.Namespace) -> int:
+    job = job_for(a.target, a.work)
+    print(f"job:   {job.path}\ntitle: {job.artist} - {job.title}\ntrim:  {job.start:.2f} -> {job.end}")
+    for s in STAGES:
+        print(f"  [{'x' if s in job.done else ' '}] {s}")
+    rep = job.f("check_report.md")
+    if rep.exists():
+        print("\n" + rep.read_text(encoding="utf-8"))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="karacover", description="From link to ready-made karaoke version.")
+    p.add_argument("--version", action="version", version=f"karacover {__version__}")
+    p.add_argument("--work", type=Path, default=Path("work"), help="folder for job data (default: ./work)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    r = sub.add_parser("run", help="run (or resume) the pipeline for a URL or job folder")
+    r.add_argument("target", help="YouTube URL or an existing job folder")
+    r.add_argument("--lyrics", type=Path,
+                   help="your own lyrics, one sung line per line; used as is (no fetch, no verify)")
+    r.add_argument("--out", type=Path, help="output .mp4 (default: '<title> - KARAOKE.mp4' in cwd)")
+    r.add_argument("--title", help="song title: for the intro card and the lyrics search")
+    r.add_argument("--artist", help="original artist: for the intro card and the lyrics search")
+    r.add_argument("--subtitle", help="third line of the intro card (e.g. 'acoustic cover')")
+    r.add_argument("--start", type=float, help="trim start in seconds (source time)")
+    r.add_argument("--end", type=float, help="trim end in seconds (source time)")
+    r.add_argument("--trim", choices=["auto", "none"], default="auto",
+                   help="auto = drop leading/trailing near-silence only (default)")
+    r.add_argument("--sep-model", default="model_bs_roformer_ep_317_sdr_12.9755.ckpt")
+    r.add_argument("--model-dir", type=Path, default=Path.home() / ".cache" / "karacover" / "models")
+    r.add_argument("--verify-model", default="medium.en", help="whisper model for the vocal transcript (verify)")
+    r.add_argument("--align-model", default="medium.en", help="whisper model for alignment")
+    r.add_argument("--no-autofix", action="store_true", help="report timing problems but don't fix them")
+    r.add_argument("--font", help="bold .ttf to use (default: Segoe UI Bold / Arial Bold / DejaVu Sans Bold)")
+    r.add_argument("--from", dest="from_stage", choices=STAGES, help="redo this stage and everything after it")
+    r.add_argument("--to", dest="to_stage", choices=STAGES, help="stop after this stage")
+    r.set_defaults(func=cmd_run)
+
+    s = sub.add_parser("status", help="show stage progress and timing report")
+    s.add_argument("target")
+    s.set_defaults(func=cmd_status)
+
+    a = p.parse_args(argv)
+    try:
+        return a.func(a)
+    except KaraokeError as e:
+        log(f"ERROR: {e}")
+        return 1
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

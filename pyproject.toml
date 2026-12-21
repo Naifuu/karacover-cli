@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "karacover"
+version = "0.1.0"
+description = "From link to ready-made karaoke version. YouTube performance in, karaoke practice video out: vocals removed, animated lyrics, bouncing ball."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "numpy",
+    "pillow",
+    "yt-dlp",
+    "stable-ts",
+    "audio-separator",
+    "onnxruntime",
+    "audioread",
+    "requests",        # lyrics: LRCLIB
+]
+# torch / torchaudio are intentionally not listed: install the CUDA build first (see README),
+# otherwise pip pulls a CPU-only wheel.
+
+[project.scripts]
+karacover = "karacover.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

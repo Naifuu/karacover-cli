@@ -1,0 +1,113 @@
+# Breaking points
+
+These are the places where the pipeline can fail, needs a judgement call, or isn't automated yet. The list is roughly in pipeline order. Each entry says what happens today and what would fix it.
+
+**Status legend:**
+- **OK:** handled automatically
+- **PARTIAL:** handled in common cases, needs manual input otherwise
+- **TBD:** not solved yet
+
+---
+
+## 1. Lyrics source — PARTIAL
+- **Today:** the `lyrics` stage finds the lyrics itself.
+  - **Song:** parsed from the yt-dlp metadata: `track`/`artist`, title patterns such as "Artist - Song (cover) | Performer" and "Performer - Song (Artist cover)", "Original song by …" in the description. The version type (cover, acoustic, live, remix…) comes from the title and tags.
+  - **Confirmed** with an LRCLIB search, which also gives the canonical artist and title. Karaoke and tribute re-recordings ("In the Style of …") are skipped, and when the title names the artist, a result by anyone else is rejected. Saved as `song.json`.
+  - **Lyrics:** LRCLIB only. If it doesn't have the song, pass `--lyrics FILE`.
+  - **Cleaning:** `[Verse]`/`[Chorus]` tags, backing vocals in `(parentheses)` and LRC timestamps are removed.
+- **Manual override:** `--lyrics FILE` is used as is; `verify` is skipped.
+- **Wrong song:** pass `--artist/--title`. `verify` fails loudly when the lyrics barely match the performance.
+- **Not handled:**
+  - songs that LRCLIB doesn't have (originals, unreleased songs, many non-English songs)
+  - non-English songs: found, but `verify` and `align` are English-only (see 6)
+- **Line breaks matter:** they decide which words appear on screen together. Official line breaks are kept.
+
+## 2. Lyrics vs. the actual performance — PARTIAL
+- **The problem:** covers and live versions drift from the official lyrics. Singers skip backing echoes, add words ("deny, *I* love the guy"), change words, or repeat hooks.
+- **In practice it's small.** On both test songs the official lyrics were effectively what was sung. The only real changes in the hand-made *Criminal* video were 2 backing echoes in brackets, which the lyrics cleanup now strips.
+- **Today:** the official lyrics are the backbone and go on screen **as is**. The `verify` stage is a checker only:
+  - **Transcript:** stable-ts on `vocals.wav`, `vad=True`, **no lyrics prompt**, cached in `transcript.json`.
+  - **Wrong-song guard:** stops if under 50 % of the lyrics' distinct words are heard anywhere in the vocals.
+  - **Report:** `verify_report.md` lists where Whisper heard something else, with time and confidence. Most entries are mishearings.
+  - **Unsung words** show up after alignment in `check_report.md` as squeezed or silent words.
+- **Tried and dropped:** letting the transcript decide the sung structure, i.e. drop unheard lines, insert unmatched transcript text, apply word edits. Singing transcription has roughly one mistake per line, so on *Criminal* this deleted the first verse and inserted mishearings ("handgun gun gun gun") and hums as lyrics. A lyrics `initial_prompt` made it worse: Whisper returned nothing for 0–30 s and 36–61 s.
+- **Still open:** applying a reported difference needs a human (edit `lyrics.official.txt`, or pass `--lyrics FILE`). A safe automatic rule would be to drop a line only when Whisper hears nothing **and** the vocal stem is silent where alignment put it.
+
+## 3. YouTube download — PARTIAL
+- **HTTP 403 on one stream** (seen: video OK, audio 403). **Handled:** the fallback downloads video and audio separately and merges them.
+- **"n challenge solving failed":** yt-dlp needs a JS runtime for YouTube's challenges. Downloads usually still work, but some formats may be missing. **Fix:** install a supported runtime (see the yt-dlp EJS wiki).
+- **Not handled:**
+  - age-restricted or private videos (would need cookies)
+  - region blocks
+  - live streams
+  - playlists (always ignored)
+
+## 3b. Title card metadata — PARTIAL
+- **The problem:** the defaults come from YouTube metadata (`track`/`artist`, or else `title`/`uploader`). Cover uploads rarely fill `track`, so the card shows the raw video title, e.g. "artist name - song title (cover) | performer name".
+- **Today:** pass `--artist/--title/--subtitle`.
+- **Would need:** parsing of common cover title patterns ("Artist - Song (cover) | Performer") into song, original artist and performer.
+
+## 4. Trimming — PARTIAL
+- **Handled:** `--trim auto` removes only leading and trailing near-silence.
+- **Not detected:**
+  - spoken intros, station idents or logos with audio (song 1 had 8.9 s of speech plus a jingle)
+  - applause and outro chatter
+  - **final-chord pitfall:** a short burst after a fade can be the *last chord*, which must be kept (song 1)
+- **Today:** pass `--start/--end` after checking the job's `audio.wav` or the source.
+- **Would need:** speech/music classification (e.g. a VAD on the vocal stem combined with energy on the instrumental) and applause detection.
+
+## 5. Vocal separation — PARTIAL
+- **Quality:** BS-RoFormer is strong, but there is bleed both ways.
+  - Guitar leaks into the vocal stem and shows up as "voiced" regions with no words.
+  - Faint vocals can remain in the instrumental.
+- **Backing vocals:** removed along with the lead. Karaoke-specific models keep them (`mel_band_roformer_karaoke_*`, `bs_roformer_karaoke_*`); not wired in yet.
+- **Environment:** installing `audio-separator` can silently replace CUDA torch with a CPU build. Always install with the torch constraint from the README.
+  - On CPU, separation takes many minutes instead of about 75 s; the stage logs a warning.
+- **Undeclared dependencies:** `audio-separator` 0.49.x doesn't declare `onnxruntime` or `audioread`. They're listed in `pyproject.toml`.
+- **Web services:** vocalremover.org and similar sites rate-limit by IP and block VPNs, so they're unusable for automation.
+
+## 6. Word alignment — PARTIAL
+- **Model:** forced alignment with Whisper `medium.en` via stable-ts on the vocal stem.
+- **Failure modes seen on real songs:**
+  1. **Held phrase-final note dragged across the next gap.** e.g. a word placed at 60–61 s that was actually held 52.7–56.3 s. **Auto-fix:** snap it onto the vocals right after the previous word.
+  2. **Word dropped into wordless vocalising** (humming, oohs), up to 10 s late. **Auto-fix:** same as above.
+  3. **Unsung words squeezed to 0 s.** **Auto-fix:** spread them evenly within the line, or flag them if alone.
+  4. **Last line of the song** squeezed and pushed past the audio end.
+- **When the auto-fixes guess wrong:** `check_report.md` lists every fix and every remaining warning. Edit `timing.json` and run with `--from subs`.
+- **Language:** English only for now (`language="en"`, `.en` models).
+- **Model download:** `large-v3` (2.9 GB) failed its SHA256 check once; `medium.en` is the default and enough for alignment.
+
+## 7. Wordless vocal sections — PARTIAL
+- **Today:** hums and "mmm" parts with no lyrics get the "♪ instrumental ♪" card, if the gap is at least 5 s.
+- **Ideas:** label them "♪ hum ♪" or show the hummed syllable, using voiced-region detection from the check stage.
+
+## 8. Tempo / count-in — PARTIAL
+- **Today:** the beat period comes from autocorrelating the instrumental, limited to 75–180 BPM. It got 158 and 92 BPM on the two test songs.
+- **Can be wrong:**
+  - half or double tempo (octave errors)
+  - rubato or free-time intros, which have no steady beat
+- **Fix:** if the count-in feels off, set `beat` in `job.json` and run `--from subs`. A `--bpm` flag would be easy to add.
+
+## 9. Fonts — PARTIAL
+- **Default font:** Segoe UI Bold on Windows; Arial Bold or DejaVu Sans Bold elsewhere. Override with `--font`.
+- **Why it's copied:** the file goes into the job's `fonts/` folder so libass loads it quickly. Fonts aren't bundled with the repo (licensing).
+- **Width measurement:** the ball positions are measured with PIL using libass's sizing rule (winAscent+winDescent). Fonts with unusual metrics may shift the ball slightly.
+
+## 10. Source video content — PARTIAL
+- **The problem:** burned-in graphics (lower thirds, station logos) collide with lyrics.
+- **Today:** the centred layout plus blur avoid this.
+- **Not handled:** vertical or other non-16:9 sources. The output is always 1920x1080 and these would be stretched.
+- **Would need:** blurred-fill letterboxing.
+
+## 11. Render — OK
+- **Format:** H.264 High 4.1, yuv420p, AAC, faststart and about 3.5 Mbps.
+- **Playback:** works in the YouTube and Telegram players when sent as a *video*.
+- **Speed:** about 5 minutes for a 4-minute song on CPU x264.
+- **Possible speed-up:** NVENC (`h264_nvenc`).
+
+## 12. Non-interactive use (bot / GUI) — TBD
+- **The gap:** everything above that needs judgement (trim points, timing fixes, lyrics checks) currently means editing files and re-running.
+- **A bot or GUI would need:**
+  - a review step showing `check_report.md` plus preview frames
+  - simple controls (nudge a line, set start/end, pick a BPM)
+  - a job queue (separation and alignment are GPU-bound)
