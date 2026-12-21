@@ -8,7 +8,7 @@ from __future__ import annotations
 from .song import similar
 from .util import log
 
-UA = {"User-Agent": "karacover/0.1 (https://github.com/Naifuu/karacover)"}
+UA = {"User-Agent": "karacover/0.1 (https://github.com/Naifuu/karacover-cli)"}
 TIMEOUT = 20
 
 
