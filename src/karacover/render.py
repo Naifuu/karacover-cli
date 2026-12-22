@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .util import Job, log, need, run, slug
+from .util import Job, log, need, run, slug, video_size
 
 W, H = 1920, 1080
 # The video is the backdrop: blurred (cheaply, at quarter size) and darkened so the lyrics stand out.
@@ -14,11 +14,26 @@ FIT = (f"scale={W // 4}:{H // 4}:force_original_aspect_ratio=decrease:force_divi
        f"gblur=sigma=5,scale=iw*4:ih*4,eq=brightness=-0.20:saturation=0.6")
 FILL = (f"scale={W // 4}:{H // 4}:force_original_aspect_ratio=increase,crop={W // 4}:{H // 4},setsar=1,"
         f"gblur=sigma=14,scale={W}:{H}:flags=bicubic,eq=brightness=-0.32:saturation=0.5")
+# A 16:9 source (within 1%) needs no fill: the fitted layer alone, scaled to exactly W x H. For an exact
+# 16:9 source this is the same scale FIT picks, so the output matches the fit+fill graph.
+FULL = (f"scale={W // 4}:{H // 4},setsar=1,"
+        f"gblur=sigma=5,scale=iw*4:ih*4,eq=brightness=-0.20:saturation=0.6")
 
 
-def video_filter(subs: str | None = "ass=karaoke.ass:fontsdir=fonts") -> str:
-    """filter_complex for input 0's video -> [v]: fill + fitted backdrop, then the karaoke subtitles."""
+def is_16_9(size: tuple[int, int] | None) -> bool:
+    if not size or not size[0] or not size[1]:
+        return False
+    return abs((size[0] / size[1]) / (W / H) - 1) <= 0.01
+
+
+def video_filter(subs: str | None = "ass=karaoke.ass:fontsdir=fonts", size: tuple[int, int] | None = None) -> str:
+    """filter_complex for input 0's video -> [v]: backdrop, then the karaoke subtitles.
+
+    size is the source's display size. A 16:9 source gets only the fitted layer; anything else
+    (or an unknown size) gets the fill + fitted layers."""
     tail = f",{subs}" if subs else ""
+    if is_16_9(size):
+        return f"[0:v]{FULL},setsar=1{tail}[v]"
     return (f"[0:v]split[f][b];[f]{FILL}[fill];[b]{FIT}[fit];"
             f"[fill][fit]overlay=(W-w)/2:(H-h)/2,setsar=1{tail}[v]")
 
@@ -35,7 +50,8 @@ def stage(job: Job, out: Path | None, crf: int = 21, maxrate: str = "3500k") -> 
     if dur:
         cmd += ["-t", f"{dur:.3f}"]
     # ffmpeg runs inside the job dir so the ass filter only sees relative paths (no escaping issues)
-    cmd += ["-i", "source.mkv", "-i", "instrumental.wav", "-filter_complex", video_filter(),
+    cmd += ["-i", "source.mkv", "-i", "instrumental.wav", "-filter_complex",
+            video_filter(size=video_size(job.path / "source.mkv")),
             "-map", "[v]", "-map", "1:a",
             "-r", f"{fps:g}", "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-level", "4.1",
             "-crf", str(crf), "-maxrate", maxrate, "-bufsize", "7000k", "-pix_fmt", "yuv420p",

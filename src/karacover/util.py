@@ -63,6 +63,18 @@ def video_fps(path: Path) -> float:
     raise KaraokeError(f"no video stream in {path}")
 
 
+def video_size(path: Path) -> tuple[int, int]:
+    """Display size (width corrected by the sample aspect ratio, height) of the first video stream."""
+    for s in ffprobe(path)["streams"]:
+        if s.get("codec_type") == "video":
+            w, h = int(s["width"]), int(s["height"])
+            num, _, den = (s.get("sample_aspect_ratio") or "1:1").partition(":")
+            if num.isdigit() and den.isdigit() and int(num) and int(den):
+                w = round(w * int(num) / int(den))
+            return w, h
+    raise KaraokeError(f"no video stream in {path}")
+
+
 def duration(path: Path) -> float:
     return float(ffprobe(path)["format"]["duration"])
 
