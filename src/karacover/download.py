@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from .util import Job, KaraokeError, log, need, python, run
+from .util import Job, KaraokeError, last_error, log, need, python, run
 
 def _ytdlp() -> list[str]:
     try:
@@ -28,29 +28,66 @@ _TRANSIENT = re.compile(r"HTTP Error (?:403|429|5\d\d)|unable to download video 
                         r"|timed out|remote end closed|incompleteread", re.I)
 
 
-def _transient(stderr: str) -> str:
+def _transient(output: str) -> str:
     """Short reason if the yt-dlp error looks transient, else ''."""
-    m = _TRANSIENT.search(stderr or "")
+    m = _TRANSIENT.search(output or "")
     return m.group(0) if m else ""
 
 
+def _failed_format(output: str, args: list[str]) -> str:
+    """Which format was downloading when yt-dlp failed, e.g. 'audio format 251' ('' if unknown)."""
+    picked = re.findall(r"Downloading \d+ format\(s\): (\S+)", output)
+    ids = picked[-1].split("+") if picked else []
+    if not ids:
+        return ""
+    fid = ids[0]
+    dests = re.findall(r"Destination: (.+)", output)
+    if len(ids) > 1 and dests:
+        fid = next((i for i in ids if re.search(rf"\.f?{re.escape(i)}\.", dests[-1])), ids[-1])
+    if len(ids) == 2:  # bv+ba: video first, audio second
+        kind = "video" if fid == ids[0] else "audio"
+    else:
+        sel = args[args.index("-f") + 1] if "-f" in args else ""
+        kind = "audio" if sel.startswith("ba") else "video" if sel.startswith("bv") else ""
+    return f"{kind} format {fid}".strip()
+
+
+def _run_ytdlp(args: list[str], env: dict) -> tuple[int, str]:
+    """Run yt-dlp, echo its output live, and return (exit code, output)."""
+    p = subprocess.Popen(YTDLP + args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    chunks = []
+    while chunk := p.stdout.read1(65536):
+        chunks.append(chunk)
+        out = getattr(sys.stdout, "buffer", None)  # stdout may be replaced by a text-only stream
+        out.write(chunk) if out else sys.stdout.write(chunk.decode("utf-8", "replace"))
+        sys.stdout.flush()
+    return p.wait(), b"".join(chunks).decode("utf-8", "replace")
+
+
 def fetch(args: list[str]) -> None:
-    """Run yt-dlp; on a transient error, run it again (fresh extraction) after RETRY_DELAYS."""
+    """Run yt-dlp; on a transient error, run it again (fresh extraction) after RETRY_DELAYS.
+
+    On failure the KaraokeError's first line names the cause, e.g. 'yt-dlp: HTTP Error 403: Forbidden on
+    audio format 251', so the bot can show it."""
     env = dict(os.environ, MSYS_NO_PATHCONV="1", PYTHONIOENCODING="utf-8")
     for attempt in range(len(RETRY_DELAYS) + 1):
-        # stdout (progress) streams through; stderr is captured to classify the error, then echoed
-        p = subprocess.run(YTDLP + args, env=env, stderr=subprocess.PIPE, text=True, encoding="utf-8",
-                           errors="replace")
-        if p.stderr:
-            sys.stderr.write(p.stderr)
-        if p.returncode == 0:
+        code, output = _run_ytdlp(args, env)
+        if code == 0:
             return
-        reason = _transient(p.stderr)
+        reason = _transient(output)
         if not reason or attempt == len(RETRY_DELAYS):
-            raise KaraokeError(f"yt-dlp failed ({p.returncode}): {' '.join(args[:4])} ...\n{p.stderr[-2000:]}")
+            cause = last_error(output) or f"exit code {code}"
+            where = _failed_format(output, args)
+            raise KaraokeError(f"yt-dlp: {cause}{' on ' + where if where else ''}\n"
+                               f"{' '.join(args[:4])} ...\n{output[-2000:]}")
         delay = RETRY_DELAYS[attempt]
         log(f"yt-dlp: {reason}; retry {attempt + 1}/{len(RETRY_DELAYS)} in {delay}s")
         time.sleep(delay)
+
+
+# Fallback audio selectors, in order. The merged fetch used plain 'ba' (often opus 251); if that format 403s,
+# try m4a (140) first rather than the same 251 again, then any audio.
+AUDIO_FALLBACK = ("ba[ext=m4a]", "ba")
 
 
 def metadata(url: str) -> dict:
@@ -81,8 +118,18 @@ def download(job: Job) -> None:
     for f in job.path.glob("source.*"):
         f.unlink()
     fetch(["-f", "bv*", "-o", tmpl, job.url])
-    fetch(["-f", "ba", "-o", tmpl, job.url])
-    parts = sorted(job.path.glob("dl.*"))
+    have = set(job.path.glob("dl.*"))
+    for i, sel in enumerate(AUDIO_FALLBACK):
+        try:
+            fetch(["-f", sel, "-o", tmpl, job.url])
+            break
+        except KaraokeError as e:
+            for d in set(job.path.glob("dl.*")) - have:  # drop partial audio files
+                d.unlink()
+            if i == len(AUDIO_FALLBACK) - 1:
+                raise
+            log(f"audio '{sel}' failed ({str(e).splitlines()[0]}); trying '{AUDIO_FALLBACK[i + 1]}'")
+    parts = sorted(p for p in job.path.glob("dl.*") if p.suffix not in (".part", ".ytdl"))
     vids = [p for p in parts if p.suffix in (".mp4", ".webm", ".mkv")]
     if len(parts) < 2 or not vids:
         raise KaraokeError("could not fetch both video and audio streams")
