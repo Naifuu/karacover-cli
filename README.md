@@ -12,7 +12,7 @@ karacover run "https://youtu.be/<id>"
 
 **What you get:** a 1080p H.264/AAC MP4 with fast start, so it streams in most web and chat players. It has:
 - **Audio:** the original performance with the **vocals removed**.
-- **Background:** the video blurred and darkened, so the lyrics are the focus.
+- **Background:** the video blurred and darkened, so the lyrics are the focus. Square or vertical videos keep their shape, with blurred fill at the sides instead of black bars.
 - **Centred lyrics:** upcoming lines are previewed below, and each word fills in gold as it's sung.
 - **Bouncing ball:** lands on every word at the moment it's sung.
 - **Count-in:** after each pause, the ball bounces on the beat before the line starts.
