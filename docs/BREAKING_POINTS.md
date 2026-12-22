@@ -34,7 +34,7 @@ These are the places where the pipeline can fail, needs a judgement call, or isn
 - **Still open:** applying a reported difference needs a human (edit `lyrics.official.txt`, or pass `--lyrics FILE`). A safe automatic rule would be to drop a line only when Whisper hears nothing **and** the vocal stem is silent where alignment put it.
 
 ## 3. YouTube download — PARTIAL
-- **HTTP 403 on one stream** (seen: video OK, audio 403). **Handled:** the fallback downloads video and audio separately and merges them.
+- **HTTP 403 on one stream** (seen: video OK, audio 403). **Handled:** each yt-dlp call retries transient errors (403/429/5xx, dropped connection) up to 3 attempts, 3 s then 10 s apart; if the merged fetch still fails, the fallback downloads video and audio separately and merges them.
 - **"n challenge solving failed":** yt-dlp needs a JS runtime for YouTube's challenges. Downloads usually still work, but some formats may be missing. **Fix:** install a supported runtime (see the yt-dlp EJS wiki).
 - **Not handled:**
   - age-restricted or private videos (would need cookies)
