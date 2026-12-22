@@ -96,8 +96,8 @@ These are the places where the pipeline can fail, needs a judgement call, or isn
 ## 10. Source video content — PARTIAL
 - **The problem:** burned-in graphics (lower thirds, station logos) collide with lyrics.
 - **Today:** the centred layout plus blur avoid this.
-- **Not handled:** vertical or other non-16:9 sources. The output is always 1920x1080 and these would be stretched.
-- **Would need:** blurred-fill letterboxing.
+- **Non-16:9 sources** (square album art, vertical phone video): handled. The video is fitted into the 1920x1080 frame without stretching, and the empty sides are filled with a heavier-blurred, darker, cropped copy of the same video, as YouTube does.
+- **Not handled:** sources with black bars burned into the picture: the bars are treated as part of the image.
 
 ## 11. Render — OK
 - **Format:** H.264 High 4.1, yuv420p, AAC, faststart and about 3.5 Mbps.
