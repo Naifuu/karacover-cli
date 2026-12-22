@@ -34,8 +34,20 @@ def run(cmd: list[str], cwd: Path | None = None, capture: bool = False) -> subpr
     p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=capture, text=capture)
     if p.returncode != 0:
         err = (p.stderr or "")[-2000:] if capture else ""
-        raise KaraokeError(f"command failed ({p.returncode}): {' '.join(cmd[:6])} ...\n{err}")
+        cause = last_error(err)
+        raise KaraokeError(f"{cause + ' — ' if cause else ''}command failed ({p.returncode}): "
+                           f"{' '.join(cmd[:6])} ...\n{err}")
     return p
+
+
+def last_error(output: str) -> str:
+    """The last 'ERROR: ...' line of a tool's output, shortened to the cause ('' if none)."""
+    lines = [ln.strip() for ln in (output or "").splitlines() if ln.strip().startswith("ERROR:")]
+    if not lines:
+        return ""
+    msg = lines[-1][len("ERROR:"):].strip()
+    m = re.search(r"HTTP Error \d+.*", msg)  # "unable to download video data: HTTP Error 403: Forbidden"
+    return m.group(0) if m else msg
 
 
 def ffprobe(path: Path) -> dict:
