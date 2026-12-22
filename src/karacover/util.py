@@ -14,8 +14,27 @@ from pathlib import Path
 import numpy as np
 
 
+def utf8_stdio() -> None:
+    """Make stdout/stderr UTF-8 with errors='replace'.
+
+    On Windows a piped stdout (e.g. under the bot worker) defaults to cp1252, and printing a Cyrillic title
+    raised UnicodeEncodeError. Streams without reconfigure() (test doubles) are left alone."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure:
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def log(msg: str) -> None:
-    print(f"[karacover {time.strftime('%H:%M:%S')}] {msg}", flush=True)
+    line = f"[karacover {time.strftime('%H:%M:%S')}] {msg}"
+    try:
+        print(line, flush=True)
+    except UnicodeEncodeError:  # stdout still has a narrow encoding: degrade the characters, never crash
+        enc = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(line.encode(enc, "replace").decode(enc), flush=True)
 
 
 class KaraokeError(RuntimeError):
@@ -31,7 +50,8 @@ def need(tool: str) -> str:
 
 def run(cmd: list[str], cwd: Path | None = None, capture: bool = False) -> subprocess.CompletedProcess:
     env = dict(os.environ, MSYS_NO_PATHCONV="1", PYTHONIOENCODING="utf-8")
-    p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=capture, text=capture)
+    p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=capture, text=capture,
+                       encoding="utf-8" if capture else None, errors="replace" if capture else None)
     if p.returncode != 0:
         err = (p.stderr or "")[-2000:] if capture else ""
         cause = last_error(err)
