@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 from . import __version__
-from .util import Job, KaraokeError, log
+from .util import Job, KaraokeError, log, utf8_stdio
 
 STAGES = ["download", "prepare", "separate", "lyrics", "verify", "align", "check", "subs", "render"]
 
@@ -114,6 +114,7 @@ def cmd_status(a: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_stdio()
     p = argparse.ArgumentParser(prog="karacover", description="From link to ready-made karaoke version.")
     p.add_argument("--version", action="version", version=f"karacover {__version__}")
     p.add_argument("--work", type=Path, default=Path("work"), help="folder for job data (default: ./work)")
