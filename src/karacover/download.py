@@ -2,6 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
+import re
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 from .util import Job, KaraokeError, log, need, python, run
@@ -17,6 +22,36 @@ def _ytdlp() -> list[str]:
 
 YTDLP = _ytdlp()
 
+# Waits before attempt 2 and 3. Signed googlevideo URLs 403 at random; a fresh yt-dlp run re-extracts them.
+RETRY_DELAYS = (3, 10)
+_TRANSIENT = re.compile(r"HTTP Error (?:403|429|5\d\d)|unable to download video data|connection reset"
+                        r"|timed out|remote end closed|incompleteread", re.I)
+
+
+def _transient(stderr: str) -> str:
+    """Short reason if the yt-dlp error looks transient, else ''."""
+    m = _TRANSIENT.search(stderr or "")
+    return m.group(0) if m else ""
+
+
+def fetch(args: list[str]) -> None:
+    """Run yt-dlp; on a transient error, run it again (fresh extraction) after RETRY_DELAYS."""
+    env = dict(os.environ, MSYS_NO_PATHCONV="1", PYTHONIOENCODING="utf-8")
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        # stdout (progress) streams through; stderr is captured to classify the error, then echoed
+        p = subprocess.run(YTDLP + args, env=env, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                           errors="replace")
+        if p.stderr:
+            sys.stderr.write(p.stderr)
+        if p.returncode == 0:
+            return
+        reason = _transient(p.stderr)
+        if not reason or attempt == len(RETRY_DELAYS):
+            raise KaraokeError(f"yt-dlp failed ({p.returncode}): {' '.join(args[:4])} ...\n{p.stderr[-2000:]}")
+        delay = RETRY_DELAYS[attempt]
+        log(f"yt-dlp: {reason}; retry {attempt + 1}/{len(RETRY_DELAYS)} in {delay}s")
+        time.sleep(delay)
+
 
 def metadata(url: str) -> dict:
     p = run(YTDLP + ["--dump-single-json", "--skip-download", url], capture=True)
@@ -30,7 +65,7 @@ def download(job: Job) -> None:
     tmpl = str(job.f("dl.%(format_id)s.%(ext)s"))
     try:
         # normal path: best video + best audio merged by yt-dlp
-        run(YTDLP + ["-f", "bv*+ba/b", "--merge-output-format", "mkv", "-o", str(job.f("source.%(ext)s")), job.url])
+        fetch(["-f", "bv*+ba/b", "--merge-output-format", "mkv", "-o", str(job.f("source.%(ext)s")), job.url])
         if out.exists():
             return
         other = [p for p in job.path.glob("source.*") if p.suffix in (".mp4", ".webm")]
@@ -45,8 +80,8 @@ def download(job: Job) -> None:
         d.unlink()
     for f in job.path.glob("source.*"):
         f.unlink()
-    run(YTDLP + ["-f", "bv*", "-o", tmpl, job.url])
-    run(YTDLP + ["-f", "ba", "-o", tmpl, job.url])
+    fetch(["-f", "bv*", "-o", tmpl, job.url])
+    fetch(["-f", "ba", "-o", tmpl, job.url])
     parts = sorted(job.path.glob("dl.*"))
     vids = [p for p in parts if p.suffix in (".mp4", ".webm", ".mkv")]
     if len(parts) < 2 or not vids:
