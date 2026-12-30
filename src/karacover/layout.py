@@ -17,8 +17,10 @@ Rules (from the line-splitting research, docs in the PR):
      split lines share a phrase, the cheaper of "all break here" / "none breaks here" wins for all;
   5. double quotation marks are not shown. A quote often runs over several rows, where a lone mark
      means nothing, and nobody sings it. They still count as a phrase boundary for splitting;
-  6. MOTION says how the lines change. "fixed": five fixed rows, filled from top to bottom and then
-     from the top again; a line never moves (see fixed_rows()).
+  6. MOTION says how the lines change. "fixed": four fixed rows, filled from top to bottom and then
+     from the top again; a line never moves (see fixed_rows()). Going back to the top ("wrap") is where
+     a singer can lose the place, so among the natural splits of the lines those are used that put the
+     wraps between sung lines, best at a rest (see _place_wraps()).
      "scroll": a window of LINES lines (5) scrolls up one line at a time: the line being sung is always on the
      second one, the line just sung above it, the next ones below. The scroll follows the last
      syllable and is over before the next line starts (see window());
@@ -62,7 +64,8 @@ MAX_ROWS = 3          # 2 = never use the third row
 LINGER = 0.4          # a line whose row is not needed yet stays this long after its last syllable
 SLOT_FREE = 0.05      # a row is reused this long after its line was sung
 MOTION = "fixed"      # the default: "fixed" rows or "scroll"
-LINES = 5             # lines on screen; 2 = two alternating rows
+ROWS = 4              # fixed rows
+LINES = 5             # lines of the scrolling window
 # fixed rows; the times are measured on a commercial karaoke video
 FIXED_PAGE = 4.0      # the first page, and the first one after a long rest, appears this early
 FIXED_AHEAD = 3       # when line n has been sung, line n - 1 is gone and line n + 3 appears ...
@@ -71,6 +74,10 @@ FIXED_CLEAR = 5.0     # a rest this long empties the screen
 FIXED_LINGER = 0.55   # this long after the last syllable
 FIXED_CUE_REST = 2.0  # the lead-in marker comes at the start and after a rest this long
 FIXED_CUE = 0.95      # and glides for this long
+WRAP_INSIDE = 12.0    # cost of a wrap inside a sung line ...
+WRAP_COMMA = 5.0      # ... at a comma
+WRAP_END = 1.0        # ... after a sung line without a rest; 0 with a rest of a second or more
+WRAP_CHANGE = 8.0     # a line may be split this much worse than at best to move a wrap
 SCROLL = 0.40         # a scroll takes this long ...
 SCROLL_MIN = 0.20     # ... or down to this where the singer leaves no pause
 SCROLL_WAIT = 0.05    # it starts this long after the last syllable
@@ -280,6 +287,23 @@ class _Group:
             j = back[j]
         return best[self.n], frozenset(cuts)
 
+    def with_rows(self, count: int) -> tuple[float, frozenset[int]] | None:
+        """The best split into this many rows that keeps to the rules."""
+        best: list[dict[int, tuple[float, tuple[int, ...]]]] = [{0: (0.0, ())}] + [{} for _ in range(self.n)]
+        must = [k for k, v in self.rule.items() if v]
+        for j in range(1, self.n + 1):
+            if j < self.n and self.rule.get(j) is False:
+                continue
+            for i in range(max(0, j - 14), j):
+                if any(i < m < j for m in must):
+                    continue
+                step = self.lc[i, j] + (self.bc[j - 1] if j < self.n else 0.0)
+                for rows, (c, cuts) in best[i].items():
+                    if rows < count and (rows + 1 not in best[j] or c + step < best[j][rows + 1][0]):
+                        best[j][rows + 1] = (c + step, cuts + ((j,) if j < self.n else ()))
+        got = best[self.n].get(count)
+        return (got[0], frozenset(got[1])) if got else None
+
     def spots(self) -> dict[tuple, int]:
         """Phrase context -> word index of the possible break inside it. A context is the two words on
         each side, or a phrase between two commas ("..., you know, ...") with the break before / after
@@ -324,10 +348,72 @@ def _agree(groups: list[_Group]) -> None:
                     g.rule = r
 
 
+def _place_wraps(groups: list[_Group], members: list[list[int]], rows: int) -> None:
+    """Fixed rows: picks splits, still one per group of equal lines, that move the wraps out of the
+    sung lines. The song is laid out with every natural choice; the cheapest one is kept."""
+    owner = {li: (g, t) for g, lis in enumerate(members) for t, li in enumerate(lis)}
+    order = sorted(owner)
+    choices = []                                   # per group: [(extra cost, cuts)]
+    for g in groups:
+        c = [(0.0, g.cuts)]
+        for count in range(1, len(g.cuts) + 3):
+            got = g.with_rows(count) if count != len(g.cuts) + 1 else None
+            if got and got[0] - g.cost <= WRAP_CHANGE * len(g.takes):
+                c.append((got[0] - g.cost, got[1]))
+        choices.append(c)
+    spots = [g.spots() for g in groups]
+    shared = defaultdict(list)
+    for g, sp in enumerate(spots):
+        for c, p in sp.items():
+            shared[c].append((g, p))
+    shared = [v for v in shared.values() if len(v) > 1]
+
+    def total(pick: list[int]) -> float:
+        cuts = [choices[g][k][1] for g, k in enumerate(pick)]
+        cost = sum(choices[g][k][0] for g, k in enumerate(pick))
+        for v in shared:                           # phrases two split lines share are cut alike
+            cost += WRAP_INSIDE * (len({p in cuts[g] for g, p in v if cuts[g]}) > 1)
+        n, prev = 0, None
+        for li in order:
+            g, t = owner[li]
+            ws = groups[g].takes[t]
+            for a in (0, *sorted(cuts[g])):
+                gap = ws[a]["s"] - prev["e"] if prev else 1e9
+                n = 0 if gap >= FIXED_CLEAR else n + 1
+                if n and n % rows == 0 and gap < 1.0:
+                    if not a:
+                        cost += WRAP_END * (1 - max(gap, 0.0))
+                    else:
+                        cost += WRAP_COMMA if re.search(r"[,.;:!?\u2026]$", ws[a - 1]["w"]) else WRAP_INSIDE
+                nxt = min((c for c in cuts[g] if c > a), default=len(ws))
+                prev = ws[nxt - 1]
+        return cost
+
+    pick = [0] * len(groups)
+    best = total(pick)
+    free = [g for g, c in enumerate(choices) if len(c) > 1]
+    better = True
+    while better:
+        better = False
+        trials = [((g, k),) for g in free for k in range(len(choices[g]))]
+        trials += [((g, k), (h, m)) for x, g in enumerate(free) for h in free[x + 1:]
+                   for k in range(len(choices[g])) for m in range(len(choices[h]))]
+        for trial in trials:
+            new = list(pick)
+            for g, k in trial:
+                new[g] = k
+            c = total(new) if new != pick else best
+            if c < best - 1e-6:
+                pick, best, better = new, c, True
+    for g, k in enumerate(pick):
+        groups[g].cuts = choices[g][k][1]
+
+
 def split_lines(all_ws: list[list[dict]], beat: float, level=None, thr: float = -45.0,
                 width: Callable[[str], float] = approx_width,
-                two_rows: bool = False) -> list[list[tuple[int, int, list[str]]]]:
-    """Every sung line -> [(i, j, reasons for the break after word j)]; repeats are split alike."""
+                two_rows: bool = False, rows: int = 0) -> list[list[tuple[int, int, list[str]]]]:
+    """Every sung line -> [(i, j, reasons for the break after word j)]; repeats are split alike.
+    rows: number of fixed rows, to place the wraps."""
     same = defaultdict(list)
     for li, ws in enumerate(all_ws):
         if ws:
@@ -338,6 +424,8 @@ def split_lines(all_ws: list[list[dict]], beat: float, level=None, thr: float = 
               for a, li, b in zip([None, *sung], sung, [*sung[1:], None])}
     groups = [_Group([all_ws[li] for li in lis], [around[li] if two_rows else None for li in lis], beat, level, thr, width) for lis in same.values()]
     _agree(groups)
+    if rows:
+        _place_wraps(groups, list(same.values()), rows)
     out: list[list] = [[] for _ in all_ws]
     for g, lis in zip(groups, same.values()):
         edges = [0, *sorted(g.cuts), g.n]
@@ -355,7 +443,7 @@ def fmt(ws: list[dict]) -> str:
 
 
 def segment(lines: list[dict], beat: float, level=None, thr: float = -45.0,
-            width: Callable[[str], float] = approx_width, two_rows: bool = False) -> list[dict]:
+            width: Callable[[str], float] = approx_width, two_rows: bool = False, rows: int = 0) -> list[dict]:
     """Sung lines -> screen lines {text, words, start, end, src_line, why}."""
     out = []
     all_ws = [words_of(line) for line in lines]
@@ -368,7 +456,7 @@ def segment(lines: list[dict], beat: float, level=None, thr: float = -45.0,
                 w["w"] = w["w"][0].lower() + w["w"][1:]
                 t, a, b = w["syl"][0]
                 w["syl"] = [(t[:1].lower() + t[1:], a, b)] + w["syl"][1:]
-    for li, (ws, rows) in enumerate(zip(all_ws, split_lines(all_ws, beat, level, thr, width, two_rows))):
+    for li, (ws, rows) in enumerate(zip(all_ws, split_lines(all_ws, beat, level, thr, width, two_rows, rows))):
         for i, j, why in rows:
             part = ws[i:j + 1]
             # the text shown drops a trailing comma; the last word's wipe text does too
@@ -490,8 +578,8 @@ def window(L: list[dict], beat: float, lines: int = LINES, steady: bool = True) 
 
 
 def fixed_rows(L: list[dict]) -> list[dict]:
-    """Five fixed rows, replaced one at a time. Adds to each screen line (in place):
-      row          0 (top) to 4; the line stays there from show to hide
+    """Four fixed rows, replaced one at a time. Adds to each screen line (in place):
+      row          0 (top) to 3; the line stays there from show to hide
       show, hide   first moment of its fade-in, last one of its fade-out
       section      lines between two empty screens
       wrap         the row before it was the bottom one, so it is above the line sung before it
@@ -508,12 +596,12 @@ def fixed_rows(L: list[dict]) -> list[dict]:
             L[k - 1]["hide"] = max(l["end"], L[k - 1]["end"] + 0.1)
         block += rest >= FIXED_CUE_REST
         n = k - first
-        show = page if n < LINES else L[k - FIXED_AHEAD]["end"] + FIXED_GAP
-        if n >= LINES:                             # (lines timed on top of each other: the row must be empty)
-            show = max(show, L[k - LINES]["hide"])
-        l.update(row=n % LINES, show=show, hide=l["end"] + FIXED_LINGER, section=section, block=block,
-                 wrap=n > 0 and n % LINES == 0, countin=rest >= FIXED_CUE_REST, lead=l["start"] - show,
-                 cue=None, lines=LINES)
+        show = page if n < ROWS else L[k - FIXED_AHEAD]["end"] + FIXED_GAP
+        if n >= ROWS:                             # (lines timed on top of each other: the row must be empty)
+            show = max(show, L[k - ROWS]["hide"])
+        l.update(row=n % ROWS, show=show, hide=l["end"] + FIXED_LINGER, section=section, block=block,
+                 wrap=n > 0 and n % ROWS == 0, countin=rest >= FIXED_CUE_REST, lead=l["start"] - show,
+                 cue=None, lines=ROWS)
         if l["countin"]:
             start = max(show, l["start"] - FIXED_CUE)
             l["cue"] = dict(start=start, end=l["start"], beats=0) if l["start"] - start > 0.3 else None
@@ -558,19 +646,22 @@ def pace(L: list[dict], beat: float, steady: bool = True) -> list[dict]:
 
 
 def layout(sung: list[dict], beat: float, level=None, thr: float = -45.0,
-           width: Callable[[str], float] = approx_width, lines: int = LINES, steady: bool = True,
+           width: Callable[[str], float] = approx_width, lines: int | None = None, steady: bool = True,
            motion: str | None = None) -> list[dict]:
     """width(text) -> fraction of one full row the text takes at normal font size.
-    lines: lines on screen, 2 = two alternating rows. steady: is beat reliable enough to count on?
-    motion: how five lines change, "fixed" or "scroll" (default: MOTION)."""
+    motion: "fixed" = four fixed rows, "scroll" = a scrolling window, "two" = two alternating rows
+    (default: MOTION). lines: 3 to 5 for "scroll", default 5; 2 is the same as "two".
+    steady: is beat reliable enough to count on?"""
     motion = "two" if lines == 2 else motion or MOTION
+    lines = lines or {"two": 2, "fixed": ROWS, "scroll": LINES}.get(motion, 0)
     if motion not in ("two", "fixed", "scroll"):
         raise ValueError(f"unknown motion {motion!r}")
-    if motion == "fixed" and lines != LINES:
-        raise ValueError(f"fixed rows need {LINES} lines")
+    if (motion == "two" and lines != 2) or (motion == "fixed" and lines != ROWS) or lines < 2:
+        raise ValueError(f"{lines} lines do not go with {motion!r}")
     if lines < 2:
         raise ValueError("a karaoke screen needs at least 2 lines")
-    screen = segment(sung, beat, level, thr, width, two_rows=lines == 2)
+    screen = segment(sung, beat, level, thr, width, two_rows=motion == "two",
+                     rows=ROWS if motion == "fixed" else 0)
     screen = (pace(screen, beat, steady) if motion == "two" else fixed_rows(screen) if motion == "fixed"
               else window(screen, beat, lines, steady))
     for l in screen:

@@ -389,9 +389,11 @@ def at(events, t):
 
 def test_modes():
     sc = layout.layout(song(), BEAT)
-    assert all(l["lines"] == 5 and l["motion"] == layout.MOTION for l in sc)
+    assert layout.MOTION == "fixed" and all(l["lines"] == 4 and l["motion"] == "fixed" for l in sc)
+    assert scrolling(song(), BEAT)[0]["lines"] == 5
+    assert layout.layout(song(), BEAT, motion="two") == two_rows(song(), BEAT)
     assert {scrolling(song(), BEAT)[0]["motion"], two_rows(song(), BEAT)[0]["motion"]} == {"scroll", "two"}
-    for kw in (dict(lines=4, motion="fixed"), dict(motion="sideways")):
+    for kw in (dict(lines=5, motion="fixed"), dict(lines=5, motion="two"), dict(motion="sideways")):
         with pytest.raises(ValueError):
             layout.layout(song(), BEAT, **kw)
     assert two_rows(song(), BEAT)[1]["row"] == 1 and scrolling([], BEAT) == []
@@ -530,7 +532,7 @@ def test_beat_is_steady_only_if_the_parts_agree(tmp_path, monkeypatch):
     assert tempo.beat_period(tmp_path) == pytest.approx(0.5, abs=0.01)
 
 
-# ---- five fixed rows -----------------------------------------------------------------------------
+# ---- four fixed rows -----------------------------------------------------------------------------
 def fixed(sung=None):
     sc = layout.layout(sung or song(), BEAT, motion="fixed")
     return sc, subs.build_rows(sc, BEAT, ("a", "b", ""), LineMetrics())
@@ -542,7 +544,8 @@ def test_fixed_rows_never_move_a_line():
     assert len(ev) == len(sc) and ass.count("Dialogue: 2,") == len(sc)         # one event per line ...
     lyrics = [x for x in ass.splitlines() if x.startswith("Dialogue: 2,")]
     assert not [x for x in lyrics if "\\move" in x or "\\t(" in x]              # ... that only fades
-    ys = [subs.line_y(k, 5, subs.FS_LINES) for k in range(5)]
+    ys = [subs.fixed_y(k) for k in range(4)]
+    assert sum(ys) / 4 == 540
     assert [e[2] for e in sorted(ev)] == [ys[l["row"]] for l in sc]
     assert [e[6] for e in sorted(ev)] == [l["text"] for l in sc]
 
@@ -551,13 +554,13 @@ def test_fixed_rows_are_replaced_as_in_the_reference():
     sc, _ = fixed()
     for s in {l["section"] for l in sc}:
         L = [l for l in sc if l["section"] == s]
-        assert [l["row"] for l in L] == [k % 5 for k in range(len(L))]
-        assert [l["wrap"] for l in L] == [k > 0 and k % 5 == 0 for k in range(len(L))]
-        assert {l["show"] for l in L[:5]} == {L[0]["show"]}                   # the first page comes whole
+        assert [l["row"] for l in L] == [k % 4 for k in range(len(L))]
+        assert [l["wrap"] for l in L] == [k > 0 and k % 4 == 0 for k in range(len(L))]
+        assert {l["show"] for l in L[:4]} == {L[0]["show"]}                   # the first page comes whole
         assert L[0]["start"] - L[0]["show"] == pytest.approx(4.0)
         for n in range(1, len(L)):
             assert L[n - 1]["hide"] == pytest.approx(L[n]["end"])             # sung: the one before it is gone
-            if n + 3 < len(L) and n >= 2:
+            if n + 3 < len(L) and n >= 1:
                 assert L[n + 3]["show"] == pytest.approx(L[n]["end"] + layout.FIXED_GAP)
     for i, a in enumerate(sc):
         assert a["show"] <= a["start"] and a["hide"] >= a["end"]
@@ -565,11 +568,10 @@ def test_fixed_rows_are_replaced_as_in_the_reference():
     assert sc[7]["hide"] < sc[8]["show"] and [l["section"] for l in sc] == [0] * 8 + [1] * 3
 
 
-def test_fixed_rows_marker_and_no_ball():
+def test_fixed_rows_marker():
     ls = [seq("Keep holding on", 10.0, 0.5), seq("Just stay strong", 13.4, 0.5), seq("Here for you", 17.0, 0.5),
           seq("Say the word", 25.0, 0.5)]                                    # rests of 1.9, 2.1 and 6.5 s
     sc, ass = fixed(ls)
-    assert "Dialogue: 6," not in ass
     assert [bool(l["cue"]) for l in sc] == [True, False, True, True]
     ev = marker_events(ass)
     assert len(ev) == 6
@@ -579,3 +581,76 @@ def test_fixed_rows_marker_and_no_ball():
         assert way[3] - way[2] == pytest.approx(subs.FIXED_CUE_TRAVEL, abs=0.2) and "fscy" not in way[4]
         assert out[0] == way[1] and out[2] == way[3] and out[3] > out[2]      # on behind the first letter
     assert sc[2]["hide"] - sc[2]["end"] < 0.6 and sc[3]["start"] - sc[3]["show"] == pytest.approx(4.0)
+
+
+def lane(sc, ass):
+    """[(t0, t1, x0, y0, x1, y1, opacity0, opacity1)] of the ball."""
+    sec = lambda x: sum(float(v) * k for v, k in zip(x.split(":"), (3600, 60, 1)))  # noqa: E731
+    out = []
+    for m in re.finditer(r"Dialogue: 6,([^,]+),([^,]+),.*?\\move\(([^)]*)\)([^}]*)", ass):
+        o = [1 - int(a, 16) / 255 for a in re.findall(r"\\1a&H(..)&", m[4])]
+        out.append((sec(m[1]), sec(m[2]), *map(float, m[3].split(",")), o[0], o[-1]))
+    return out
+
+
+def test_fixed_rows_ball_stays_in_its_lane():
+    sc, ass = fixed()
+    ball = lane(sc, ass)
+    assert len(ball) > 100
+    for t0, t1, x0, y0, x1, y1, o0, o1 in ball:
+        if o0 == o1 == 0:
+            continue
+        for l in sc:
+            if l["show"] < t1 and l["hide"] > t0:
+                for y in (y0, y1):                 # above the ink of a line, or below it
+                    assert y + subs.LANE_R <= l["_y"] - subs.INK_TOP or y - subs.LANE_R >= l["_y"] + subs.INK_BOTTOM
+
+
+def test_fixed_rows_ball_lands_on_every_syllable_and_does_not_fly_between_lines():
+    sc, ass = fixed()
+    ball = lane(sc, ass)
+    for l in sc:
+        for k, ((_, a, _), x) in enumerate(zip(l["_syl"], l["_cx"])):
+            t = l["start"] if l["cue"] and not k else a
+            hit = [p for p in ball if abs(p[0] - t) < 0.011]
+            assert hit and hit[0][6] == 1 and l["_y"] - 60 < hit[0][3] < l["_y"] - 40
+            assert l["cue"] and not k or abs(hit[0][2] - x) < 0.1
+    for a, b in zip(ball, ball[1:]):
+        assert b[0] >= a[1] - 0.011                                          # one ball
+        if abs(a[4] - b[2]) > 0.2 or abs(a[5] - b[3]) > 0.2:                 # it is somewhere else: unseen
+            assert a[7] == 0 and b[6] == 0
+
+
+def test_ball_rides_in_on_the_marker_and_goes_on_from_there():
+    sc, ass = fixed()
+    ball, bar = lane(sc, ass), marker_events(ass)
+    for l, (t0, t1, x0, x1, _) in zip([l for l in sc if l["cue"]], bar[::2]):
+        ride = [p for p in ball if p[0] >= t0 - 0.006 and p[1] <= t1 + 0.006]
+        for p in ride:
+            for t, x in ((p[0], p[2]), (p[1], p[4])):
+                assert abs(x0 + (x1 - x0) * (t - t0) / (t1 - t0) - x) < 3          # centisecond rounding
+        ys = [p[3] for p in ride]
+        assert sum(b < a and b <= c for a, b, c in zip(ys, ys[1:], ys[2:])) == subs.CUE_HOPS
+        assert abs(ride[-1][1] - l["start"]) < 0.011 and ride[-1][7] == 1
+        after = next(p for p in ball if p[0] >= t1 - 0.006)                  # no jump, no second ball
+        assert after[0] == ride[-1][1] and after[2:4] == ride[-1][4:6]
+
+
+def test_wraps_are_moved_out_of_a_sung_line():
+    """Lines 4 and 5 on the screen would be the two halves of one sung line."""
+    words = ["Up on the hill tonight, we will be waiting", "Down by the river side", "Someone is singing",
+             "There is no other way when it comes to the truth of it", "Here for you", "Over the water"]
+    ls, t = [], 10.0
+    for w in words:
+        ls.append(seq(w, t, 0.3)); t = ls[-1]["words"][-1]["end"] + 0.1
+    plain = layout.segment(ls, BEAT)
+    assert plain[4]["src_line"] == plain[3]["src_line"]
+    sc = layout.layout(ls, BEAT)
+    assert all(a["src_line"] != b["src_line"] for a, b in zip(sc, sc[1:]) if b["wrap"])
+    said = lambda x: [w for l in x for w in re.findall(r"[a-z']+", l["text"].lower())]  # noqa: E731
+    assert said(sc) == said(plain)
+
+
+def test_accented_capitals_lift_the_ball():
+    sc, ass = fixed([seq("\u0401\u043b\u043a\u0430 \u0438 \u0441\u043d\u0435\u0433", 10.0, 0.5)])
+    assert max(p[3] for p in lane(sc, ass)) + subs.LANE_R <= sc[0]["_y"] - subs.INK_TOP_ACCENT
