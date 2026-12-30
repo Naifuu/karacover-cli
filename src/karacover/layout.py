@@ -17,9 +17,12 @@ Rules (from the line-splitting research, docs in the PR):
      split lines share a phrase, the cheaper of "all break here" / "none breaks here" wins for all;
   5. double quotation marks are not shown. A quote often runs over several rows, where a lone mark
      means nothing, and nobody sings it. They still count as a phrase boundary for splitting;
-  6. two rows alternate; line n takes the row of line n-2 when that one is sung, so the next line is
-     visible while the current one is sung. Where that leaves less than READ_LEAD, a third row is
-     used for one page, so line n waits for line n-3 instead. Rows are always read downwards;
+  6. two rows alternate; line n takes the row of line n-2 as soon as that one is sung, so the next
+     line is visible while the current one is sung. Splits that would leave the following line less
+     than GOOD_READ of notice are penalised. Only where whole sung lines are so short that two rows
+     still cannot give MIN_READ, one page gets a third row, and the page after it has two again.
+     Rows are always read downwards. No line comes more than MAX_LEAD early, except the first two
+     after an intro or a rest;
   7. a rest >= BLOCK_REST ends a block: the screen clears LINGER after the last syllable and the
      next block gets a count-in. Its first page appears at once, LEAD_BLOCK (or 1.5 bars) early.
 
@@ -44,10 +47,13 @@ BLOCK_REST = 3.0      # a rest this long ends a block (clear + count-in)
 LEAD_BLOCK = 3.0      # first lines of a block appear this early ...
 LEAD_BARS = 1.5       # ... or this many bars, whichever is longer
 MIN_LEAD = 1.0
-READ_LEAD = 2.0       # wanted time between a line's appearance and its first syllable
-PAGE3_COST = 0.2      # a third row must win back this much (squared seconds of missing lead)
-LINGER = 0.8          # a line with no successor in its row stays this long after its last syllable
-SLOT_FREE = 0.15      # a row is reused this long after its line was sung
+MIN_READ = 1.5        # a line should appear at least this long before its first syllable
+GOOD_READ = 1.7       # splits are chosen to leave the next line this much
+MAX_LEAD = 6.0        # and no earlier than this, except the first two lines of a block
+LINGER_3 = 0.25       # the third row goes at once
+MAX_ROWS = 3          # 2 = never use the third row
+LINGER = 0.4          # a line whose row is not needed yet stays this long after its last syllable
+SLOT_FREE = 0.05      # a row is reused this long after its line was sung
 HOLD_FIRST = 0.0      # extra lead for the very first line (title card handles the intro)
 
 # words that lean on the next word: a row should not end with one
@@ -179,7 +185,8 @@ def break_cost(ws: list[dict], k: int, beat: float, level, thr) -> tuple[float, 
 
 
 def line_cost(ws: list[dict], i: int, j: int, beat: float, next_start: float | None,
-              width: Callable[[str], float]) -> float:
+              width: Callable[[str], float], around: tuple[float, float] = (-1e9, 1e9)) -> float:
+    """around: end of the sung line before this one, start of the one after it."""
     u = width(fmt(ws[i:j + 1]))
     c = 2.5
     if u > SOFT_WIDTH:
@@ -195,6 +202,9 @@ def line_cost(ws: list[dict], i: int, j: int, beat: float, next_start: float | N
         rest = (i > 0 and ws[i]["s"] - ws[i - 1]["e"] >= FORCE_REST) or (
             j + 1 < n and ws[j + 1]["s"] - ws[j]["e"] >= FORCE_REST)
         c += 0 if rest else 5.0
+    # in two rows, the row after this one can appear when the row before this one has been sung
+    notice = (around[1] if next_start is None else next_start) - (ws[i - 1]["e"] if i else around[0])
+    c += 10.0 * max(0.0, GOOD_READ + SLOT_FREE - notice)
     end = ws[j]["e"] if next_start is None else min(next_start, ws[j]["e"] + 1.0)
     bars = (end - ws[i]["s"]) / (4 * beat)
     if bars < 1.2:
@@ -207,16 +217,20 @@ def line_cost(ws: list[dict], i: int, j: int, beat: float, next_start: float | N
 class _Group:
     """Sung lines with the same words and the same forced rests: they get one common split."""
 
-    def __init__(self, takes: list[list[dict]], beat: float, level, thr: float, width):
+    def __init__(self, takes: list[list[dict]], around: list[tuple[float, float]], beat: float, level, thr: float,
+                 width):
         self.takes, self.n = takes, len(takes[0])
         self.keys = [key(w["w"]) for w in takes[0]]
         self.why = [[break_cost(ws, k, beat, level, thr) for k in range(self.n - 1)] for ws in takes]
-        self.bc = [sum(w[k][0] for w in self.why) for k in range(self.n - 1)]
+        pairs = list(zip(self.keys, self.keys[1:]))
+        # a phrase sung twice in the line ("I'm here for you, I'm here for you") is not torn apart
+        self.bc = [sum(w[k][0] + (3.0 if pairs.count(pairs[k]) > 1 else 0.0) for w in self.why)
+                   for k in range(self.n - 1)]
         self.lc = {}
         for j in range(1, self.n + 1):
             for i in range(max(0, j - 14), j):
-                self.lc[i, j] = sum(line_cost(ws, i, j - 1, beat, ws[j]["s"] if j < self.n else None, width)
-                                    for ws in takes)
+                self.lc[i, j] = sum(line_cost(ws, i, j - 1, beat, ws[j]["s"] if j < self.n else None, width, ar)
+                                    for ws, ar in zip(takes, around))
         self.rule: dict[int, bool] = {}      # word index -> a row must / must not start there
         self.cost, self.cuts = self.solve(self.rule)
 
@@ -291,7 +305,10 @@ def split_lines(all_ws: list[list[dict]], beat: float, level=None, thr: float = 
         if ws:
             rests = tuple(k for k in range(len(ws) - 1) if ws[k + 1]["s"] - ws[k]["e"] >= FORCE_REST)
             same[tuple(key(w["w"]) for w in ws), rests].append(li)
-    groups = [_Group([all_ws[li] for li in lis], beat, level, thr, width) for lis in same.values()]
+    sung = [li for li, ws in enumerate(all_ws) if ws]
+    around = {li: (all_ws[a][-1]["e"] if a is not None else -1e9, all_ws[b][0]["s"] if b is not None else 1e9)
+              for a, li, b in zip([None, *sung], sung, [*sung[1:], None])}
+    groups = [_Group([all_ws[li] for li in lis], [around[li] for li in lis], beat, level, thr, width) for lis in same.values()]
     _agree(groups)
     out: list[list] = [[] for _ in all_ws]
     for g, lis in zip(groups, same.values()):
@@ -348,10 +365,11 @@ def segment(lines: list[dict], beat: float, level=None, thr: float = -45.0,
 
 # ---- pacing -----------------------------------------------------------------------------------
 def _pages(L: list[dict], blk: list[int]) -> list[int]:
-    """Cuts a block into pages of 2 rows, or 3 where that buys needed reading time -> page sizes.
+    """Cuts a block into pages of 2 rows, or 3 where a line would get less than MIN_READ -> page sizes.
 
-    Row r of a page waits until the previous page's line in row r is sung, so after a page of 3 the
-    next two lines get more notice, and so does the third line itself."""
+    Row r of a page waits until the previous page's line in row r is sung, so a page of 3 gives more
+    notice to its third line and to the next two lines, and changes nothing after them. The fewest
+    pages of 3 that recover the missing time are used."""
     n = len(blk)
     best: dict[tuple[int, int], tuple[float, list[int]]] = {(0, 0): (0.0, [])}   # (lines placed, last size)
     for i in range(n):
@@ -360,13 +378,13 @@ def _pages(L: list[dict], blk: list[int]) -> list[int]:
                 continue
             c0, sizes = best[i, prev]
             for size in (2, 3):
-                if size == 3 and i + 3 > n:
+                if size == 3 and (i + 3 > n or MAX_ROWS < 3):
                     continue
-                c = c0 + (PAGE3_COST if size == 3 else 0.0)
+                c = c0 + (0.02 if size == 3 else 0.0)      # must win back 20 ms or more
                 if prev:
                     for r in range(min(size, n - i)):
                         free = L[blk[i - prev + min(r, prev - 1)]]["end"] + SLOT_FREE
-                        c += max(0.0, READ_LEAD - (L[blk[i + r]]["start"] - free)) ** 2
+                        c += max(0.0, MIN_READ - (L[blk[i + r]]["start"] - free))
                 to = (min(i + size, n), size)
                 if to not in best or c < best[to][0]:
                     best[to] = (c, sizes + [size])
@@ -398,15 +416,14 @@ def pace(L: list[dict], beat: float) -> list[dict]:
             i += size
             for r, l in enumerate(page):
                 l["row"], l["block"], l["countin"] = r, bi, l is first
-                l["hide"] = l["end"] + LINGER
-                if not before:
-                    l["show"] = t0
-                elif r < len(before):              # takes over the row of a line that has been sung
-                    l["show"] = before[r]["end"] + SLOT_FREE
-                else:                              # third row, empty so far: appears with the row above
-                    l["show"] = page[r - 1]["show"]
+                l["hide"] = l["end"] + (LINGER if r < 2 else LINGER_3)
+                if not before:                     # after an intro or a rest: the first rows appear together
+                    l["show"] = t0 if r < 2 else max(t0, l["start"] - MAX_LEAD)
+                else:                              # takes over the row of a line that has been sung, or,
+                    free = before[r]["end"] + SLOT_FREE if r < len(before) else page[r - 1]["show"]   # a third row
+                    l["show"] = max(free, l["start"] - MAX_LEAD)
                 if r in last:
-                    last[r]["hide"] = l["show"] if r < len(before) else min(last[r]["hide"], l["show"])
+                    last[r]["hide"] = min(last[r]["hide"], l["show"])
                 last[r] = l
             before = page
         prev_hide = max(L[k]["hide"] for k in blk)

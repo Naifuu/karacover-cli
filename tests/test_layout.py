@@ -147,9 +147,64 @@ def test_fast_short_lines_get_reading_time_from_a_third_row():
     assert min(l["lead"] for l in sc) >= 1.5 and max(l["row"] for l in sc) == 2
 
 
-def test_slow_lines_keep_two_rows():
-    sc = layout.layout([seq("Up on a lonely hill", 10.0 + 4 * k, 0.6) for k in range(6)], BEAT)
-    assert [l["row"] for l in sc] == [0, 1, 0, 1, 0, 1]
+def lines_of(*durations):
+    """Lines of three words sung back to back, with the given durations."""
+    ls, t = [], 10.0
+    for d in durations:
+        ls.append(seq("Just stay strong", t, d / 3)); t += d
+    return ls
+
+
+def test_two_rows_whenever_they_give_enough_time():
+    slow = layout.layout([seq("Up on a lonely hill", 10.0 + 4 * k, 0.6) for k in range(6)], BEAT)
+    assert [l["row"] for l in slow] == [0, 1, 0, 1, 0, 1]
+    # 1.7 s per line is short, but two rows still give 1.5 s
+    sc = layout.layout(lines_of(*[1.7] * 8), BEAT)
+    assert max(l["row"] for l in sc) == 1 and min(l["lead"] for l in sc) >= layout.MIN_READ
+
+
+def test_third_row_only_for_the_short_passage():
+    sc = layout.layout(lines_of(3, 3, 3, 3, 3, 1.2, 3, 3, 3, 3, 3), BEAT)
+    assert sum(l["row"] == 2 for l in sc) == 1                      # one line, close to the short one
+    assert next(k for k, l in enumerate(sc) if l["row"] == 2) in (4, 5, 6)
+    assert min(l["lead"] for l in sc) >= layout.MIN_READ
+    third = next(l for l in sc if l["row"] == 2)
+    assert third["hide"] - third["end"] <= 0.3                      # and it goes at once
+
+
+def test_no_line_appears_too_early_except_after_a_rest():
+    sc = layout.layout(lines_of(3, 9, 3, 1.2, 9, 3, 9, 3), BEAT)
+    assert max(l["lead"] for l in sc[2:]) <= layout.MAX_LEAD + 1e-9
+    assert sc[0]["show"] == sc[1]["show"]
+    for a, b in zip(sc, sc[1:]):
+        assert a["show"] <= b["show"]                               # never before the line sung first
+
+
+def test_split_leaves_time_to_read_the_next_line():
+    """A short first part would leave the second one hardly any notice in two rows."""
+    ls = [seq("Hold on to me", 10.0, 0.6),
+          seq("But it's the wrongs that make the words come to life", 12.4, 0.3),
+          seq("Who does he think he is", 16.0, 0.5)]
+    sc = layout.layout(ls, BEAT)
+    assert max(l["row"] for l in sc) == 1 and min(l["lead"] for l in sc) >= layout.MIN_READ
+
+
+def test_a_phrase_sung_twice_in_a_line_is_not_torn():
+    t = "'Cause you know I'm here for you, I'm here for you"
+    for step in (0.12, 0.18, 0.25, 0.35, 0.5):
+        sc = layout.layout([seq("Just stay strong", 10.0, 0.6), seq(t, 11.8, step),
+                            seq("Nothing you could do", 11.8 + 11 * step, step)], BEAT)
+        assert [l["text"] for l in sc][1:3] == ["'Cause you know I'm here for you", "I'm here for you"]
+
+
+def test_a_row_is_handed_over_at_once():
+    sc = layout.layout(lines_of(2, 2, 2, 2), BEAT)
+    for a, b in zip(sc, sc[2:]):
+        assert b["show"] == a["hide"] and 0 <= a["hide"] - a["end"] <= 0.05 + 1e-9
+    ass = subs.build_rows(sc, BEAT, ("a", "b", ""), FakeMetrics())
+    out = [int(x) / 1000 for x in re.findall(r"Dialogue: 2,.*?\\fad\(\d+,(\d+)\)", ass)]
+    # the wipe leads the voice by EARLY, so the line is complete before it starts to fade
+    assert all(l["hide"] - f >= l["end"] - subs.EARLY for l, f in zip(sc, out))
 
 
 @pytest.mark.parametrize("step", [0.12, 0.2, 0.35, 0.6])

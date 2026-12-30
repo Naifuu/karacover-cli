@@ -261,6 +261,7 @@ ROW_HOP_MAX = 50              # ball hop height cap, so a hop over the bottom ro
 PREVIEW_ALPHA = "&H70&"       # a line that is not being sung yet is dimmed
 WAKE = 0.35                   # it brightens this long before its first syllable
 FADE_IN, FADE_OUT = 0.25, 0.25
+SWAP_IN, SWAP_OUT = 0.15, 0.10    # quicker when a row passes straight to the next line (the wipe is done by then)
 
 
 def header(metrics: Metrics) -> str:
@@ -297,7 +298,11 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
     song_scale = max(MIN_SCALE, min((fit(l) for l in screen), default=1.0))
 
     # ---- lines: one event each, from show to hide, wiped syllable by syllable --------------
+    starts = {(l["row"], round(l["show"], 3)) for l in screen}
+    ends = {(l["row"], round(l["hide"], 3)) for l in screen}
     for l in screen:
+        fade_in = SWAP_IN if (l["row"], round(l["show"], 3)) in ends else FADE_IN
+        fade_out = SWAP_OUT if (l["row"], round(l["hide"], 3)) in starts else FADE_OUT
         syl = []                                   # (text incl. trailing space, s, e)
         for wi, w in enumerate(l["words"]):
             for si, (t, a, b) in enumerate(w["syl"]):
@@ -328,7 +333,7 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
         wake0 = ms(max(0.0, syl[0][1] - WAKE - l["show"]))
         wake1 = ms(max(0.0, syl[0][1] - l["show"]))
         head = (f"{{\\an5\\pos({X},{y})\\fscx{z}\\fscy{z}\\1c{SUNG}\\2c&HFFFFFF&\\alpha{PREVIEW_ALPHA}"
-                f"\\t({wake0},{max(wake1, wake0 + 1)},\\alpha&H00&)\\fad({ms(FADE_IN)},{ms(FADE_OUT)})}}")
+                f"\\t({wake0},{max(wake1, wake0 + 1)},\\alpha&H00&)\\fad({ms(fade_in)},{ms(fade_out)})}}")
         add(2, l["show"], l["hide"], head + "".join(parts))
 
     # ---- cards over long rests ----------------------------------------------------------------
