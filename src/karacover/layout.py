@@ -26,6 +26,8 @@ import re
 
 import numpy as np
 
+from .sylsplit import respell
+
 SOFT_CHARS = 38       # longer screen lines cost extra
 HARD_CHARS = 48       # longer screen lines are not allowed (unless one word is longer)
 MIN_CHARS = 12
@@ -66,6 +68,8 @@ def words_of(line: dict) -> list[dict]:
             continue
         if syl:
             sy = [(q["s"], float(q["start"]), float(q["end"])) for q in syl]
+            if "".join(t for t, _, _ in sy) == w:
+                sy = [(t, a, b) for t, (_, a, b) in zip(respell(w, [t for t, _, _ in sy]), sy)]
             if "".join(t for t, _, _ in sy).replace("-", "") != w.replace("-", ""):
                 sy = [(w, s, e)] if len(sy) == 1 else sy   # keep timing; text mismatch is cosmetic
         else:

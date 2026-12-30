@@ -72,3 +72,14 @@ def test_old_list_word_form_accepted():
     sc = layout.layout([{"text": "Just stay strong", "words": [["Just", 1.0, 2.0], ["stay", 2.0, 3.5],
                                                                 ["strong", 3.5, 5.0]]}], BEAT)
     assert sc[0]["text"] == "Just stay strong" and sc[0]["words"][2]["syl"] == [("strong", 3.5, 5.0)]
+
+
+def test_shown_syllables_follow_aligner_split_and_keep_timing():
+    sc = layout.layout([line(("Keep", 1.0, 2.0), ("holding", 2.0, 4.0, [("hold", 2.0, 3.0), ("ing", 3.0, 4.0)]),
+                             ("on", 4.0, 5.0)),
+                        line(("perfectly\"", 6.0, 7.5, [("per", 6.0, 6.5), ("fect", 6.5, 7.0), ("ly\"", 7.0, 7.5)])),
+                        line(("destiny", 8.0, 9.0, [("des", 8.0, 8.4), ("tiny", 8.4, 9.0)]))], BEAT)
+    assert sc[0]["words"][1]["syl"] == [("hol", 2.0, 3.0), ("ding", 3.0, 4.0)]
+    assert [t for t, _, _ in sc[1]["words"][0]["syl"]] == ["Per", "fect", "ly\""]
+    # split() gives 3 syllables for destiny, the timing has 2: the timed split is kept
+    assert [t for t, _, _ in sc[2]["words"][0]["syl"]] == ["Des", "tiny"]

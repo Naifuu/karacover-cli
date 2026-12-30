@@ -19,6 +19,8 @@ dependencies = [
     "onnxruntime",
     "audioread",
     "requests",        # lyrics: LRCLIB
+    "cmudict",         # syllables shown on screen (same rule as the section aligner)
+    "pyphen",
 ]
 # torch / torchaudio are intentionally not listed: install the CUDA build first (see README),
 # otherwise pip pulls a CPU-only wheel.
