@@ -18,7 +18,7 @@ from .util import Job, level_db, log
 HOP = 100  # level frames per second
 
 
-def _loud_mask(db: np.ndarray) -> tuple[np.ndarray, float]:
+def loud_mask(db: np.ndarray) -> tuple[np.ndarray, float]:
     thr = float(np.clip(np.percentile(db, 95) - 22, -55, -40))
     return db > thr, thr
 
@@ -69,10 +69,25 @@ def drop_trailing(lines: list[dict], loud: np.ndarray) -> tuple[list[dict], list
     return lines[:k], lines[k:]
 
 
+def structure_summary(job: Job) -> list[str]:
+    """One-line pointers to the structural changes verify made to the official lyrics."""
+    import json
+    p = job.f("verify_report.json")
+    st = json.loads(p.read_text(encoding="utf-8")).get("structure") if p.exists() else None
+    if not st:
+        return ["- not decided (lyrics from --lyrics FILE, or no verify report)"]
+    if not st.get("applied"):
+        return [f"- official lyrics used as is: {'; '.join(st.get('notes', []))}"]
+    out = [f"- dropped (not sung): line {d['line'] + 1}: {d['text']}" for d in st.get("dropped", [])]
+    out += [f"- KEPT UNHEARD: line {d['line'] + 1}: {d['text']}" for d in st.get("kept_unheard", [])]
+    out += [f"- {x}" for x in st.get("changes", []) + st.get("notes", [])]
+    return out or ["- sung as written"]
+
+
 def stage(job: Job, autofix: bool = True) -> None:
     lines = align.load(job)
     db = level_db(job.f("vocals.wav"))
-    loud, thr = _loud_mask(db)
+    loud, thr = loud_mask(db)
     dropped: list[dict] = []
     if autofix:
         lines, dropped = drop_trailing(lines, loud)
@@ -165,6 +180,7 @@ def stage(job: Job, autofix: bool = True) -> None:
     rep += ["\n## Not sung (dropped)\n"]
     rep += [f"- {l['text']} ({l['words'][0][1]:.2f}-{l['words'][-1][2]:.2f}s)" if l["words"] else f"- {l['text']}"
             for l in dropped] or ["- none"]
+    rep += ["\n## Sung structure (from the verify stage)\n"] + structure_summary(job)
     rep += ["\n## Still suspicious\n"] + ([f"- {x}" for x in warns] or ["- none"])
     rep += ["\n## Voiced regions without lyrics (hums, ad-libs, extra lines or bleed)\n"]
     rep += [f"- {a:.1f}-{b:.1f}s" for a, b in gaps] or ["- none"]

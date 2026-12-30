@@ -1,48 +1,52 @@
-"""Stage: check the official lyrics against the performance. The lyrics are never rewritten.
+"""Stage: check the official lyrics against the performance and follow the sung structure.
 
-The official lyrics are the backbone: they go on screen as fetched (cleaned by the lyrics stage).
-Whisper's transcript of vocals.wav is only a second opinion, the way the hand-made videos used it.
-Transcribing singing is noisy (roughly one mistake per line), so the transcript can show *where to
-look*, but it must not decide what is shown. An earlier version let it decide: missed stretches
-deleted sung lines and mishearings became lyrics.
+The official lyrics supply the wording; the performance supplies the structure. A cover, an
+acoustic or a live version often skips lines, sings a chorus or a phrase more times than written,
+or stops early. The rule is: no line on screen that isn't sung, and every sung repeat on screen.
 
-What this stage does with the transcript:
+Whisper's transcript of vocals.wav is noisy (roughly one mistake per line, missed stretches,
+hums, spoken intros), so it never supplies words. structure.py aligns the official lines to it as
+a sequence (skips, repeats and jumps back allowed, each with a cost) and only decides which
+official lines are sung, in what order and how many times. A line Whisper did not hear is kept if
+the vocal stem is loud and untranscribed where it would go, and dropped otherwise. An earlier
+version let the transcript decide the words too: missed stretches deleted sung lines and
+mishearings became lyrics. That is not done.
+
+Also:
   * wrong-song guard: if most of the official lyrics' words are never heard, the song was
     probably identified wrong, so stop with a clear message instead of rendering nonsense;
-  * report: every place where the transcript and the lyrics disagree, for a human to review.
-
-Unsung words that end up in the lyrics are handled after alignment by the check stage
-(squeezed or silent words are flagged there).
+  * report: every structural change (dropped, kept unheard, repeated, reordered) and every place
+    where the transcript and the lyrics disagree, for a human to review.
 
 Writes:
   transcript.json      cached Whisper words (text, start, end, probability)
-  lyrics.txt           the official lyrics, unchanged
-  verify_report.json   match rate and the list of differences
+  lyrics.txt           the sung lyrics: official wording, sung order and count
+  verify_report.json   match rate, the structure decisions and the list of differences
   verify_report.md     the same, readable
 """
 from __future__ import annotations
 
 import json
-import re
-import shutil
-import unicodedata
 from difflib import SequenceMatcher
 
-from . import lyrics
+from . import lyrics, structure
 from .util import Job, KaraokeError, log
 
 MIN_HEARD = 0.5   # below this share of the lyrics' distinct words heard anywhere: wrong song
 
-SAME = {"ok": "okay", "cause": "because", "cuz": "because", "coz": "because", "till": "until",
-        "til": "until", "em": "them", "ya": "you", "yea": "yeah", "alright": "allright"}
+norm = structure.norm
 
 
-def norm(word: str) -> str:
-    """Comparison key for one word: case, accents, punctuation and common spellings ignored."""
-    w = unicodedata.normalize("NFKD", word.lower().replace("&", "and"))
-    w = re.sub(r"[\W_]", "", "".join(c for c in w if not unicodedata.combining(c)))
-    w = SAME.get(w, w)
-    return w[:-1] if len(w) > 4 and w.endswith("ing") else w  # nothin' == nothing
+def fingerprint(path) -> str:
+    """Cheap identity of an audio file: size plus a hash of its first and last MiB."""
+    import hashlib
+    size = path.stat().st_size
+    h = hashlib.sha1()
+    with open(path, "rb") as f:
+        h.update(f.read(1 << 20))
+        f.seek(max(0, size - (1 << 20)))
+        h.update(f.read())
+    return f"{size}:{h.hexdigest()[:16]}"
 
 
 def transcribe(job: Job, model_name: str) -> list[dict]:
@@ -52,9 +56,11 @@ def transcribe(job: Job, model_name: str) -> list[dict]:
     30 s windows of singing (Criminal: 0-30 s and 36-61 s).
     """
     cache = job.f("transcript.json")
+    audio = fingerprint(job.f("vocals.wav"))
     if cache.exists():
         data = json.loads(cache.read_text(encoding="utf-8"))
-        if data.get("model") == model_name and data.get("mode") == "plain+vad":
+        # same model and the same vocals.wav: a new trim or separation makes the times wrong
+        if data.get("model") == model_name and data.get("mode") == "plain+vad" and data.get("audio") == audio:
             return data["words"]
     import stable_whisper
     import torch
@@ -66,7 +72,7 @@ def transcribe(job: Job, model_name: str) -> list[dict]:
                               condition_on_previous_text=False, verbose=None)
     words = [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3), "p": round(w.probability, 3)}
              for seg in result.segments for w in seg.words if w.word.strip()]
-    cache.write_text(json.dumps({"model": model_name, "mode": "plain+vad", "words": words}, indent=1),
+    cache.write_text(json.dumps({"model": model_name, "mode": "plain+vad", "audio": audio, "words": words}, indent=1),
                      encoding="utf-8")
     return words
 
@@ -98,10 +104,22 @@ def compare(official_lines: list[str], words: list[dict]) -> dict:
 
 
 def write_md(job: Job, report: dict) -> None:
-    out = ["# Lyrics check", "",
-           "The official lyrics are used as they are. This lists where Whisper heard something else.",
-           "Most entries are Whisper mishearing the singing; a line that is really not sung shows up",
-           "again in check_report.md as squeezed or silent words.", "",
+    st = report.get("structure") or {}
+    out = ["# Lyrics check", "", "## Sung structure", ""]
+    if st.get("applied"):
+        out += [f"Official wording, sung order and count: {len(st['lines'])} lines on screen "
+                f"from {st['official_lines']} official lines ({st['match']:.0%} of their words heard).", ""]
+    else:
+        out += ["Official lyrics used as they are.", ""]
+    out += [f"- note: {x}" for x in st.get("notes", [])]
+    out += [f"- dropped line {d['line'] + 1}: {d['text']} ({d['reason']})" for d in st.get("dropped", [])]
+    out += [f"- KEPT UNHEARD line {d['line'] + 1}: {d['text']} ({d['reason']})" for d in st.get("kept_unheard", [])]
+    out += [f"- {x}" for x in st.get("changes", [])]
+    if not (st.get("notes") or st.get("dropped") or st.get("kept_unheard") or st.get("changes")):
+        out += ["- no changes: sung as written"]
+    out += ["", "## Differences", "",
+            "Where Whisper heard something else than the lyrics. Most entries are Whisper mishearing",
+            "the singing (the shown words always come from the official lyrics).", "",
            f"- lyrics' words heard somewhere in the vocals: {report['words_heard']:.0%}",
            f"- lyrics matched in order: {report['in_order_match']:.0%}", "",
            "| time | line | lyrics | heard | confidence |", "|---|---|---|---|---|"]
@@ -111,12 +129,24 @@ def write_md(job: Job, report: dict) -> None:
     job.f("verify_report.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+def sung_structure(job: Job, official: list[str], words: list[dict]) -> dict:
+    from .check import loud_mask
+    from .util import level_db
+
+    loud, _ = loud_mask(level_db(job.f("vocals.wav")))
+    st = structure.build(official, words, loud)
+    st["official_lines"] = len(official)
+    return st
+
+
 def stage(job: Job, model_name: str) -> None:
     if lyrics.is_manual(job):
         log("verify: lyrics came from --lyrics FILE, using them as is")
         return
     official = lyrics.lines(job, "lyrics.official.txt")
-    report = compare(official, transcribe(job, model_name))
+    words = transcribe(job, model_name)
+    report = compare(official, words)
+    report["structure"] = sung_structure(job, official, words)
     song = json.loads(job.f("song.json").read_text(encoding="utf-8")) if job.f("song.json").exists() else {}
     report = {"song": {k: song.get(k) for k in ("artist", "title", "version", "performer", "lyrics_source")},
               **report}
@@ -131,6 +161,12 @@ def stage(job: Job, model_name: str) -> None:
             f"lyrics from {src}). Rerun with --artist/--title, or pass --lyrics FILE. "
             f"Details: {job.f('verify_report.md')}")
 
-    shutil.copyfile(job.f("lyrics.official.txt"), job.f("lyrics.txt"))
+    st = report["structure"]
+    job.f("lyrics.txt").write_text("\n".join(st["lines"]) + "\n", encoding="utf-8")
+    if st["applied"]:
+        what = (f"{len(st['lines'])} lines from {len(official)} official: {len(st['dropped'])} dropped, "
+                f"{len(st['kept_unheard'])} kept unheard, {len(st['changes'])} repeats/reorders")
+    else:
+        what = "official lyrics used as is (" + "; ".join(st["notes"]) + ")"
     log(f"verify: {report['words_heard']:.0%} of the lyrics' words heard, {report['in_order_match']:.0%} in order; "
-        f"lyrics used as is, {len(report['differences'])} differences listed in {job.f('verify_report.md')}")
+        f"{what}; details in {job.f('verify_report.md')}")

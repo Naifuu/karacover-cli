@@ -24,15 +24,21 @@ These are the places where the pipeline can fail, needs a judgement call, or isn
 - **Line breaks matter:** they decide which words appear on screen together. Official line breaks are kept.
 
 ## 2. Lyrics vs. the actual performance — PARTIAL
-- **The problem:** covers and live versions drift from the official lyrics. Singers skip backing echoes, add words ("deny, *I* love the guy"), change words, or repeat hooks.
-- **In practice it's small.** On both test songs the official lyrics were effectively what was sung. The only real changes in the hand-made *Criminal* video were 2 backing echoes in brackets, which the lyrics cleanup now strips.
-- **Today:** the official lyrics are the backbone and go on screen **as is**. The `verify` stage is a checker only:
-  - **Transcript:** stable-ts on `vocals.wav`, `vad=True`, **no lyrics prompt**, cached in `transcript.json`.
-  - **Wrong-song guard:** stops if under 50 % of the lyrics' distinct words are heard anywhere in the vocals.
-  - **Report:** `verify_report.md` lists where Whisper heard something else, with time and confidence. Most entries are mishearings.
-  - **Unsung words** show up after alignment in `check_report.md` as squeezed or silent words.
-- **Tried and dropped:** letting the transcript decide the sung structure, i.e. drop unheard lines, insert unmatched transcript text, apply word edits. Singing transcription has roughly one mistake per line, so on *Criminal* this deleted the first verse and inserted mishearings ("handgun gun gun gun") and hums as lyrics. A lyrics `initial_prompt` made it worse: Whisper returned nothing for 0–30 s and 36–61 s.
-- **Still open:** applying a reported difference needs a human (edit `lyrics.official.txt`, or pass `--lyrics FILE`). A safe automatic rule would be to drop a line only when Whisper hears nothing **and** the vocal stem is silent where alignment put it.
+- **The problem:** covers, acoustic and live versions drift from the official lyrics. Singers skip lines or whole parts, stop early, sing a chorus or a phrase more often than written, skip backing echoes and change words. **Rule:** no line on screen that isn't sung, and every sung repeat on screen.
+- **Today: official wording, sung structure** (`structure.py`, run by `verify`):
+  - **Transcript:** stable-ts on `vocals.wav`, `vad=True`, **no lyrics prompt**, cached in `transcript.json` together with a fingerprint of `vocals.wav` (a new trim or separation re-transcribes). Runs of 3+ words squeezed into < 30 ms (Whisper repeating itself) are ignored.
+  - **Sequence alignment:** a word-level DP aligns the official lines to the heard words. In written order costs nothing; a skipped line, a jump back (repeated line or chorus block) and a comma-phrase sung twice inside a line each have a cost; misheard words match fuzzily; heard words that fit nothing (spoken intros, ad-libs, mishearings, "mmm") are thrown away. The transcript only picks the path: **the words on screen are always official.**
+  - **Unheard lines:** Whisper misses sung lines, too. A skipped line is **kept** when the vocal stem has enough loud, untranscribed time where it would go (0.3 s per word, at least 1.5 s), otherwise dropped. Vocable lines ("La-da-da", "ooh") are never kept unheard, since hums are loud too.
+  - **Mishearing that looks like a repeat:** a line sung twice right next to a skipped neighbour is taken as the neighbour (Criminal: "He is a hustler…" heard as "He is a loser…").
+  - **Guard rails:** a second copy of a line needs half its words heard. If under 50 % of the planned words are heard, or the plan would leave out over 40 % of the lines, the official lyrics are used as they are.
+  - **Report:** `verify_report.md` lists every dropped line (with the reason and the evidence in seconds), every line **kept unheard**, every repeat and reordering. `check_report.md` repeats the list. The wrong-song guard still stops when under 50 % of the lyrics' distinct words are heard anywhere.
+- **Tested on:** Keep Holding On acoustic (drops 2 unsung "'Cause you know…" lines, the "La-da-da" lines and the last 7 lines; doubles "nothing you could say / do" in the 2nd chorus, exactly as sung), Criminal and On Melancholy Hill (unchanged), Thnks fr th Mmrs session (one extra "One night stand", one line dropped, one kept unheard).
+- **Earlier failure, avoided by design:** letting the transcript decide the *words* (insert unmatched text, apply word edits) deleted Criminal's first verse and put "handgun gun gun gun" and hums on screen. A lyrics `initial_prompt` made Whisper return nothing for 0–30 s and 36–61 s.
+- **Still open:**
+  - ad-libs and extra lines that are not in the official lyrics are not shown (they would have to come from the transcript, whose words aren't trusted)
+  - word changes inside a line ("can" for "could") stay official
+  - a skipped line whose gap is filled with loud non-vocal bleed can be kept unheard; it is flagged as KEPT UNHEARD in the reports
+  - non-English: Whisper runs in English (see 6)
 
 ## 3. YouTube download — PARTIAL
 - **HTTP 403 on one stream** (seen: video OK, audio 403). **Handled:** each yt-dlp call retries transient errors (403/429/5xx, dropped connection) up to 3 attempts, 3 s then 10 s apart; if the merged fetch still fails, the fallback downloads video and audio separately (audio: m4a first, then any, so a 403ing opus 251 is not retried as-is) and merges them. The error message names the cause, e.g. `HTTP Error 403: Forbidden on audio format 251`.
