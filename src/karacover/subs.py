@@ -304,12 +304,17 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
             pre += t
         y = ROW_Y[l["row"]]
         l["_syl"], l["_cx"], l["_left"], l["_y"] = syl, cx, left, y
-        parts, t = [], l["show"]
+        # karaoke tags count centiseconds from the event start; work on the absolute centisecond grid
+        # so rounding never accumulates along a line (each syllable lands within 5 ms of its time)
+        parts, t = [], int(round(l["show"] * 100))
         for (txt, a, b) in syl:
-            if a - t > 0.005:
-                parts.append(f"{{\\k{max(round((a - t) * 100), 1)}}}")
-            parts.append(f"{{\\kf{max(round((b - a) * 100), 1)}}}{txt}")
-            t = max(a, b)
+            ca, cb = int(round(a * 100)), int(round(b * 100))
+            ca = max(ca, t)
+            if ca > t:
+                parts.append(f"{{\\k{ca - t}}}")
+            cb = max(cb, ca + 1)
+            parts.append(f"{{\\kf{cb - ca}}}{txt}")
+            t = cb
         z = round(100 * sc)
         wake0 = ms(max(0.0, syl[0][1] - WAKE - l["show"]))
         wake1 = ms(max(0.0, syl[0][1] - l["show"]))
