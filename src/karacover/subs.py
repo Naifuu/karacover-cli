@@ -255,7 +255,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---- two-row layout (layout.py decides the lines and their timing) ---------------------------
-ROW_Y = (450, 630)            # top row, bottom row
+ROW_Y = (450, 630, 810)       # top, bottom, and the extra row of a fast passage
+MIN_SCALE = 0.8               # the whole song shrinks this far for an over-wide line; then only that line
 ROW_HOP_MAX = 50              # ball hop height cap, so a hop over the bottom row stays clear of the top row
 PREVIEW_ALPHA = "&H70&"       # a line that is not being sung yet is dimmed
 WAKE = 0.35                   # it brightens this long before its first syllable
@@ -287,6 +288,14 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
         if t1 - t0 >= 0.01:
             EV.append((t0, layer, f"Dialogue: {layer},{ts(t0)},{ts(t1)},K,,0,0,0,,{text}"))
 
+    # one font size for the whole song. layout.py makes every row fit, so this is 1.0 unless a single
+    # word is wider than the screen (or the screen lines were made for another font)
+    def fit(l):
+        W = metrics.width(" ".join("".join(t for t, _, _ in w["syl"]) for w in l["words"]))
+        return min(1.0, MAXW / W) if W else 1.0
+
+    song_scale = max(MIN_SCALE, min((fit(l) for l in screen), default=1.0))
+
     # ---- lines: one event each, from show to hide, wiped syllable by syllable --------------
     for l in screen:
         syl = []                                   # (text incl. trailing space, s, e)
@@ -296,7 +305,7 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
                 syl.append((t + (" " if end_of_word else ""), a - EARLY, b - EARLY))
         full = "".join(t for t, _, _ in syl)
         W = metrics.width(full)
-        sc = min(1.0, MAXW / W) if W else 1.0
+        sc = min(song_scale, fit(l))
         left = X - W * sc / 2
         cx, pre = [], ""
         for t, _, _ in syl:
@@ -428,7 +437,7 @@ def stage(job: Job, font: str | None, mode: str = "rows") -> None:
         if job.f("vocals.wav").exists():
             level = level_db(job.f("vocals.wav"))
             thr = float(np.percentile(level, 95) - 30)
-        screen = layout.layout(align.load(job), job.beat, level, thr)
+        screen = layout.layout(align.load(job), job.beat, level, thr, width=lambda s: metrics.width(s) / MAXW)
         job.f("layout.json").write_text(json.dumps(
             [{k: v for k, v in l.items() if not k.startswith("_")} for l in screen], indent=1), encoding="utf-8")
         text = build_rows(screen, job.beat, title, metrics)
