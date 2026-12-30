@@ -2,9 +2,13 @@ import re
 
 import pytest
 
-from karacover import layout, subs
+from karacover import layout, subs, tempo
 
 BEAT = 0.56
+
+
+def two_rows(sung, beat, **kw):
+    return layout.layout(sung, beat, lines=2, **kw)
 
 
 def line(*words):
@@ -29,22 +33,22 @@ def seq(text, t0, step=0.3, gaps=None):
 
 
 def test_short_line_kept_whole():
-    sc = layout.layout([seq("You're not alone, together we stand", 10.0, 0.6)], BEAT)
+    sc = two_rows([seq("You're not alone, together we stand", 10.0, 0.6)], BEAT)
     assert [l["text"] for l in sc] == ["You're not alone, together we stand"]
 
 
 def test_long_line_split_at_comma_not_function_word():
-    sc = layout.layout([seq("'Cause you know we'll make it through, we'll make it through", 10.0, 0.25)], BEAT)
+    sc = two_rows([seq("'Cause you know we'll make it through, we'll make it through", 10.0, 0.25)], BEAT)
     assert [l["text"] for l in sc] == ["'Cause you know we'll make it through", "We'll make it through"]
 
 
 def test_sung_line_breaks_are_kept():
-    sc = layout.layout([seq("Yeah yeah", 10.0, 0.9), seq("Keep holding on", 12.0, 1.5)], BEAT)
+    sc = two_rows([seq("Yeah yeah", 10.0, 0.9), seq("Keep holding on", 12.0, 1.5)], BEAT)
     assert [l["text"] for l in sc] == ["Yeah yeah", "Keep holding on"]
 
 
 def test_rest_inside_line_forces_split():
-    sc = layout.layout([seq("I'll fight and defend yeah, yeah", 10.0, 0.4, gaps={4: 2.5})], BEAT)
+    sc = two_rows([seq("I'll fight and defend yeah, yeah", 10.0, 0.4, gaps={4: 2.5})], BEAT)
     assert [l["text"] for l in sc] == ["I'll fight and defend", "Yeah, yeah"]
 
 
@@ -54,7 +58,7 @@ def test_syllables_carried_and_rows_alternate_with_preview():
           seq("I'll be by your side", 12.2, 0.4),
           seq("I'll take your hand", 14.4, 0.4),
           seq("When it gets cold", 16.4, 0.4)]
-    sc = layout.layout(ls, BEAT)
+    sc = two_rows(ls, BEAT)
     assert sc[0]["words"][1]["syl"] == [("geth", 10.3, 10.6), ("er", 10.6, 10.9)]
     assert [l["row"] for l in sc] == [0, 1, 0, 1]
     assert sc[0]["show"] == sc[1]["show"] and sc[0]["countin"] and not sc[1]["countin"]
@@ -65,7 +69,7 @@ def test_syllables_carried_and_rows_alternate_with_preview():
 
 
 def test_long_rest_starts_new_block_with_countin():
-    sc = layout.layout([seq("So keep holding on", 10.0, 0.5), seq("So far away, I wish you were here", 17.0, 0.4)],
+    sc = two_rows([seq("So keep holding on", 10.0, 0.5), seq("So far away, I wish you were here", 17.0, 0.4)],
                        BEAT)
     assert sc[1]["countin"] and sc[1]["block"] == 1 and sc[1]["row"] == 0
     assert abs(sc[0]["hide"] - (sc[0]["end"] + layout.LINGER)) < 1e-9
@@ -73,13 +77,13 @@ def test_long_rest_starts_new_block_with_countin():
 
 
 def test_old_list_word_form_accepted():
-    sc = layout.layout([{"text": "Just stay strong", "words": [["Just", 1.0, 2.0], ["stay", 2.0, 3.5],
+    sc = two_rows([{"text": "Just stay strong", "words": [["Just", 1.0, 2.0], ["stay", 2.0, 3.5],
                                                                 ["strong", 3.5, 5.0]]}], BEAT)
     assert sc[0]["text"] == "Just stay strong" and sc[0]["words"][2]["syl"] == [("strong", 3.5, 5.0)]
 
 
 def test_shown_syllables_follow_aligner_split_and_keep_timing():
-    sc = layout.layout([line(("Keep", 1.0, 2.0), ("holding", 2.0, 4.0, [("hold", 2.0, 3.0), ("ing", 3.0, 4.0)]),
+    sc = two_rows([line(("Keep", 1.0, 2.0), ("holding", 2.0, 4.0, [("hold", 2.0, 3.0), ("ing", 3.0, 4.0)]),
                              ("on", 4.0, 5.0)),
                         line(("perfectly\"", 6.0, 7.5, [("per", 6.0, 6.5), ("fect", 6.5, 7.0), ("ly\"", 7.0, 7.5)])),
                         line(("destiny", 8.0, 9.0, [("des", 8.0, 8.4), ("tiny", 8.4, 9.0)]))], BEAT)
@@ -91,18 +95,18 @@ def test_shown_syllables_follow_aligner_split_and_keep_timing():
 
 # ---- the classes of defects seen on real songs --------------------------------------------------
 def texts(*lines, **kw):
-    return [l["text"] for l in layout.layout(list(lines), BEAT, **kw)]
+    return [l["text"] for l in two_rows(list(lines), BEAT, **kw)]
 
 
 def test_every_row_fits_measured_width():
     ls = [seq("There's no other way when it comes to the truth", 10.0, 0.3),        # 47 letters: too wide
           seq("I will still fill it till I will fill it still", 30.0, 0.3)]         # 46 narrow ones: fits
-    sc = layout.layout(ls, BEAT)
+    sc = two_rows(ls, BEAT)
     assert [l["text"] for l in sc] == ["There's no other way", "When it comes to the truth",
                                        "I will still fill it till I will fill it still"]
     assert all(layout.approx_width(l["text"]) <= 1 for l in sc)
     # the caller's font decides: with letters twice as wide, the second line is split too
-    sc = layout.layout(ls, BEAT, width=lambda t: 2 * layout.approx_width(t))
+    sc = two_rows(ls, BEAT, width=lambda t: 2 * layout.approx_width(t))
     assert len(sc) > 3 and all(2 * layout.approx_width(l["text"]) <= 1 for l in sc)
 
 
@@ -115,7 +119,7 @@ def test_near_repeats_split_alike():
 
 def test_equal_lines_split_alike_despite_different_pauses():
     t = "Maybe the river is running slow, maybe the night is over"
-    sc = layout.layout([seq(t, 10.0, 0.3, gaps={3: 0.9}), seq(t, 30.0, 0.3), seq(t, 50.0, 0.3, gaps={8: 0.9})], BEAT)
+    sc = two_rows([seq(t, 10.0, 0.3, gaps={3: 0.9}), seq(t, 30.0, 0.3), seq(t, 50.0, 0.3, gaps={8: 0.9})], BEAT)
     per_line = [[l["text"] for l in sc if l["src_line"] == k] for k in range(3)]
     assert per_line[0] == per_line[1] == per_line[2] and len(per_line[0]) == 2
 
@@ -123,7 +127,7 @@ def test_equal_lines_split_alike_despite_different_pauses():
 @pytest.mark.parametrize("phrase", ["you know", "my friend", "believe me"])
 def test_phrase_between_commas_stays_on_the_same_side(phrase):
     """'..., you know, I'll take' and '..., you know, I won't' are built alike."""
-    sc = layout.layout([seq(f"I'll be by your side, {phrase}, I'll take your hand", 10.0, 0.3),
+    sc = two_rows([seq(f"I'll be by your side, {phrase}, I'll take your hand", 10.0, 0.3),
                         seq(f"There's no place to go, {phrase}, I won't give in", 20.0, 0.3, gaps={5: 0.3})], BEAT)
     ends = [l["text"].lower().endswith(phrase) for l in sc]
     starts = [l["text"].lower().startswith(phrase) for l in sc]
@@ -141,7 +145,7 @@ def test_fast_short_lines_get_reading_time_from_a_third_row():
                       ("Just stay strong", 5.0), ("Here for you", 1.3), ("Say the word", 1.3), ("And I will come", 3.0)]:
         n = len(text.split())
         ls.append(seq(text, t, dur / n)); t += dur
-    sc = layout.layout(ls, BEAT)
+    sc = two_rows(ls, BEAT)
     two_row = [b["start"] - a["end"] - layout.SLOT_FREE for a, b in zip(sc, sc[2:])]
     assert min(two_row) < 1.3
     assert min(l["lead"] for l in sc) >= 1.5 and max(l["row"] for l in sc) == 2
@@ -156,15 +160,15 @@ def lines_of(*durations):
 
 
 def test_two_rows_whenever_they_give_enough_time():
-    slow = layout.layout([seq("Up on a lonely hill", 10.0 + 4 * k, 0.6) for k in range(6)], BEAT)
+    slow = two_rows([seq("Up on a lonely hill", 10.0 + 4 * k, 0.6) for k in range(6)], BEAT)
     assert [l["row"] for l in slow] == [0, 1, 0, 1, 0, 1]
     # 1.7 s per line is short, but two rows still give 1.5 s
-    sc = layout.layout(lines_of(*[1.7] * 8), BEAT)
+    sc = two_rows(lines_of(*[1.7] * 8), BEAT)
     assert max(l["row"] for l in sc) == 1 and min(l["lead"] for l in sc) >= layout.MIN_READ
 
 
 def test_third_row_only_for_the_short_passage():
-    sc = layout.layout(lines_of(3, 3, 3, 3, 3, 1.2, 3, 3, 3, 3, 3), BEAT)
+    sc = two_rows(lines_of(3, 3, 3, 3, 3, 1.2, 3, 3, 3, 3, 3), BEAT)
     assert sum(l["row"] == 2 for l in sc) == 1                      # one line, close to the short one
     assert next(k for k, l in enumerate(sc) if l["row"] == 2) in (4, 5, 6)
     assert min(l["lead"] for l in sc) >= layout.MIN_READ
@@ -173,7 +177,7 @@ def test_third_row_only_for_the_short_passage():
 
 
 def test_no_line_appears_too_early_except_after_a_rest():
-    sc = layout.layout(lines_of(3, 9, 3, 1.2, 9, 3, 9, 3), BEAT)
+    sc = two_rows(lines_of(3, 9, 3, 1.2, 9, 3, 9, 3), BEAT)
     assert max(l["lead"] for l in sc[2:]) <= layout.MAX_LEAD + 1e-9
     assert sc[0]["show"] == sc[1]["show"]
     for a, b in zip(sc, sc[1:]):
@@ -185,20 +189,20 @@ def test_split_leaves_time_to_read_the_next_line():
     ls = [seq("Hold on to me", 10.0, 0.6),
           seq("But it's the wrongs that make the words come to life", 12.4, 0.3),
           seq("Who does he think he is", 16.0, 0.5)]
-    sc = layout.layout(ls, BEAT)
+    sc = two_rows(ls, BEAT)
     assert max(l["row"] for l in sc) == 1 and min(l["lead"] for l in sc) >= layout.MIN_READ
 
 
 def test_a_phrase_sung_twice_in_a_line_is_not_torn():
     t = "'Cause you know I'm here for you, I'm here for you"
     for step in (0.12, 0.18, 0.25, 0.35, 0.5):
-        sc = layout.layout([seq("Just stay strong", 10.0, 0.6), seq(t, 11.8, step),
+        sc = two_rows([seq("Just stay strong", 10.0, 0.6), seq(t, 11.8, step),
                             seq("Nothing you could do", 11.8 + 11 * step, step)], BEAT)
         assert [l["text"] for l in sc][1:3] == ["'Cause you know I'm here for you", "I'm here for you"]
 
 
 def test_a_row_is_handed_over_at_once():
-    sc = layout.layout(lines_of(2, 2, 2, 2), BEAT)
+    sc = two_rows(lines_of(2, 2, 2, 2), BEAT)
     for a, b in zip(sc, sc[2:]):
         assert b["show"] == a["hide"] and 0 <= a["hide"] - a["end"] <= 0.05 + 1e-9
     ass = subs.build_rows(sc, BEAT, ("a", "b", ""), FakeMetrics())
@@ -213,7 +217,7 @@ def test_rows_never_overlap_and_are_read_downwards(step):
     ls, t = [], 10.0
     for k in range(40):
         ls.append(seq(words[k * k % 7 % 6], t, step)); t = ls[-1]["words"][-1]["end"] + (4.0 if k == 20 else 0.05)
-    sc = layout.layout(ls, BEAT)
+    sc = two_rows(ls, BEAT)
     for a, b in zip(sc, sc[1:]):
         assert b["row"] == a["row"] + 1 or b["row"] == 0
     for i, a in enumerate(sc):
@@ -226,7 +230,7 @@ def test_double_quotes_are_not_shown_but_apostrophes_are():
     ls = [seq('Hear me when I say, "I believe', 10.0), seq("nothing's gonna change \u201cmy\u201d destiny", 13.0),
           seq("'cause it will work out perfectly\"", 16.0),
           {"words": [['"', 19.0, 19.0], ["Who", 19.0, 19.3], ["is", 19.3, 19.6], ["\u00abhe\u00bb?", 19.6, 20.0], ['"', 20.0, 20.0]]}]
-    sc = layout.layout(ls, BEAT)
+    sc = two_rows(ls, BEAT)
     shown = " / ".join(l["text"] for l in sc)
     assert shown == ("Hear me when I say, I believe / Nothing's gonna change my destiny / "
                      "'Cause it will work out perfectly / Who is he?")
@@ -282,10 +286,10 @@ def scales(screen):
 def test_one_font_size_for_the_whole_song():
     m = FakeMetrics()
     ls = [seq("Before it's too late, this could all disappear", 10.0, 0.4), seq("Stay strong", 16.0, 0.4)]
-    assert set(scales(layout.layout(ls, BEAT, width=lambda t: m.width(t) / subs.MAXW))) == {100}
+    assert set(scales(two_rows(ls, BEAT, width=lambda t: m.width(t) / subs.MAXW))) == {100}
     # one word a bit wider than the screen shrinks every row alike; an extreme one only itself
     def song(n):
-        return layout.layout([seq("a" * n, 10.0, 2.0), seq("Stay strong", 13.0, 0.4)], BEAT,
+        return two_rows([seq("a" * n, 10.0, 2.0), seq("Stay strong", 13.0, 0.4)], BEAT,
                              width=lambda t: m.width(t) / subs.MAXW)
     assert scales(song(45)) == [91, 91]
     assert scales(song(82)) == [50, 80]
@@ -309,7 +313,7 @@ def ball_on(*durations, gaps=()):
     ls, t = [], 10.0
     for k, d in enumerate(durations):
         ls.append(seq("Just stay strong", t, d / 3)); t += d + dict(gaps).get(k, 0.0)
-    sc = layout.layout(ls, BEAT)
+    sc = two_rows(ls, BEAT)
     return sc, ball_events(subs.build_rows(sc, BEAT, ("a", "b", ""), FakeMetrics()))
 
 
@@ -342,3 +346,177 @@ def test_ball_keeps_waiting_on_a_line_that_is_still_shown():
     assert all(g is None for *_, g in ball if g is None or g[0] < sc[0]["hide"])
     waiting = [e for e in ball if e[1] - e[0] > 0.06 and e[1] <= sc[0]["hide"]]
     assert waiting and all(e[3] == 1 for e in waiting)
+
+
+# ---- the scrolling window ------------------------------------------------------------------------
+def song():
+    """Back-to-back lines, a held last syllable, a very short line, a 4 s and a 12 s rest."""
+    ls, t = [], 10.0
+    for text, dur, rest in [("Keep holding on", 5.0, 0.0), ("We will make it", 1.6, 0.0), ("We'll make it through", 1.3, 0.1),
+                            ("Just stay strong", 5.0, 0.4), ("Here for you", 0.7, 0.0), ("Say the word", 1.3, 4.0),
+                            ("And I will come", 3.0, 0.3), ("Never far away", 2.0, 12.0), ("So far away", 3.0, 0.2),
+                            ("Wish you were here", 2.0, 0.0), ("Keep holding on", 3.0, 0.0)]:
+        ls.append(seq(text, t, dur / len(text.split()))); t += dur + rest
+    return ls
+
+
+class LineMetrics(FakeMetrics):
+    fs = subs.FS_LINES
+
+
+def pieces(ass):
+    """[(t0, t1, y0, y1, opacity0, opacity1, text)] of every lyric event."""
+    sec = lambda x: sum(float(v) * k for v, k in zip(x.split(":"), (3600, 60, 1)))  # noqa: E731
+    out = []
+    for m in re.finditer(r"Dialogue: 2,([^,]+),([^,]+),K,,0,0,0,,\{([^}]*)\}(.*)", ass):
+        p, q = re.search(r"\\pos\([\d.]+,([\d.-]+)\)", m[3]), re.search(r"\\move\([\d.]+,([\d.-]+),[\d.]+,([\d.-]+)\)", m[3])
+        y = (float(p[1]),) * 2 if p else (float(q[1]), float(q[2]))
+        o = [1 - int(x, 16) / 255 for x in re.findall(r"\\alpha&H(..)&", m[3])]
+        out.append((sec(m[1]), sec(m[2]), *y, o[0], o[-1], re.sub(r"\{[^}]*\}", "", m[4])))
+    return out
+
+
+def at(events, t):
+    """What is on screen at t: [(y, opacity, text)], top to bottom."""
+    now = [e for e in events if e[0] <= t < e[1]]
+    mix = lambda a, b, e: a + (b - a) * (t - e[0]) / (e[1] - e[0])  # noqa: E731
+    return sorted((mix(e[2], e[3], e), mix(e[4], e[5], e), e[6]) for e in now)
+
+
+def test_five_lines_are_the_default():
+    sc = layout.layout(song(), BEAT)
+    assert all(l["lines"] == 5 for l in sc)
+    assert layout.layout(song(), BEAT, lines=2)[1]["row"] == 1 and layout.layout([], BEAT) == []
+    with pytest.raises(ValueError):
+        layout.layout(song(), BEAT, lines=1)
+
+
+@pytest.mark.parametrize("n", [3, 4, 5])
+def test_window_shows_the_sung_line_second_and_the_next_ones_below(n):
+    sc = layout.layout(song(), BEAT, lines=n)
+    ev = pieces(subs.build_rows(sc, BEAT, ("a", "b", ""), LineMetrics()))
+    place = [subs.line_y(k, n, subs.FS_LINES) for k in range(n)]
+    for k, l in enumerate(sc):
+        for t in (l["start"] - subs.EARLY, (l["start"] + l["end"]) / 2):    # in place before it is sung
+            now = at(ev, t)
+            same = [j for j in range(max(0, k - 1), min(len(sc), k + n - 1)) if sc[j]["section"] == l["section"]]
+            if l["end"] - l["start"] < 1 and t > l["start"]:
+                continue                                                    # may be scrolling already
+            assert [x[2] for x in now] == [sc[j]["text"] for j in same]     # nothing skipped, in order
+            assert [x[0] for x in now] == pytest.approx([place[j - k + 1] for j in same], abs=0.5)
+            bright = [x[1] for x in now]
+            assert bright[same.index(k)] == 1 and sorted(bright)[-2 if len(bright) > 1 else -1] <= (0.7 if len(bright) > 1 else 1)
+
+
+def test_window_scroll_is_quick_and_only_takes_the_tail_of_a_note():
+    sc = layout.layout(song(), BEAT)
+    for a, b in zip(sc, sc[1:]):
+        if not b["move"]:
+            assert b["section"] == a["section"] + 1
+            continue
+        m0, m1 = b["move"]
+        assert layout.SCROLL_MIN - 1e-6 <= m1 - m0 <= layout.SCROLL + 1e-6
+        assert m1 <= b["start"] - layout.SCROLL_READY + 1e-6
+        if b["start"] - a["end"] > layout.SCROLL_WAIT + layout.SCROLL_MIN + layout.SCROLL_READY:
+            assert m0 >= a["end"]                                           # a pause: only between the phrases
+        else:
+            assert m0 >= a["end"] - layout.SCROLL_MIN - layout.SCROLL_READY - 1e-6
+
+
+def test_window_moves_without_jumps_or_flicker():
+    sc = layout.layout(song(), BEAT)
+    ev = pieces(subs.build_rows(sc, BEAT, ("a", "b", ""), LineMetrics()))
+    for a in ev:                                   # each piece begins where the one before it ended
+        before = [b for b in ev if b is not a and b[6] == a[6] and abs(b[1] - a[0]) < 0.001 and abs(b[3] - a[2]) < 60]
+        assert len(before) <= 1
+        for b in before:
+            assert b[3] == pytest.approx(a[2], abs=0.2) and b[5] == pytest.approx(a[4], abs=0.01)
+    for k in range(int(sc[0]["show"] * 50), int(sc[-1]["end"] * 50)):
+        ys = [y for y, _, _ in at(ev, k / 50)]
+        assert all(q - p > subs.FS_LINES * 1.05 for p, q in zip(ys, ys[1:]))
+
+
+def test_wipe_goes_on_across_the_pieces_of_a_scroll():
+    syl = [("Keep ", 10.0, 10.5), ("on", 10.7, 11.4)]
+    assert subs._wipe(syl, 9.8) == r"{\k20}{\kf50}Keep {\k20}{\kf70}on"
+    assert subs._wipe(syl, 11.0) == r"{\k-100}{\kf50}Keep {\k20}{\kf70}on"
+
+
+def test_screen_clears_only_in_a_long_rest():
+    sc = layout.layout(song(), BEAT)
+    assert [l["section"] for l in sc] == [0] * 8 + [1] * 3 and [l["text"] for l in sc if l["countin"]] == [
+        "Keep holding on", "And I will come", "So far away"]
+    assert max(l["hide"] for l in sc[:8]) < sc[8]["show"]
+
+
+def test_every_line_is_shown_early_enough():
+    assert min(l["lead"] for l in layout.layout(song(), BEAT)) >= 1.5
+
+
+# ---- the lead-in marker --------------------------------------------------------------------------
+def marker_events(ass):
+    sec = lambda x: sum(float(v) * k for v, k in zip(x.split(":"), (3600, 60, 1)))  # noqa: E731
+    return [(sec(m[1]), sec(m[2]), float(m[3]), float(m[4]), m[5]) for m in re.finditer(
+        r"Dialogue: 1,([^,]+),([^,]+),.*?\\move\(([\d.]+),[\d.]+,([\d.]+),[\d.]+\)([^}]*)", ass)]
+
+
+@pytest.mark.parametrize("n", [2, 5])
+@pytest.mark.parametrize("steady", [True, False])
+def test_marker_reaches_the_first_word_when_the_singing_starts(n, steady):
+    sc = layout.layout(song(), BEAT, lines=n, steady=steady)
+    m = LineMetrics() if n == 5 else FakeMetrics()
+    ev = marker_events(subs.build_rows(sc, BEAT, ("a", "b", ""), m))
+    first = [l for l in sc if l["countin"]]
+    assert len(first) == 3 and [bool(l["cue"]) for l in sc] == [l["countin"] for l in sc]
+    assert len(ev) == 6                                                     # the way there, and out behind the word
+    for l, way, out in zip(first, ev[::2], ev[1::2]):
+        assert abs(way[1] - l["start"]) <= 0.01                             # (40 ms allowed)
+        left = 960 - m.width(l["text"]) / 2
+        assert way[3] + subs.CUE_W / 2 == pytest.approx(left, abs=0.2) and way[2] < way[3] - 50
+        assert out[0] == way[1] and out[2] == way[3] and out[1] - out[0] <= 0.16
+        length = way[1] - way[0]
+        if steady:
+            assert length == pytest.approx(4 * BEAT, abs=0.011) or (n == 2 and length / BEAT == pytest.approx(3, abs=0.02))
+            assert way[4].count(f"fscy{subs.CUE_SWELL}") == l["cue"]["beats"] - 1
+        else:
+            assert l["cue"]["beats"] == 0 and "fscy" not in way[4] and 1 < length <= layout.CUE_TIME + 0.011
+
+
+def test_marker_is_the_only_count_in():
+    for n in (2, 5):
+        sc = layout.layout(song(), BEAT, lines=n)
+        ball = ball_events(subs.build_rows(sc, BEAT, ("a", "b", ""), LineMetrics() if n == 5 else FakeMetrics()))
+        for l in sc:
+            if l["cue"]:
+                assert not [e for e in ball if l["cue"]["start"] <= e[0] < l["start"] - subs.EARLY - 0.01 and e[3] > 0]
+
+
+def test_ball_stays_clear_of_scrolling_lines():
+    sc = layout.layout(song(), BEAT)
+    ass = subs.build_rows(sc, BEAT, ("a", "b", ""), LineMetrics())
+    ev, ball = pieces(ass), ball_events(ass)
+    for t0, t1, y, o, gone in ball:
+        end = min(t1, gone[1]) if gone else t1               # a resting ball: all the time it can be seen
+        for t in [(t0 + t1) / 2] if t1 - t0 < 0.06 else [t0 + (end - t0) * q / 20 for q in range(20)]:
+            assert o == 0 or all(abs(y - v) > subs.BALL_NEAR for v, _, _ in at(ev, t))
+
+
+def test_beat_is_steady_only_if_the_parts_agree(tmp_path, monkeypatch):
+    import numpy as np
+    sr = 11025
+
+    def clicks(period, n):
+        a = np.random.default_rng(1).normal(0, 1e-3, n)
+        for k in range(int(n / sr / period)):
+            i = int(k * period * sr)
+            a[i:i + 200] += np.hanning(400)[200:][:len(a[i:i + 200])]
+        return a
+
+    even = clicks(0.5, 60 * sr)
+    drift = np.concatenate([clicks(p, 10 * sr) for p in (0.36, 0.45, 0.52, 0.6, 0.68, 0.77)])
+    for audio, steady in ((even, True), (drift, False)):
+        monkeypatch.setattr(tempo, "load_mono", lambda path, rate, audio=audio: audio)
+        beat, ok = tempo.estimate(tmp_path)
+        assert ok is steady
+    monkeypatch.setattr(tempo, "load_mono", lambda path, rate: even)
+    assert tempo.beat_period(tmp_path) == pytest.approx(0.5, abs=0.01)

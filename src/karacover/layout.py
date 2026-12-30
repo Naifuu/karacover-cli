@@ -17,14 +17,18 @@ Rules (from the line-splitting research, docs in the PR):
      split lines share a phrase, the cheaper of "all break here" / "none breaks here" wins for all;
   5. double quotation marks are not shown. A quote often runs over several rows, where a lone mark
      means nothing, and nobody sings it. They still count as a phrase boundary for splitting;
-  6. two rows alternate; line n takes the row of line n-2 as soon as that one is sung, so the next
-     line is visible while the current one is sung. Splits that would leave the following line less
-     than GOOD_READ of notice are penalised. Only where whole sung lines are so short that two rows
-     still cannot give MIN_READ, one page gets a third row, and the page after it has two again.
-     Rows are always read downwards. No line comes more than MAX_LEAD early, except the first two
-     after an intro or a rest;
-  7. a rest >= BLOCK_REST ends a block: the screen clears LINGER after the last syllable and the
-     next block gets a count-in. Its first page appears at once, LEAD_BLOCK (or 1.5 bars) early.
+  6. a window of LINES lines (5) scrolls up one line at a time: the line being sung is always on the
+     second one, the line just sung above it, the next ones below. The scroll follows the last
+     syllable and is over before the next line starts (see window());
+  7. a rest >= BLOCK_REST ends a block: the next one gets a lead-in marker (see lead_in()). If the
+     rest is long enough for an "instrumental" card, the screen clears in between.
+
+With lines=2, rows alternate instead of scrolling: line n takes the row of line n-2 as soon as that
+one is sung, so the next line is visible while the current one is sung. Splits that would leave the
+following line less than GOOD_READ of notice are penalised. Only where whole sung lines are so short
+that two rows still cannot give MIN_READ, one page gets a third row, and the page after it has two
+again. No line comes more than MAX_LEAD early, except the first two after an intro or a rest. A rest
+>= BLOCK_REST clears the screen LINGER after the last syllable.
 
 Pure functions (no files) so it can be unit-tested.
 """
@@ -39,7 +43,8 @@ import numpy as np
 from .sylsplit import respell
 
 # widths are fractions of one full row at normal font size
-SOFT_WIDTH = 0.82     # wider screen lines cost extra
+SOFT_WIDTH = 0.97     # wider screen lines cost extra
+SOFT_WIDTH_2 = 0.82   # with two rows, where the font is smaller
 MIN_WIDTH = 0.26      # narrower ones too
 TOO_WIDE = 50.0       # cost of a line that does not fit (only a single over-long word may stay so)
 FORCE_REST = 2.0      # a rest this long always breaks the line
@@ -54,6 +59,17 @@ LINGER_3 = 0.25       # the third row goes at once
 MAX_ROWS = 3          # 2 = never use the third row
 LINGER = 0.4          # a line whose row is not needed yet stays this long after its last syllable
 SLOT_FREE = 0.05      # a row is reused this long after its line was sung
+LINES = 5             # lines on screen; 2 = two alternating rows
+SCROLL = 0.40         # a scroll takes this long ...
+SCROLL_MIN = 0.20     # ... or down to this where the singer leaves no pause
+SCROLL_WAIT = 0.05    # it starts this long after the last syllable
+SCROLL_READY = 0.08   # and is over this long before the next line (the wipe leads the voice by 0.06)
+WINDOW_LEAD = 4.0     # the first page of the window appears this early: there are 4 lines to read
+CARD_REST = 2.0       # the screen clears in a rest if this much time is left between the lyrics
+WINDOW_LINGER = 0.6   # and it clears this long after the last syllable
+CUE_BEATS = 4         # the lead-in marker comes this many beats before the first syllable
+CUE_TIME = 2.4        # or this long, when the song has no steady beat
+CUE_GAP = 0.25        # the lines have been in place this long when it comes
 HOLD_FIRST = 0.0      # extra lead for the very first line (title card handles the intro)
 
 # words that lean on the next word: a row should not end with one
@@ -185,12 +201,11 @@ def break_cost(ws: list[dict], k: int, beat: float, level, thr) -> tuple[float, 
 
 
 def line_cost(ws: list[dict], i: int, j: int, beat: float, next_start: float | None,
-              width: Callable[[str], float], around: tuple[float, float] = (-1e9, 1e9)) -> float:
-    """around: end of the sung line before this one, start of the one after it."""
+              width: Callable[[str], float], around: tuple[float, float] | None = None) -> float:
+    """around (two rows only): end of the sung line before this one, start of the one after it."""
     u = width(fmt(ws[i:j + 1]))
     c = 2.5
-    if u > SOFT_WIDTH:
-        c += 16.0 * (u - SOFT_WIDTH)
+    c += 16.0 * max(0.0, u - (SOFT_WIDTH_2 if around else SOFT_WIDTH))
     if u > 1 and j > i:
         c += TOO_WIDE
     if u < MIN_WIDTH:
@@ -203,8 +218,9 @@ def line_cost(ws: list[dict], i: int, j: int, beat: float, next_start: float | N
             j + 1 < n and ws[j + 1]["s"] - ws[j]["e"] >= FORCE_REST)
         c += 0 if rest else 5.0
     # in two rows, the row after this one can appear when the row before this one has been sung
-    notice = (around[1] if next_start is None else next_start) - (ws[i - 1]["e"] if i else around[0])
-    c += 10.0 * max(0.0, GOOD_READ + SLOT_FREE - notice)
+    if around:
+        notice = (around[1] if next_start is None else next_start) - (ws[i - 1]["e"] if i else around[0])
+        c += 10.0 * max(0.0, GOOD_READ + SLOT_FREE - notice)
     end = ws[j]["e"] if next_start is None else min(next_start, ws[j]["e"] + 1.0)
     bars = (end - ws[i]["s"]) / (4 * beat)
     if bars < 1.2:
@@ -217,7 +233,7 @@ def line_cost(ws: list[dict], i: int, j: int, beat: float, next_start: float | N
 class _Group:
     """Sung lines with the same words and the same forced rests: they get one common split."""
 
-    def __init__(self, takes: list[list[dict]], around: list[tuple[float, float]], beat: float, level, thr: float,
+    def __init__(self, takes: list[list[dict]], around: list[tuple[float, float] | None], beat: float, level, thr: float,
                  width):
         self.takes, self.n = takes, len(takes[0])
         self.keys = [key(w["w"]) for w in takes[0]]
@@ -298,7 +314,8 @@ def _agree(groups: list[_Group]) -> None:
 
 
 def split_lines(all_ws: list[list[dict]], beat: float, level=None, thr: float = -45.0,
-                width: Callable[[str], float] = approx_width) -> list[list[tuple[int, int, list[str]]]]:
+                width: Callable[[str], float] = approx_width,
+                two_rows: bool = False) -> list[list[tuple[int, int, list[str]]]]:
     """Every sung line -> [(i, j, reasons for the break after word j)]; repeats are split alike."""
     same = defaultdict(list)
     for li, ws in enumerate(all_ws):
@@ -308,7 +325,7 @@ def split_lines(all_ws: list[list[dict]], beat: float, level=None, thr: float = 
     sung = [li for li, ws in enumerate(all_ws) if ws]
     around = {li: (all_ws[a][-1]["e"] if a is not None else -1e9, all_ws[b][0]["s"] if b is not None else 1e9)
               for a, li, b in zip([None, *sung], sung, [*sung[1:], None])}
-    groups = [_Group([all_ws[li] for li in lis], [around[li] for li in lis], beat, level, thr, width) for lis in same.values()]
+    groups = [_Group([all_ws[li] for li in lis], [around[li] if two_rows else None for li in lis], beat, level, thr, width) for lis in same.values()]
     _agree(groups)
     out: list[list] = [[] for _ in all_ws]
     for g, lis in zip(groups, same.values()):
@@ -327,7 +344,7 @@ def fmt(ws: list[dict]) -> str:
 
 
 def segment(lines: list[dict], beat: float, level=None, thr: float = -45.0,
-            width: Callable[[str], float] = approx_width) -> list[dict]:
+            width: Callable[[str], float] = approx_width, two_rows: bool = False) -> list[dict]:
     """Sung lines -> screen lines {text, words, start, end, src_line, why}."""
     out = []
     all_ws = [words_of(line) for line in lines]
@@ -340,7 +357,7 @@ def segment(lines: list[dict], beat: float, level=None, thr: float = -45.0,
                 w["w"] = w["w"][0].lower() + w["w"][1:]
                 t, a, b = w["syl"][0]
                 w["syl"] = [(t[:1].lower() + t[1:], a, b)] + w["syl"][1:]
-    for li, (ws, rows) in enumerate(zip(all_ws, split_lines(all_ws, beat, level, thr, width))):
+    for li, (ws, rows) in enumerate(zip(all_ws, split_lines(all_ws, beat, level, thr, width, two_rows))):
         for i, j, why in rows:
             part = ws[i:j + 1]
             # the text shown drops a trailing comma; the last word's wipe text does too
@@ -391,9 +408,8 @@ def _pages(L: list[dict], blk: list[int]) -> list[int]:
     return min((v for (i, _), v in best.items() if i == n), key=lambda v: v[0])[1]
 
 
-def pace(L: list[dict], beat: float) -> list[dict]:
-    """Adds show, hide, row, block, countin (bool), lead to each screen line (in place)."""
-    bar = 4 * beat
+def _blocks(L: list[dict]) -> list[list[int]]:
+    """Line numbers, cut at every rest >= BLOCK_REST."""
     blocks, cur = [], []
     for i, l in enumerate(L):
         if cur and l["start"] - L[i - 1]["end"] >= BLOCK_REST:
@@ -401,6 +417,71 @@ def pace(L: list[dict], beat: float) -> list[dict]:
         cur.append(i)
     if cur:
         blocks.append(cur)
+    return blocks
+
+
+def lead_in(l: dict, ready: float, beat: float, steady: bool) -> None:
+    """Adds cue = {start, end, beats}: when the lead-in marker runs. It ends with the first syllable.
+
+    With a steady beat it runs for CUE_BEATS whole beats, fewer if the rest is short; beats is 0 when
+    it runs evenly instead."""
+    room = l["start"] - ready
+    n = min(CUE_BEATS, int(room / beat + 1e-6)) if steady else 0
+    if n < 2:
+        n = 0
+    length = n * beat if n else min(CUE_TIME, room)
+    l["cue"] = dict(start=l["start"] - length, end=l["start"], beats=n) if length > 0.3 else None
+
+
+def window(L: list[dict], beat: float, lines: int = LINES, steady: bool = True) -> list[dict]:
+    """The scrolling window. Adds to each screen line (in place):
+      show, hide   when it is on screen, from its fade-in at the bottom to its fade-out at the top
+      move         [start, end] of the scroll that brings it to the second row; None if it appears there
+      at           when it is in place on the second row
+      section      lines that scroll together; the screen is clear between two sections
+      row (1), block, countin, lead, cue as in pace()"""
+    sections: list[list[int]] = []
+    for bi, blk in enumerate(_blocks(L)):
+        first = L[blk[0]]
+        for k in blk:
+            L[k].update(row=1, block=bi, countin=k == blk[0], cue=None, lines=lines)
+        lead = max(WINDOW_LEAD, LEAD_BARS * 4 * beat)
+        if bi and first["start"] - lead - (L[blk[0] - 1]["end"] + WINDOW_LINGER) < CARD_REST:
+            sections[-1] += blk
+        else:
+            first["_t0"] = max(0.0, first["start"] - lead)
+            sections.append(list(blk))
+    busy = 0.0
+    for si, sec in enumerate(sections):
+        a, b = sec[0], sec[-1]
+        t0 = busy = max(L[a].pop("_t0"), busy)
+        L[a].update(move=None, at=t0)
+        for k in sec[1:]:
+            ready = L[k]["start"] - SCROLL_READY
+            m0 = L[k - 1]["end"] + SCROLL_WAIT
+            m1 = min(m0 + SCROLL, ready)
+            if m1 - m0 < SCROLL_MIN:               # no pause: the scroll takes the end of the last syllable
+                m0, m1 = ready - SCROLL_MIN, ready
+            m0 = max(m0, busy)                     # (lines timed on top of each other)
+            m1 = busy = max(m1, m0 + 0.04)
+            L[k].update(move=[m0, m1], at=m1)
+        gone = max(L[b]["end"], busy) + WINDOW_LINGER
+        for k in sec:
+            before, after = k - (lines - 2), k + 2
+            L[k]["section"] = si
+            L[k]["show"] = L[before]["move"][0] if before > a else t0
+            L[k]["hide"] = L[after]["move"][1] if after <= b else gone
+            L[k]["lead"] = L[k]["start"] - L[k]["show"]
+            if L[k]["countin"]:
+                lead_in(L[k], L[k]["at"] + CUE_GAP, beat, steady)
+        busy = gone
+    return L
+
+
+def pace(L: list[dict], beat: float, steady: bool = True) -> list[dict]:
+    """Two rows. Adds show, hide, row, block, countin (bool), lead, cue to each screen line (in place)."""
+    bar = 4 * beat
+    blocks = _blocks(L)
     prev_hide = 0.0
     for bi, blk in enumerate(blocks):
         first = L[blk[0]]
@@ -428,11 +509,17 @@ def pace(L: list[dict], beat: float) -> list[dict]:
             before = page
         prev_hide = max(L[k]["hide"] for k in blk)
     for l in L:
-        l["lead"] = l["start"] - l["show"]
+        l["lead"], l["cue"], l["lines"] = l["start"] - l["show"], None, 2
+        if l["countin"]:
+            lead_in(l, l["show"] + CUE_GAP, beat, steady)
     return L
 
 
-def layout(lines: list[dict], beat: float, level=None, thr: float = -45.0,
-           width: Callable[[str], float] = approx_width) -> list[dict]:
-    """width(text) -> fraction of one full row the text takes at normal font size."""
-    return pace(segment(lines, beat, level, thr, width), beat)
+def layout(sung: list[dict], beat: float, level=None, thr: float = -45.0,
+           width: Callable[[str], float] = approx_width, lines: int = LINES, steady: bool = True) -> list[dict]:
+    """width(text) -> fraction of one full row the text takes at normal font size.
+    lines: lines on screen, 2 = two alternating rows. steady: is beat reliable enough to count on?"""
+    if lines < 2:
+        raise ValueError("a karaoke screen needs at least 2 lines")
+    screen = segment(sung, beat, level, thr, width, two_rows=lines == 2)
+    return pace(screen, beat, steady) if lines == 2 else window(screen, beat, lines, steady)

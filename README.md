@@ -15,7 +15,8 @@ karacover run "https://youtu.be/<id>"
 - **Background:** the video blurred and darkened, so the lyrics are the focus. Square or vertical videos keep their shape, with blurred fill at the sides instead of black bars.
 - **Centred lyrics:** upcoming lines are previewed below, and each word fills in gold as it's sung.
 - **Bouncing ball:** lands on every word at the moment it's sung.
-- **Count-in:** after each pause, the ball bounces on the beat before the line starts.
+- **Five lines:** the line being sung is always the second one; the one just sung stays above it, the next three wait below. `--lines 2` gives two alternating rows.
+- **Lead-in:** at the start and after each long pause, a bar moves towards the first word on the beat and reaches it when the singing starts.
 - **Cards:** a title card during the intro and instrumental cards with progress bars during breaks.
 
 ## How it works
@@ -29,7 +30,7 @@ karacover run "https://youtu.be/<id>"
 | `verify` | follows the performance: aligns the official lines to a Whisper transcript of the vocal stem and decides which lines are sung, in what order and how many times (skipped lines dropped, repeated choruses and phrases repeated). The wording always stays official. Every change is listed in the report. Stops if the lyrics clearly belong to another song | `lyrics.txt`, `transcript.json`, `verify_report.md/.json` |
 | `align` | word-level forced alignment on the vocal stem (stable-ts / Whisper) | `timing.json`, `timing.raw.json` |
 | `check` | compares the timings with the vocal stem's level and auto-fixes the known failure modes | `timing.json`, `check_report.md` |
-| `subs` | builds the animated ASS subtitles (libass), with the tempo estimated for count-ins | `karaoke.ass` |
+| `subs` | builds the animated ASS subtitles (libass), with the tempo estimated for the lead-in bar | `karaoke.ass` |
 | `render` | burns everything in with ffmpeg as H.264/AAC with faststart | `<title> - KARAOKE.mp4` |
 
 **Job folders:** each video gets `work/<video-id>/`. Finished stages are recorded in `job.json`, so a re-run resumes where it stopped. A stage that runs again marks every later stage as not done.

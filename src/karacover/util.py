@@ -140,6 +140,7 @@ class Job:
     end: float | None = None    # trim end (s, in source time); None = to the end
     fps: float = 25.0
     beat: float | None = None
+    beat_steady: bool | None = None   # do the parts of the song agree on that beat?
     done: list[str] = field(default_factory=list)
     needs_song: list[dict] | None = None  # set when the song is unknown: the top guesses (may be empty)
 

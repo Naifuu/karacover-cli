@@ -67,6 +67,7 @@ class Metrics:
         asc, desc = struct.unpack(">HH", b[tab[b"OS/2"] + 74:tab[b"OS/2"] + 78])
         self.font = ImageFont.truetype(str(path), fs * upem / (asc + desc))
         self.family, style = ImageFont.truetype(str(path), 10).getname()
+        self.fs = fs
         self.bold = -1 if "bold" in (style or "").lower() else 0
 
     def width(self, s: str) -> float:
@@ -254,16 +255,53 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return header + "\n".join(e[2] for e in EV) + "\n"
 
 
-# ---- two-row layout (layout.py decides the lines and their timing) ---------------------------
-ROW_Y = (450, 630, 810)       # top, bottom, and the extra row of a fast passage
+# ---- karaoke lines (layout.py decides the lines and their timing) -----------------------------
+ROW_Y = (450, 630, 810)       # two-row mode: top, bottom, and the extra row of a fast passage
+FS_LINES = 100                # font size with 3 or more lines: the largest that needs no extra bad line breaks
+MAXW_LINES = 1700             # and the widest line then
+PITCH = 180                   # distance between two lines of the window (less if they would not fit)
+SAFE_H = 972                  # 90 % of the picture height
+OPACITY = (0.38, 1.0, 0.66, 0.58, 0.50)    # line just sung, line being sung, then the next ones
 MIN_SCALE = 0.8               # the whole song shrinks this far for an over-wide line; then only that line
+BALL_Y_OFF = 62               # the ball rests this far above the middle of its line (at font size FS)
 BALL_NEAR, BALL_CLEAR = 36, 52    # the ball is invisible this close to the middle of a shown line, and full from here
 BALL_FADE = 0.15              # it fades out when the line it rests on goes, and back in with its next jump
 ROW_HOP_MAX = 50              # ball hop height cap, so a hop over the bottom row stays clear of the top row
-PREVIEW_ALPHA = "&H70&"       # a line that is not being sung yet is dimmed
+PREVIEW_ALPHA = "&H70&"       # two-row mode: a line that is not being sung yet is dimmed
 WAKE = 0.35                   # it brightens this long before its first syllable
 FADE_IN, FADE_OUT = 0.25, 0.25
 SWAP_IN, SWAP_OUT = 0.15, 0.10    # quicker when a row passes straight to the next line (the wipe is done by then)
+CUE_W, CUE_H = 14, 0.86       # lead-in marker: width, and height as a part of the font size
+CUE_TRAVEL = 380              # it starts this far to the left of the first word
+CUE_OUT = 0.15                # it slips behind the first word and is gone this long after the start
+CUE_SWELL, CUE_PULSE = 124, 0.09    # on each beat it swells to this height (%), in and out in this time
+
+
+def font_size(lines: int) -> int:
+    return FS if lines == 2 else FS_LINES
+
+
+def max_width(lines: int) -> int:
+    return MAXW if lines == 2 else MAXW_LINES
+
+
+def line_y(slot: float, lines: int, fs: int) -> float:
+    """Middle of a line of the scrolling window; slot 0 is the top one, 1 the line being sung."""
+    pitch = min(PITCH, (SAFE_H - fs) / (lines - 1))
+    return 540 + (slot - (lines - 1) / 2) * pitch
+
+
+def ease(u: float) -> float:
+    u = min(1.0, max(0.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def slot_opacity(slot: float, lines: int) -> float:
+    """Brightness of a line at a (fractional) place of the window; 0 just outside it."""
+    v = [0.0, *(OPACITY[min(k, len(OPACITY) - 1)] for k in range(lines)), 0.0]
+    x = min(max(slot + 1, 0.0), lines + 1.0)
+    k = min(int(x), lines)
+    return v[k] + (v[k + 1] - v[k]) * (x - k)
 
 
 def header(metrics: Metrics) -> str:
@@ -276,7 +314,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: K,{metrics.family},{FS},&H00FFFFFF,&H00FFFFFF,&H00141414,&H90000000,{metrics.bold},0,0,0,100,100,0,0,1,4,2,5,0,0,0,1
+Style: K,{metrics.family},{getattr(metrics, "fs", FS)},&H00FFFFFF,&H00FFFFFF,&H00141414,&H90000000,{metrics.bold},0,0,0,100,100,0,0,1,4,2,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -289,28 +327,90 @@ def _ball_alpha(o: float) -> str:
     return f"\\1a&H{a:02X}&\\3a&H{a:02X}&\\4a&H{round(255 - (255 - 0x90) * o):02X}&"
 
 
+def _alpha(o: float) -> str:
+    return f"\\alpha&H{round(255 * (1 - o)):02X}&"
+
+
+def _wipe(syl: list[tuple[str, float, float]], t0: float) -> str:
+    """Karaoke tags of a line for an event that starts at t0.
+
+    They count centiseconds from the event start; working on the absolute centisecond grid, rounding
+    never accumulates along a line (each syllable lands within 5 ms of its time). An event may start
+    in the middle of the line: a negative first \\k makes libass continue the wipe where it was."""
+    parts, t = [], int(round(t0 * 100))
+    first = True
+    for (txt, a, b) in syl:
+        ca, cb = int(round(a * 100)), int(round(b * 100))
+        if not first:
+            ca = max(ca, t)
+        if ca != t:
+            parts.append(f"{{\\k{ca - t}}}")
+        cb = max(cb, ca + 1)
+        parts.append(f"{{\\kf{cb - ca}}}{txt}")
+        t, first = cb, False
+    return "".join(parts)
+
+
+class _Window:
+    """Where each line of the scrolling window is at a given time."""
+
+    def __init__(self, screen: list[dict], lines: int, fs: int):
+        self.lines, self.fs = lines, fs
+        self.first: dict[int, int] = {}
+        self.moves: dict[int, list] = {}
+        for k, l in enumerate(screen):
+            l["_k"] = k
+            self.first.setdefault(l["section"], k)
+            self.moves.setdefault(l["section"], [])
+            if l["move"]:
+                self.moves[l["section"]].append(l["move"])
+
+    def slot(self, l: dict, t: float) -> float:
+        done = sum(ease((t - a) / (b - a)) for a, b in self.moves[l["section"]] if a < t)
+        return l["_k"] - self.first[l["section"]] - done + 1
+
+    def y(self, l: dict, t: float) -> float:
+        return line_y(self.slot(l, t), self.lines, self.fs)
+
+    def events(self, l: dict):
+        """[(t0, t1, y0, y1, opacity0, opacity1)]: standing still, or one straight piece of a scroll."""
+        cuts = [l["show"]]
+        for a, b in self.moves[l["section"]]:
+            if b > l["show"] and a < l["hide"]:
+                n = max(1, round((b - a) / 0.025))
+                cuts += [a + (b - a) * q / n for q in range(n + 1)]
+        cuts = sorted({round(c, 2) for c in cuts + [l["hide"]] if l["show"] - 0.005 <= c <= l["hide"] + 0.005})
+        for t0, t1 in zip(cuts, cuts[1:]):
+            s0, s1 = self.slot(l, t0), self.slot(l, t1)
+            yield (t0, t1, line_y(s0, self.lines, self.fs), line_y(s1, self.lines, self.fs),
+                   slot_opacity(s0, self.lines), slot_opacity(s1, self.lines))
+
+
 def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], metrics: Metrics) -> str:
-    """screen: layout.layout() output (show/hide/row/countin per line, syllables per word)."""
+    """screen: layout.layout() output. Draws the scrolling window or, for lines=2, the alternating rows."""
     EV: list[tuple[float, int, str]] = []
 
     def add(layer, t0, t1, text):
         if t1 - t0 >= 0.01:
             EV.append((t0, layer, f"Dialogue: {layer},{ts(t0)},{ts(t1)},K,,0,0,0,,{text}"))
 
+    fs = getattr(metrics, "fs", FS)
+    k_fs = fs / FS                                 # sizes given for font size FS grow with the font
+    lines = screen[0].get("lines", 2) if screen else 2
+    win = _Window(screen, lines, fs) if lines > 2 else None
+
     # one font size for the whole song. layout.py makes every row fit, so this is 1.0 unless a single
     # word is wider than the screen (or the screen lines were made for another font)
     def fit(l):
         W = metrics.width(" ".join("".join(t for t, _, _ in w["syl"]) for w in l["words"]))
-        return min(1.0, MAXW / W) if W else 1.0
+        return min(1.0, max_width(lines) / W) if W else 1.0
 
     song_scale = max(MIN_SCALE, min((fit(l) for l in screen), default=1.0))
 
-    # ---- lines: one event each, from show to hide, wiped syllable by syllable --------------
+    # ---- lines, wiped syllable by syllable -----------------------------------------------------
     starts = {(l["row"], round(l["show"], 3)) for l in screen}
     ends = {(l["row"], round(l["hide"], 3)) for l in screen}
     for l in screen:
-        fade_in = SWAP_IN if (l["row"], round(l["show"], 3)) in ends else FADE_IN
-        fade_out = SWAP_OUT if (l["row"], round(l["hide"], 3)) in starts else FADE_OUT
         syl = []                                   # (text incl. trailing space, s, e)
         for wi, w in enumerate(l["words"]):
             for si, (t, a, b) in enumerate(w["syl"]):
@@ -324,31 +424,32 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
         for t, _, _ in syl:
             cx.append(left + (metrics.width(pre) + metrics.width(t.rstrip()) / 2) * sc)
             pre += t
-        y = ROW_Y[l["row"]]
-        l["_syl"], l["_cx"], l["_left"], l["_y"] = syl, cx, left, y
-        # karaoke tags count centiseconds from the event start; work on the absolute centisecond grid
-        # so rounding never accumulates along a line (each syllable lands within 5 ms of its time)
-        parts, t = [], int(round(l["show"] * 100))
-        for (txt, a, b) in syl:
-            ca, cb = int(round(a * 100)), int(round(b * 100))
-            ca = max(ca, t)
-            if ca > t:
-                parts.append(f"{{\\k{ca - t}}}")
-            cb = max(cb, ca + 1)
-            parts.append(f"{{\\kf{cb - ca}}}{txt}")
-            t = cb
+        l["_syl"], l["_cx"], l["_left"] = syl, cx, left
         z = round(100 * sc)
+        look = f"\\fscx{z}\\fscy{z}\\1c{SUNG}\\2c&HFFFFFF&"
+        if win:
+            l["_y"] = line_y(1, lines, fs)
+            for t0, t1, y0, y1, o0, o1 in win.events(l):
+                place = f"\\pos({X},{y0:.1f})" if y0 == y1 else f"\\move({X},{y0:.1f},{X},{y1:.1f})"
+                # a line that does not scroll in or out (first and last of a section) fades
+                fi = FADE_IN if t0 == round(l["show"], 2) and o0 > 0 else 0
+                fo = FADE_OUT if t1 == round(l["hide"], 2) and o1 > 0 else 0
+                add(2, t0, t1, f"{{\\an5{place}{look}{_alpha(o0)}" + (f"\\t({_alpha(o1)})" if o1 != o0 else "")
+                    + (f"\\fad({ms(fi)},{ms(fo)})" if fi or fo else "") + "}" + _wipe(syl, t0))
+            continue
+        y = l["_y"] = ROW_Y[l["row"]]
+        fade_in = SWAP_IN if (l["row"], round(l["show"], 3)) in ends else FADE_IN
+        fade_out = SWAP_OUT if (l["row"], round(l["hide"], 3)) in starts else FADE_OUT
         wake0 = ms(max(0.0, syl[0][1] - WAKE - l["show"]))
         wake1 = ms(max(0.0, syl[0][1] - l["show"]))
-        head = (f"{{\\an5\\pos({X},{y})\\fscx{z}\\fscy{z}\\1c{SUNG}\\2c&HFFFFFF&\\alpha{PREVIEW_ALPHA}"
-                f"\\t({wake0},{max(wake1, wake0 + 1)},\\alpha&H00&)\\fad({ms(fade_in)},{ms(fade_out)})}}")
-        add(2, l["show"], l["hide"], head + "".join(parts))
+        add(2, l["show"], l["hide"], f"{{\\an5\\pos({X},{y}){look}\\alpha{PREVIEW_ALPHA}"
+            f"\\t({wake0},{max(wake1, wake0 + 1)},\\alpha&H00&)\\fad({ms(fade_in)},{ms(fade_out)})}}" + _wipe(syl, l["show"]))
 
     # ---- cards over long rests ----------------------------------------------------------------
     def card(t0, t1, ttl=None):
         if t1 - t0 < 1.2:
             return
-        y = (ROW_Y[0] + ROW_Y[1]) // 2
+        y = 540
         if ttl:
             a, b, c = ttl
             if a:
@@ -373,45 +474,51 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
         if l["start"] - (screen[k - 1]["end"] if k else 0.0) >= GAP_CARD:
             card(prev_hide + 0.3 if k else 0.2, l["show"], title if k == 0 else None)
 
-    # ---- ball: lands on every syllable; a run restarts with a count-in at each block --------
-    runs, cur = [], []
+    # ---- lead-in marker: a bar that reaches the first word when the singing starts --------------
     for l in screen:
+        if l.get("cue"):
+            _marker(add, l, fs)
+
+    # ---- ball: lands on every syllable; it comes with the first one of each block ---------------
+    runs, cur = [], []
+    for k, l in enumerate(screen):
+        nxt = screen[k + 1] if k + 1 < len(screen) else None
+        # the ball starts to go now: when its line has cleared, or in time before that line scrolls into it
+        l["_gone"] = nxt["move"][0] - BALL_FADE if win and nxt and nxt["move"] else l["hide"]
         if l["countin"] and cur:
             runs.append(cur); cur = []
         for j, (_, a, b) in enumerate(l["_syl"]):
             cur.append((a, l["_cx"][j], b, l))
     if cur:
         runs.append(cur)
+    near, far = BALL_NEAR * k_fs, BALL_CLEAR * k_fs
+    hop_max = ROW_HOP_MAX
+    if win:                                        # stay clear of the line above
+        hop_max = max(10.0, min(ROW_HOP_MAX * k_fs, line_y(1, lines, fs) - line_y(0, lines, fs) - BALL_Y_OFF * k_fs - far))
 
     def ball_ev(t0, t1, x, y, extra=""):
         add(6, t0, t1, f"{{\\an5\\pos({x:.1f},{y:.1f})\\bord3\\shad1\\1c{SUNG}\\3c&H202020&{extra}\\p1}}{BALL}")
 
     def by(l):
-        return l["_y"] - 62
+        return l["_y"] - BALL_Y_OFF * k_fs
 
     def clear(t, y):
         """Opacity that keeps the ball off the words: it does not cover a line it flies across."""
-        d = min((abs(y - l["_y"]) for l in screen if l["show"] <= t < l["hide"]), default=BALL_CLEAR)
-        return min(1.0, max(0.0, (d - BALL_NEAR) / (BALL_CLEAR - BALL_NEAR)))
+        d = min((abs(y - (win.y(l, t) if win else l["_y"])) for l in screen if l["show"] <= t < l["hide"]), default=far)
+        return min(1.0, max(0.0, (d - near) / (far - near)))
 
     def resting(l, t):
-        """Opacity of a ball resting on line l: it goes when the line has gone."""
-        return min(1.0, max(0.0, 1 - (t - l["hide"]) / BALL_FADE))
+        """Opacity of a ball resting on line l: it goes when the line goes."""
+        return min(1.0, max(0.0, 1 - (t - l["_gone"]) / BALL_FADE))
 
     for run in runs:
-        s0, x0, _, l0 = run[0]
-        lx = l0["_left"] - 70
+        born = run[0][0]                           # it fades in as the marker arrives
         segs = []                                  # (t0, t1, xa, xb, ya, yb, height, line rested on)
-        tci = s0 - 4 * beat
-        segs.append((tci - 0.35, tci, lx, lx, by(l0), by(l0), -1, None))
-        for b in range(3):                         # 3 count-in bounces, then the hop onto syllable 1
-            segs.append((tci + b * beat, tci + (b + 1) * beat, lx, lx, by(l0), by(l0), 45, None))
-        segs.append((s0 - beat, s0, lx, x0, by(l0), by(l0), 60, None))
         for (sa, xa, _, la), (sb, xb, _, lb) in zip(run, run[1:]):
             hop = min(HOP_MAX, sb - sa)
             if sb - sa > hop:
                 segs.append((sa, sb - hop, xa, xa, by(la), by(la), 0, la))
-            h = min(ROW_HOP_MAX, 28 + 0.10 * abs(xb - xa)) * min(1.0, hop / 0.35)
+            h = min(hop_max, 28 + 0.10 * abs(xb - xa)) * min(1.0, hop / 0.35)
             if hop < 0.06:                         # very fast syllables: slide, don't hop
                 h = 0.001
             segs.append((sb - hop, sb, xa, xb, by(la), by(lb), h, None))
@@ -419,13 +526,15 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
         tend = max(el, sl + 0.3)
         segs.append((sl, tend, xl, xl, by(ll), by(ll), 0, ll))
         segs.append((tend, tend + 0.35, xl, xl, by(ll), by(ll), -2, None))
-        back = None                                # (end of the last rest, opacity then)
+        back = (born, 0.0)                         # (end of the last rest, opacity then)
         for (t0, t1, xa, xb, ya, yb, h, rest) in segs:
             if h <= 0:
-                fade = {-1: "\\fad(250,0)", -2: "\\fad(0,300)"}.get(h, "")
-                if rest and t1 > rest["hide"]:
-                    a, b = max(t0, rest["hide"]), rest["hide"] + BALL_FADE
-                    fade = _ball_alpha(resting(rest, t0)) if t0 > rest["hide"] else ""
+                fade = "\\fad(0,300)" if h == -2 else f"\\fad({min(ms(BALL_FADE), ms(t1 - t0))},0)" if t0 == born else ""
+                if h == -2 and resting(ll, t0) < 1:   # its line has gone already
+                    continue
+                if rest and t1 > rest["_gone"]:
+                    a, b = max(t0, rest["_gone"]), rest["_gone"] + BALL_FADE
+                    fade += _ball_alpha(resting(rest, t0)) if t0 > rest["_gone"] else ""
                     if b > a:
                         fade += f"\\t({ms(a - t0)},{ms(b - t0)},{_ball_alpha(0)})"
                 if not rest or t1 - t0 > 0.06:        # a rest too short to see is part of the jump
@@ -446,18 +555,47 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
     return header(metrics) + "\n".join(e[2] for e in EV) + "\n"
 
 
-def stage(job: Job, font: str | None, mode: str = "rows") -> None:
+def marker_path(l: dict) -> list[tuple[float, float]]:
+    """The lead-in marker of a line: [(time, x of its middle)], straight between the points. Its edge
+    touches the first word at cue["end"]; then it goes on behind the word while it fades out."""
+    cue = l["cue"]
+    x1 = l["_left"] - CUE_W / 2
+    x0 = max(30.0, x1 - CUE_TRAVEL)
+    speed = (x1 - x0) / (cue["end"] - cue["start"])
+    return [(cue["start"], x0), (cue["end"], x1), (cue["end"] + CUE_OUT, x1 + speed * CUE_OUT)]
+
+
+def _marker(add, l: dict, fs: int) -> None:
+    (t0, x0), (t1, x1), (t2, x2) = marker_path(l)
+    y, h, w = l["_y"], round(CUE_H * fs), CUE_W
+    q, k = w / 2, w / 2 * 0.45                     # a bar with round ends
+    shape = (f"m 0 {q:g} b 0 {k:g} {k:g} 0 {q:g} 0 b {w - k:g} 0 {w} {k:g} {w} {q:g} l {w} {h - q:g} "
+             f"b {w} {h - k:g} {w - k:g} {h} {q:g} {h} b {k:g} {h} 0 {h - k:g} 0 {h - q:g}")
+    look = f"\\an5\\bord3\\shad0\\1c{SUNG}\\3c&H202020&"
+    length, n = ms(t1 - t0), l["cue"]["beats"]
+    pulse = "".join(
+        f"\\t({max(0, b - ms(CUE_PULSE))},{b},\\fscy{CUE_SWELL})\\t({b},{b + ms(CUE_PULSE)},\\fscy100)"
+        for b in (round(length * q / n) for q in range(1, n))) if n else ""
+    # drawn below the lyrics, so it passes behind the first word
+    add(1, t0, t1, f"{{{look}\\move({x0:.1f},{y:.1f},{x1:.1f},{y:.1f}){_alpha(0)}"
+                   f"\\t(0,{length // 2},{_alpha(1)}){pulse}\\p1}}{shape}")
+    add(1, t1, t2, f"{{{look}\\move({x1:.1f},{y:.1f},{x2:.1f},{y:.1f})\\fad(0,{ms(CUE_OUT)})\\p1}}{shape}")
+
+
+def stage(job: Job, font: str | None, mode: str = "rows", lines: int = 5) -> None:
     font_path = find_font(font)
     fonts_dir = job.f("fonts")
     fonts_dir.mkdir(exist_ok=True)
     local = fonts_dir / font_path.name
     if not local.exists():
         shutil.copyfile(font_path, local)
-    metrics = Metrics(local, FS)
-    if job.beat is None:
-        job.beat = tempo.beat_period(job.f("instrumental.wav"))
+    metrics = Metrics(local, FS if mode == "scroll" else font_size(lines))
+    if job.beat is None or job.beat_steady is None:
+        beat, job.beat_steady = tempo.estimate(job.f("instrumental.wav"))
+        job.beat = job.beat or beat
         job.save()
-    log(f"subtitles: font '{metrics.family}', beat {job.beat:.3f}s ({60 / job.beat:.0f} BPM), layout {mode}")
+    log(f"subtitles: font '{metrics.family}', beat {job.beat:.3f}s ({60 / job.beat:.0f} BPM), layout {mode}"
+        + (f" with {lines} lines" if mode == "rows" else "") + ("" if job.beat_steady else ", beat not steady"))
     title = (job.artist, job.title, job.subtitle)
     if mode == "scroll":
         text = build(align.load(job), job.beat, title, metrics)
@@ -470,7 +608,8 @@ def stage(job: Job, font: str | None, mode: str = "rows") -> None:
         if job.f("vocals.wav").exists():
             level = level_db(job.f("vocals.wav"))
             thr = float(np.percentile(level, 95) - 30)
-        screen = layout.layout(align.load(job), job.beat, level, thr, width=lambda s: metrics.width(s) / MAXW)
+        screen = layout.layout(align.load(job), job.beat, level, thr, width=lambda s: metrics.width(s) / max_width(lines),
+                               lines=lines, steady=job.beat_steady)
         job.f("layout.json").write_text(json.dumps(
             [{k: v for k, v in l.items() if not k.startswith("_")} for l in screen], indent=1), encoding="utf-8")
         text = build_rows(screen, job.beat, title, metrics)
