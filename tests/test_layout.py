@@ -289,3 +289,56 @@ def test_one_font_size_for_the_whole_song():
                              width=lambda t: m.width(t) / subs.MAXW)
     assert scales(song(45)) == [91, 91]
     assert scales(song(82)) == [50, 80]
+
+
+# ---- the ball ------------------------------------------------------------------------------------
+def ball_events(ass):
+    """[(t0, t1, y, opacity at the start, (fade-out start, end) or None)] of the bouncing ball."""
+    sec = lambda x: sum(float(v) * k for v, k in zip(x.split(":"), (3600, 60, 1)))  # noqa: E731
+    out = []
+    for m in re.finditer(r"Dialogue: 6,([^,]+),([^,]+),.*?\\pos\([\d.]+,([\d.]+)\)([^}]*)", ass):
+        head, _, ramp = m[4].partition("\\t(")
+        a = re.search(r"\\1a&H(..)&", head)
+        t0 = sec(m[1])
+        gone = [t0 + int(x) / 1000 for x in ramp.split(",")[:2]] if ramp else None
+        out.append((t0, sec(m[2]), float(m[3]), 1 - int(a[1], 16) / 255 if a else 1.0, gone))
+    return out
+
+
+def ball_on(*durations, gaps=()):
+    ls, t = [], 10.0
+    for k, d in enumerate(durations):
+        ls.append(seq("Just stay strong", t, d / 3)); t += d + dict(gaps).get(k, 0.0)
+    sc = layout.layout(ls, BEAT)
+    return sc, ball_events(subs.build_rows(sc, BEAT, ("a", "b", ""), FakeMetrics()))
+
+
+@pytest.mark.parametrize("durations", [(2, 2, 2, 2, 2), (3, 3, 3, 1.2, 3, 3)])      # two rows; with a third one
+def test_ball_never_covers_a_line_it_flies_across(durations):
+    sc, ball = ball_on(*durations)
+    near = [(t0, y, o) for t0, t1, y, o, _ in ball for l in sc
+            if l["show"] <= (t0 + t1) / 2 < l["hide"] and abs(y - subs.ROW_Y[l["row"]]) <= subs.BALL_NEAR]
+    assert near and all(o == 0 for _, _, o in near)
+    # it is fully there whenever a syllable starts
+    for l in sc:
+        for w in l["words"]:
+            t = w["s"] - subs.EARLY
+            assert any(t0 - 0.006 <= t < t1 and o == 1 and not (g and g[0] <= t) for t0, t1, _, o, g in ball)
+
+
+def test_ball_goes_with_its_line_and_returns_with_the_next_jump():
+    sc, ball = ball_on(2, 2, 2, 2, gaps={1: 2.5})        # line 1 is cleared long before line 2 starts
+    gone, nxt = sc[1]["hide"], sc[2]["start"] - subs.EARLY
+    rest = [e for e in ball if e[0] < gone and e[1] > gone + 0.5]
+    assert len(rest) == 1 and rest[0][3] == 1
+    assert rest[0][4] == pytest.approx([gone, gone + subs.BALL_FADE], abs=0.011)
+    jump = [e for e in ball if rest[0][1] - 1e-6 <= e[0] < nxt - 0.02]
+    assert jump[0][3] < 0.3 and jump[0][3] < jump[1][3] < jump[2][3]      # back in 0.15 s; then it crosses row 0
+    assert jump[-1][3] == 1 and jump[0][0] == pytest.approx(nxt - subs.HOP_MAX, abs=0.02)
+
+
+def test_ball_keeps_waiting_on_a_line_that_is_still_shown():
+    sc, ball = ball_on(2, 2, 2, gaps={0: 0.35})
+    assert all(g is None for *_, g in ball if g is None or g[0] < sc[0]["hide"])
+    waiting = [e for e in ball if e[1] - e[0] > 0.06 and e[1] <= sc[0]["hide"]]
+    assert waiting and all(e[3] == 1 for e in waiting)

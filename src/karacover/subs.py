@@ -257,6 +257,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 # ---- two-row layout (layout.py decides the lines and their timing) ---------------------------
 ROW_Y = (450, 630, 810)       # top, bottom, and the extra row of a fast passage
 MIN_SCALE = 0.8               # the whole song shrinks this far for an over-wide line; then only that line
+BALL_NEAR, BALL_CLEAR = 36, 52    # the ball is invisible this close to the middle of a shown line, and full from here
+BALL_FADE = 0.15              # it fades out when the line it rests on goes, and back in with its next jump
 ROW_HOP_MAX = 50              # ball hop height cap, so a hop over the bottom row stays clear of the top row
 PREVIEW_ALPHA = "&H70&"       # a line that is not being sung yet is dimmed
 WAKE = 0.35                   # it brightens this long before its first syllable
@@ -279,6 +281,12 @@ Style: K,{metrics.family},{FS},&H00FFFFFF,&H00FFFFFF,&H00141414,&H90000000,{metr
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+
+
+def _ball_alpha(o: float) -> str:
+    """Tags for the ball at opacity o; its shadow keeps the style's own transparency (0x90)."""
+    a = round(255 * (1 - o))
+    return f"\\1a&H{a:02X}&\\3a&H{a:02X}&\\4a&H{round(255 - (255 - 0x90) * o):02X}&"
 
 
 def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], metrics: Metrics) -> str:
@@ -381,38 +389,58 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
     def by(l):
         return l["_y"] - 62
 
+    def clear(t, y):
+        """Opacity that keeps the ball off the words: it does not cover a line it flies across."""
+        d = min((abs(y - l["_y"]) for l in screen if l["show"] <= t < l["hide"]), default=BALL_CLEAR)
+        return min(1.0, max(0.0, (d - BALL_NEAR) / (BALL_CLEAR - BALL_NEAR)))
+
+    def resting(l, t):
+        """Opacity of a ball resting on line l: it goes when the line has gone."""
+        return min(1.0, max(0.0, 1 - (t - l["hide"]) / BALL_FADE))
+
     for run in runs:
         s0, x0, _, l0 = run[0]
         lx = l0["_left"] - 70
-        segs = []                                  # (t0, t1, xa, xb, ya, yb, height)
+        segs = []                                  # (t0, t1, xa, xb, ya, yb, height, line rested on)
         tci = s0 - 4 * beat
-        segs.append((tci - 0.35, tci, lx, lx, by(l0), by(l0), -1))
+        segs.append((tci - 0.35, tci, lx, lx, by(l0), by(l0), -1, None))
         for b in range(3):                         # 3 count-in bounces, then the hop onto syllable 1
-            segs.append((tci + b * beat, tci + (b + 1) * beat, lx, lx, by(l0), by(l0), 45))
-        segs.append((s0 - beat, s0, lx, x0, by(l0), by(l0), 60))
+            segs.append((tci + b * beat, tci + (b + 1) * beat, lx, lx, by(l0), by(l0), 45, None))
+        segs.append((s0 - beat, s0, lx, x0, by(l0), by(l0), 60, None))
         for (sa, xa, _, la), (sb, xb, _, lb) in zip(run, run[1:]):
             hop = min(HOP_MAX, sb - sa)
             if sb - sa > hop:
-                segs.append((sa, sb - hop, xa, xa, by(la), by(la), 0))
+                segs.append((sa, sb - hop, xa, xa, by(la), by(la), 0, la))
             h = min(ROW_HOP_MAX, 28 + 0.10 * abs(xb - xa)) * min(1.0, hop / 0.35)
             if hop < 0.06:                         # very fast syllables: slide, don't hop
                 h = 0.001
-            segs.append((sb - hop, sb, xa, xb, by(la), by(lb), h))
+            segs.append((sb - hop, sb, xa, xb, by(la), by(lb), h, None))
         sl, xl, el, ll = run[-1]
         tend = max(el, sl + 0.3)
-        segs.append((sl, tend, xl, xl, by(ll), by(ll), 0))
-        segs.append((tend, tend + 0.35, xl, xl, by(ll), by(ll), -2))
-        for (t0, t1, xa, xb, ya, yb, h) in segs:
+        segs.append((sl, tend, xl, xl, by(ll), by(ll), 0, ll))
+        segs.append((tend, tend + 0.35, xl, xl, by(ll), by(ll), -2, None))
+        back = None                                # (end of the last rest, opacity then)
+        for (t0, t1, xa, xb, ya, yb, h, rest) in segs:
             if h <= 0:
                 fade = {-1: "\\fad(250,0)", -2: "\\fad(0,300)"}.get(h, "")
+                if rest and t1 > rest["hide"]:
+                    a, b = max(t0, rest["hide"]), rest["hide"] + BALL_FADE
+                    fade = _ball_alpha(resting(rest, t0)) if t0 > rest["hide"] else ""
+                    if b > a:
+                        fade += f"\\t({ms(a - t0)},{ms(b - t0)},{_ball_alpha(0)})"
+                if not rest or t1 - t0 > 0.06:        # a rest too short to see is part of the jump
+                    back = (t1, resting(rest, t1)) if rest else None
                 ball_ev(t0, t1, xa, ya, fade)
                 continue
             n = max(1, round((t1 - t0) * FPS_BALL))
             for f in range(n):
                 u = (f + 0.5) / n
-                ball_ev(t0 + (t1 - t0) * f / n, t0 + (t1 - t0) * (f + 1) / n,
-                        xa + (xb - xa) * u, ya + (yb - ya) * u - h * 4 * u * (1 - u),
-                        "\\fscx118\\fscy84" if f == n - 1 and h > 1 else "")
+                t, y = t0 + (t1 - t0) * u, ya + (yb - ya) * u - h * 4 * u * (1 - u)
+                o = clear(t, y)
+                if back:
+                    o *= max(back[1], min(1.0, (t - back[0]) / BALL_FADE))
+                ball_ev(t0 + (t1 - t0) * f / n, t0 + (t1 - t0) * (f + 1) / n, xa + (xb - xa) * u, y,
+                        ("\\fscx118\\fscy84" if f == n - 1 and h > 1 else "") + (_ball_alpha(o) if o < 1 else ""))
 
     EV.sort(key=lambda e: (e[0], e[1]))
     return header(metrics) + "\n".join(e[2] for e in EV) + "\n"
