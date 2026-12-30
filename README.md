@@ -26,7 +26,7 @@ karacover run "https://youtu.be/<id>"
 | `prepare` | picks the trim points (leading/trailing silence, or `--start/--end`) and extracts the audio | `audio.wav` |
 | `separate` | BS-RoFormer vocal/instrumental split (audio-separator, GPU) | `vocals.wav`, `instrumental.wav` |
 | `lyrics` | identifies the original song from the video metadata (confirmed with an LRCLIB search), fetches the official lyrics from LRCLIB and cleans them. `--lyrics FILE` overrides this and `verify` | `song.json`, `lyrics.source.txt`, `lyrics.official.txt` |
-| `verify` | checks the official lyrics against a Whisper transcript of the vocal stem. The lyrics are used **as is**; differences are only reported. Stops if the lyrics clearly belong to another song | `lyrics.txt`, `transcript.json`, `verify_report.md/.json` |
+| `verify` | follows the performance: aligns the official lines to a Whisper transcript of the vocal stem and decides which lines are sung, in what order and how many times (skipped lines dropped, repeated choruses and phrases repeated). The wording always stays official. Every change is listed in the report. Stops if the lyrics clearly belong to another song | `lyrics.txt`, `transcript.json`, `verify_report.md/.json` |
 | `align` | word-level forced alignment on the vocal stem (stable-ts / Whisper) | `timing.json`, `timing.raw.json` |
 | `check` | compares the timings with the vocal stem's level and auto-fixes the known failure modes | `timing.json`, `check_report.md` |
 | `subs` | builds the animated ASS subtitles (libass), with the tempo estimated for count-ins | `karaoke.ass` |

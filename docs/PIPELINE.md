@@ -2,7 +2,7 @@
 
 This is the manual pipeline the CLI was built from: how each step was worked out on the first two songs, the numbers behind each choice, and the research behind the visual design. The CLI implements the same steps as stages (`src/karacover/`). The script names below (`karaoke.py`, `karaoke_v3.py`) are the original prototypes, from before the code was turned into a package.
 
-**Inputs:** a YouTube URL. Lyrics are fetched automatically (LRCLIB) and used as is; the `verify` stage checks them against the performance and reports differences. `--lyrics FILE` overrides.
+**Inputs:** a YouTube URL. Lyrics are fetched automatically (LRCLIB); the `verify` stage keeps their wording but follows the performance's structure (lines skipped, repeated or sung in another order) and reports every change. `--lyrics FILE` overrides.
 
 ---
 
