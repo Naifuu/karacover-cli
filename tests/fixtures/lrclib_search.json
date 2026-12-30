@@ -1,0 +1,5368 @@
+{
+"{\"track_name\": \"Keep Holding On\"}": [
+{
+"id": 8117377,
+"trackName": "Keep Holding On",
+"artistName": "Avril Lavigne",
+"albumName": "All Woman 3",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5517412,
+"trackName": "Keep Holding On",
+"artistName": "Avril Lavigne",
+"albumName": "The Best Damn Thing",
+"duration": 250.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5594535,
+"trackName": "Keep Holding On",
+"artistName": "Avril Lavigne",
+"albumName": "Billboard Top 100 - 2007",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5780404,
+"trackName": "Keep Holding On",
+"artistName": "Glee",
+"albumName": "Glee: The Music, Vol. 1",
+"duration": 242.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5696479,
+"trackName": "Keep Holding On",
+"artistName": "Marvin Sapp",
+"albumName": "Here I Am",
+"duration": 298.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 3590885,
+"trackName": "Keep Holding On",
+"artistName": "Avril Lavigne",
+"albumName": "The Softer Side",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3548150,
+"trackName": "Keep Holding On",
+"artistName": "Cast of Glee",
+"albumName": "Glee: The Music, Volume 1",
+"duration": 244.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3618562,
+"trackName": "Keep Holding On",
+"artistName": "Cast of Glee",
+"albumName": "Glee [S01]",
+"duration": 244.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4085252,
+"trackName": "Keep Holding On",
+"artistName": "Avril Lavigne",
+"albumName": "NOW 16 CD1",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3970836,
+"trackName": "Keep Holding On",
+"artistName": "Slum Village",
+"albumName": "Detroit Deli (A Taste Of Detroit)",
+"duration": 220.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 3863133,
+"trackName": "Keep Holding On",
+"artistName": "Avril Lavigne",
+"albumName": "The Best Damn Thing (Limited Edition) [RERLS]",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4428852,
+"trackName": "Keep Holding On",
+"artistName": "Glee Cast",
+"albumName": "Glee: Season 1",
+"duration": 242.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3383831,
+"trackName": "Keep Holding On",
+"artistName": "Glee Cast",
+"albumName": "Glee - The Music (Volume 1)",
+"duration": 242.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2408425,
+"trackName": "Keep Holding On",
+"artistName": "Glee Cast",
+"albumName": "Glee LGBTQIA+ Pride",
+"duration": 242.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2988418,
+"trackName": "Keep Holding On",
+"artistName": "Snow Strippers",
+"albumName": "The Snow Strippers",
+"duration": 175.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6485870,
+"trackName": "Keep Holding On",
+"artistName": "Avril Lavigne",
+"albumName": "Billboard Year-End Chart of 2007",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6192009,
+"trackName": "Keep Holding On",
+"artistName": "Raul Midón",
+"albumName": "Don't Hesitate",
+"duration": 177.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5916754,
+"trackName": "Keep Holding On",
+"artistName": "The BHF",
+"albumName": "Keep Holding On",
+"duration": 196.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 6193552,
+"trackName": "Keep Holding On",
+"artistName": "Boyce Avenue",
+"albumName": "Cover Sessions, Vol. 1",
+"duration": 166.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6397643,
+"trackName": "Keep Holding On",
+"artistName": "Dream",
+"albumName": "Come On EP",
+"duration": 281.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Avril Lavigne\"}": [
+{
+"id": 5943081,
+"trackName": "Avril Lavigne",
+"artistName": "Dutch Melrose",
+"albumName": "Avril Lavigne",
+"duration": 134.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5943080,
+"trackName": "Avril Lavigne",
+"artistName": "Dutch Melrose",
+"albumName": "Avril Lavigne - Single",
+"duration": 134.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30381519,
+"trackName": "Avril Lavigne",
+"artistName": "Smile",
+"albumName": "Now That's What I Call",
+"duration": 210.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30009620,
+"trackName": "Avril Lavigne",
+"artistName": "TiaCorine",
+"albumName": "The Saga of 34Corine",
+"duration": 165.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18070025,
+"trackName": "avril lavigne",
+"artistName": "alice",
+"albumName": "German Top100 Single Charts",
+"duration": 215.980408,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18109258,
+"trackName": "Avril Lavigne",
+"artistName": "L0VER",
+"albumName": "Ten Angel",
+"duration": 123.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18759925,
+"trackName": "Avril Lavigne",
+"artistName": "When you're gone",
+"albumName": "CD1",
+"duration": 236.382041,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 16722428,
+"trackName": "avril lavigne",
+"artistName": "fly",
+"albumName": "avril lavigne",
+"duration": 187.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 16722486,
+"trackName": "avril lavigne",
+"artistName": "i will be",
+"albumName": "avril lavigne",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 16722348,
+"trackName": "avril lavigne",
+"artistName": "complicated",
+"albumName": "avril lavigne",
+"duration": 247.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 15822647,
+"trackName": "Avril Lavigne",
+"artistName": "Chapo102",
+"albumName": "Mischkonsum",
+"duration": 176.300408,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 25079533,
+"trackName": "Avril Lavigne",
+"artistName": "Innocence",
+"albumName": "1000 Golden Rock Ballads",
+"duration": 232.411429,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 24232451,
+"trackName": "Avril Lavigne",
+"artistName": "Im With You",
+"albumName": "Billboard Top 100 Hits Of 2003",
+"duration": 224.501625,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 21597122,
+"trackName": "Avril Lavigne",
+"artistName": "Hot",
+"albumName": "Absolute Music 56 (cd2)",
+"duration": 201.302775,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 10401563,
+"trackName": "Avril Lavigne",
+"artistName": "Pankky",
+"albumName": "Avril Lavigne",
+"duration": 174.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 11691882,
+"trackName": "AVRIL LAVIGNE",
+"artistName": "Chapo102",
+"albumName": "MISCHKONSUM EP",
+"duration": 176.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36526467,
+"trackName": "AVRIL LAVIGNE",
+"artistName": "IM WITH YOU",
+"albumName": "Naijapals.com",
+"duration": 222.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 34192763,
+"trackName": "Avril Lavigne",
+"artistName": "Girlfriend",
+"albumName": "Unknown Album",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 34192768,
+"trackName": "Avril Lavigne",
+"artistName": "Complicated",
+"albumName": "Unknown Album",
+"duration": 244.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 34263600,
+"trackName": "Avril Lavigne",
+"artistName": "When You're Gone (Lyrics)",
+"albumName": "Music",
+"duration": 237.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"q\": \"Avril Lavigne performing ' Keep Holding On '\"}": [],
+"{\"artist_name\": \"Adele\", \"track_name\": \"Hello\"}": [
+{
+"id": 7136713,
+"trackName": "Hello",
+"artistName": "Adele, Adele",
+"albumName": "Hello",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31859093,
+"trackName": "Hello",
+"artistName": "Adele/Adele",
+"albumName": "25",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 12898836,
+"trackName": "Hello [Hello, 2015]",
+"artistName": "Adele",
+"albumName": "Adele compilation",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7758456,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "25",
+"duration": 293.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7440659,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Adele",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7318598,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "E",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4737809,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Best Of 2015 Playlist",
+"duration": 366.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4805668,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Adele Essentials",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4421301,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Media Markt TOP 40  * 2016 WEEK 01 *",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3499811,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "25 (Special Holiday Edition)",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4084263,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Grammy Nominees 2017",
+"duration": 253.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4421303,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "De Complete Top 40 2015",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4421302,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Jaarlijst Nl Top 40 Van 2015",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3735411,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "25 (Target Deluxe Edition)",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2803645,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Essentials",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2711041,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Best Of 2015 Playlist",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3012903,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Hits 2014",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3002117,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "21",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2239504,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "25  (EU LP)",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2769478,
+"trackName": "Hello",
+"artistName": "Adele",
+"albumName": "Hello",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Hello\"}": [
+{
+"id": 7259190,
+"trackName": "Hello Hello (Hello Hello)",
+"artistName": "FTISLAND",
+"albumName": "Return (Return)",
+"duration": 196.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 25450731,
+"trackName": "Hello Hello (Hello Hello)",
+"artistName": "FTISLAND",
+"albumName": "Return",
+"duration": 195.864,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8493285,
+"trackName": "Hello! Hello! Hello!",
+"artistName": "Adrian Barba",
+"albumName": "Somos un Solo Ser",
+"duration": 232.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7821214,
+"trackName": "HELLO HELLO HELLO",
+"artistName": "Aoi Eir",
+"albumName": "HELLO HELLO HELLO",
+"duration": 245.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2690210,
+"trackName": "HELLO HELLO HELLO",
+"artistName": "Eir Aoi",
+"albumName": "HELLO HELLO HELLO",
+"duration": 245.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2690209,
+"trackName": "HELLO HELLO HELLO",
+"artistName": "Eir Aoi",
+"albumName": "KALEIDOSCOPE",
+"duration": 245.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6036824,
+"trackName": "Hello Hello Hello",
+"artistName": "Suga Free",
+"albumName": "Sunday School",
+"duration": 187.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 6864465,
+"trackName": "HELLO HELLO HELLO",
+"artistName": "藍井エイル",
+"albumName": "KALEIDOSCOPE",
+"duration": 245.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 1637217,
+"trackName": "Hello Hello Hello",
+"artistName": "Remi Wolf",
+"albumName": "Forza Horizon 5: Horizon Pulse",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 902004,
+"trackName": "Hello Hello Hello",
+"artistName": "Remi Wolf",
+"albumName": "I’m Allergic to Dogs!",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 902003,
+"trackName": "Hello Hello Hello",
+"artistName": "Remi Wolf",
+"albumName": "Hello Hello Hello",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9098029,
+"trackName": "Hello,Hello,Hello",
+"artistName": "ChouCho",
+"albumName": "ChouCho ColleCtion bouquet CD2",
+"duration": 262.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 19549079,
+"trackName": "Hello, Hello, Hello",
+"artistName": "ChouCho",
+"albumName": "Highschool DxD BorN OP Single - BLESS YoUr NAME",
+"duration": 264.515918,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 20784791,
+"trackName": "Hello Hello Hello",
+"artistName": "Good Morning America",
+"albumName": "Hello Hello Hello",
+"duration": 233.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 16722514,
+"trackName": "Hello, Hello, Hello",
+"artistName": "신승훈",
+"albumName": "I am… & I am",
+"duration": 310.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17017522,
+"trackName": "Hello Hello Hello",
+"artistName": "グッドモーニングアメリカ",
+"albumName": "Dragon Ball Super Super Theme Song Collection",
+"duration": 232.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17140229,
+"trackName": "Hello,Hello,Hello",
+"artistName": "ChouCho",
+"albumName": "BLESS YoUr NAME",
+"duration": 264.4666669,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 16088052,
+"trackName": "Hello Hello Hello",
+"artistName": "Remi Wolf",
+"albumName": "Remi Wolf",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 15913567,
+"trackName": "Hello! Hello! Hello!",
+"artistName": "Adrián Barba",
+"albumName": "null",
+"duration": 233.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 14593369,
+"trackName": "Hello Hello Hello",
+"artistName": "Good Morning America",
+"albumName": "Super Theme Song Collection",
+"duration": 231.88,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"q\": \"Hello\"}": [
+{
+"id": 9868210,
+"trackName": "Hello",
+"artistName": "Howard Hello",
+"albumName": "Howard Hello",
+"duration": 628.186,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 39030828,
+"trackName": "Hello",
+"artistName": "Howard Hello",
+"albumName": "Howard Hello",
+"duration": 626.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 41882763,
+"trackName": "Hello - Ular Berbisa",
+"artistName": "Hello",
+"albumName": "Say Hello",
+"duration": 214.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17881047,
+"trackName": "Hello World",
+"artistName": "Hello World",
+"albumName": "Hello World (DATA032)",
+"duration": 144.3787759,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 23962718,
+"trackName": "Hello (Live)",
+"artistName": "Hello Adele Tribute",
+"albumName": "Hello (Live)",
+"duration": 294.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 29805894,
+"trackName": "Hello, Dolly!",
+"artistName": "Bette Midler ; Hello, Dolly! Ensemble",
+"albumName": "Hello, Dolly!",
+"duration": 401.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7821214,
+"trackName": "HELLO HELLO HELLO",
+"artistName": "Aoi Eir",
+"albumName": "HELLO HELLO HELLO",
+"duration": 245.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2690210,
+"trackName": "HELLO HELLO HELLO",
+"artistName": "Eir Aoi",
+"albumName": "HELLO HELLO HELLO",
+"duration": 245.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 902003,
+"trackName": "Hello Hello Hello",
+"artistName": "Remi Wolf",
+"albumName": "Hello Hello Hello",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 20784791,
+"trackName": "Hello Hello Hello",
+"artistName": "Good Morning America",
+"albumName": "Hello Hello Hello",
+"duration": 233.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 13636225,
+"trackName": "HELLO HELLO HELLO",
+"artistName": "藍井エイル",
+"albumName": "HELLO HELLO HELLO",
+"duration": 245.0546944,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 12947541,
+"trackName": "HELLO HELLO HELLO",
+"artistName": "junko warui",
+"albumName": "HELLO HELLO HELLO",
+"duration": 136.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17463718,
+"trackName": "OMFG",
+"artistName": "Hello",
+"albumName": "Hello",
+"duration": 226.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 13501361,
+"trackName": "New York Groove",
+"artistName": "Hello",
+"albumName": "Hello",
+"duration": 166.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 35769123,
+"trackName": "Dua Cincin",
+"artistName": "HELLO",
+"albumName": "HELLO",
+"duration": 225.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3965946,
+"trackName": "HELLO HELLO HELLO -Instrumental",
+"artistName": "Eir Aoi",
+"albumName": "HELLO HELLO HELLO",
+"duration": 245.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 14983972,
+"trackName": "HELLO HELLO HELLO -Instrumental-",
+"artistName": "藍井エイル",
+"albumName": "HELLO HELLO HELLO",
+"duration": 245.026667,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 13217353,
+"trackName": "HELLO HELLO HELLO -Instrumental-",
+"artistName": "Aoi, Eir",
+"albumName": "HELLO HELLO HELLO",
+"duration": 245.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 8484432,
+"trackName": "Hello Hello",
+"artistName": "INNA/MELON/Dance Fruits Music",
+"albumName": "Hello Hello",
+"duration": 163.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8484431,
+"trackName": "Hello Hello",
+"artistName": "INNA feat. MELON & Dance Fruits Music",
+"albumName": "Hello Hello",
+"duration": 163.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"artist_name\": \"Britney Spears\", \"track_name\": \"Toxic\"}": [
+{
+"id": 7483746,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Only... 2000s Party",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7891804,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Much Dance #1s",
+"duration": 204.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8185975,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Q-Music Top 500 van deze eeuw (2010)",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7978074,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Pure… Woman",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8187701,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Now That's What I Call Music! 57 - CD 1",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7159685,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Chuck",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7503469,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "E",
+"duration": 204.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7372328,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "In The Zone DVD Bonus Audio",
+"duration": 212.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7891805,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "NOW That's What I Call Music! 20th Anniversary, Vol. 2",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4823442,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Bravo Hits 44",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4985771,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Office Party 2",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4727542,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "100 Movie Hits",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4936438,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "In the Zone",
+"duration": 212.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5236840,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Mother's Day Songs",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5595057,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Billboard Top 100 - 2004",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3666838,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Now That’s What I Call Music! 57 (disc 1)",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3983892,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Playlist-The Very Best of Britney Spears",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4123565,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Greatest Hits: My Prerogative [2 CD Limited Edition]",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3666837,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Greatest Hits: My Prerogative (disc 1)",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3983890,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "2003 - Toxic",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Toxic\"}": [
+{
+"id": 32514318,
+"trackName": "Toxic Toxic",
+"artistName": "kadiata",
+"albumName": "Lost, This Winter",
+"duration": 180.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 15653605,
+"trackName": "Toxic Toxic",
+"artistName": "Kadiata",
+"albumName": "Toxic Toxic",
+"duration": 180.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 11750497,
+"trackName": "Toxic : Toxic",
+"artistName": "6o",
+"albumName": "Toxic",
+"duration": 171.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 38767606,
+"trackName": "Toxic - From \"Toxic\"",
+"artistName": "Vishal Mishra",
+"albumName": "Toxic (Original Motion Picture Soundtrack)",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7725552,
+"trackName": "Toxic",
+"artistName": "AP Dhillon",
+"albumName": "RUN-UP RECORDS",
+"duration": 184.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7891800,
+"trackName": "Toxic",
+"artistName": "The Bellas",
+"albumName": "Pitch Perfect 3 [Soundtrack]",
+"duration": 202.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8327971,
+"trackName": "Toxic",
+"artistName": "Our Last Night",
+"albumName": "Toxic",
+"duration": 202.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7060776,
+"trackName": "toxic",
+"artistName": "d3r",
+"albumName": "d3r",
+"duration": 114.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7483746,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Only... 2000s Party",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7891804,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Much Dance #1s",
+"duration": 204.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7855398,
+"trackName": "Toxic",
+"artistName": "Badshah, Payal Dev",
+"albumName": "Toxic",
+"duration": 266.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7872244,
+"trackName": "Toxic",
+"artistName": "Inverness",
+"albumName": "Monstercat Instinct Vol. 6",
+"duration": 192.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8185975,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Q-Music Top 500 van deze eeuw (2010)",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8300569,
+"trackName": "Toxic",
+"artistName": "Summer Walker & Lil Durk",
+"albumName": "Still Over It",
+"duration": 266.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7101439,
+"trackName": "Toxic",
+"artistName": "Reminisce",
+"albumName": "Toxic",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7795936,
+"trackName": "Toxic",
+"artistName": "AP Dhillon",
+"albumName": "Toxic",
+"duration": 184.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8120302,
+"trackName": "Toxic",
+"artistName": "BoyWithUke",
+"albumName": "BoyWithUke Songs",
+"duration": 171.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7960223,
+"trackName": "Toxic",
+"artistName": "Oscar",
+"albumName": "Înapoi La Viață",
+"duration": 123.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7978074,
+"trackName": "Toxic",
+"artistName": "Britney Spears",
+"albumName": "Pure… Woman",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8180992,
+"trackName": "Toxic",
+"artistName": "DJ Challenge X",
+"albumName": "TikTok Hits 2022",
+"duration": 166.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Lena Music\"}": [],
+"{\"q\": \"Toxic | Lena Music\"}": [],
+"{\"track_name\": \"Someone Like You\"}": [
+{
+"id": 12383634,
+"trackName": "Someone Like You : Someone Like You",
+"artistName": "KAIRO",
+"albumName": "Love Letters From Houston",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 12900776,
+"trackName": "Someone Like You [Someone Like You, 2011]",
+"artistName": "Adele",
+"albumName": "Adele compilation",
+"duration": 285.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7706890,
+"trackName": "Someone Like You",
+"artistName": "Van Morrison",
+"albumName": "The Essential",
+"duration": 243.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7882681,
+"trackName": "Someone Like You",
+"artistName": "Van Morrison",
+"albumName": "French Kiss [Soundtrack]",
+"duration": 250.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8239542,
+"trackName": "Someone Like You",
+"artistName": "Samara Joy",
+"albumName": "Someone Like You",
+"duration": 321.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7080675,
+"trackName": "Someone Like You",
+"artistName": "Hello I'm Adele",
+"albumName": "Rolling In the Deep",
+"duration": 286.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7882695,
+"trackName": "Someone Like You",
+"artistName": "Bang Tango",
+"albumName": "'80s Metal Gold",
+"duration": 264.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8192609,
+"trackName": "Someone Like You",
+"artistName": "Eric Clapton",
+"albumName": "Crossroads, Disc 3",
+"duration": 270.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7067892,
+"trackName": "Someone Like You",
+"artistName": "Scott Bradlee & Annie Goodchild",
+"albumName": "Roar (EP)",
+"duration": 295.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7084502,
+"trackName": "Someone Like You",
+"artistName": "Revl9n",
+"albumName": "Muscles",
+"duration": 238.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 7137504,
+"trackName": "Someone Like You",
+"artistName": "Adele, Adele",
+"albumName": "21",
+"duration": 285.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7882685,
+"trackName": "Someone Like You",
+"artistName": "Dina Carroll",
+"albumName": "Bridget Jones's Diary [Soundtrack]",
+"duration": 203.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8111001,
+"trackName": "Someone Like You",
+"artistName": "Noah Kahan",
+"albumName": "Chill Hits 2023",
+"duration": 187.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8151237,
+"trackName": "Someone Like You",
+"artistName": "Paolo Nutini",
+"albumName": "100 Greatest Acoustic Songs 2019",
+"duration": 129.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8219576,
+"trackName": "Someone Like You",
+"artistName": "Mankind Is Obsolete",
+"albumName": "Rise",
+"duration": 189.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7067890,
+"trackName": "Someone Like You",
+"artistName": "Scott Bradlee feat. Annie Goodchild",
+"albumName": "Roar (EP)",
+"duration": 295.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7080676,
+"trackName": "Someone Like You",
+"artistName": "Hello I'm Adele",
+"albumName": "Someone Like You",
+"duration": 286.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7667512,
+"trackName": "Someone Like You",
+"artistName": "Jekyll & Hyde The Musical - Original Broadway Cast",
+"albumName": "Jekyll & Hyde The Musical 'Original Broadway Cast",
+"duration": 226.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7882690,
+"trackName": "Someone Like You",
+"artistName": "Shawn Colvin",
+"albumName": "One Fine Day [Soundtrack]",
+"duration": 250.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8153173,
+"trackName": "Someone Like You",
+"artistName": "Paolo Nutini",
+"albumName": "100 Greatest Chillout: Songs for Relaxing",
+"duration": 129.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Adele\"}": [
+{
+"id": 631568,
+"trackName": "Adele",
+"artistName": "Marlene Kuntz",
+"albumName": "Nella tua luce",
+"duration": 220.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9252038,
+"trackName": "Adele",
+"artistName": "Someone Like You",
+"albumName": "(Single)",
+"duration": 287.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30663079,
+"trackName": "Adele",
+"artistName": "Les Quatre Barbus",
+"albumName": "Chansons et plaisirs paillards",
+"duration": 162.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 30585398,
+"trackName": "Adèle",
+"artistName": "Bourvil",
+"albumName": "Les Légendes D'or",
+"duration": 188.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30217680,
+"trackName": "Adèle",
+"artistName": "Bourvil",
+"albumName": "La Tactique du gendarme",
+"duration": 185.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 33313370,
+"trackName": "Adèle",
+"artistName": "Beau Dommage",
+"albumName": "L'album De Famille (5 CD)",
+"duration": 211.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 33327905,
+"trackName": "Adele",
+"artistName": "Barcode Brothers",
+"albumName": "BB02",
+"duration": 222.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 32493187,
+"trackName": "Adele",
+"artistName": "Barcode Brothers",
+"albumName": "BB02",
+"duration": 218.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 30929096,
+"trackName": "Adele",
+"artistName": "Les Quatre Barbus",
+"albumName": "La pince a linge",
+"duration": 162.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 30933165,
+"trackName": "Adèle",
+"artistName": "Les Quatre Barbus",
+"albumName": "Monsieur Béranger",
+"duration": 165.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 31057487,
+"trackName": "Adèle",
+"artistName": "Patricia Kaas",
+"albumName": "1987-2025 Une Vie",
+"duration": 189.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30884459,
+"trackName": "Adèle",
+"artistName": "Bourvil",
+"albumName": "C’était bien…",
+"duration": 181.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31055025,
+"trackName": "Adele",
+"artistName": "Lilly Wood & The Prick",
+"albumName": "Most Anything",
+"duration": 221.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31791315,
+"trackName": "Adèle",
+"artistName": "Bourvil",
+"albumName": "Les Rois Fainéants",
+"duration": 188.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31344159,
+"trackName": "Adèle",
+"artistName": "Patricia Kaas",
+"albumName": "Patricia Kaas (Deluxe Edition)",
+"duration": 187.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31805737,
+"trackName": "Adèle",
+"artistName": "Serge Reggiani",
+"albumName": "Olympia 89 : Reggiani en public",
+"duration": 203.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31683564,
+"trackName": "Adele",
+"artistName": "White Mud Freeway",
+"albumName": "Last Year's Junk",
+"duration": 268.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19611755,
+"trackName": "Adèle",
+"artistName": "Ariane Roy",
+"albumName": "AVALANCHE (n.f)",
+"duration": 256.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19984936,
+"trackName": "Adele",
+"artistName": "Macadamia",
+"albumName": "Limine",
+"duration": 311.171429,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19140443,
+"trackName": "Adèle",
+"artistName": "Patricia Kaas",
+"albumName": "Patricia Kaas",
+"duration": 190.586667,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"q\": \"Adele - Someone Like You\"}": [
+{
+"id": 33610148,
+"trackName": "Adele - Someone Like You",
+"artistName": "Adele",
+"albumName": "Adele - Someone Like You",
+"duration": 285.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 25538697,
+"trackName": "Adele - Someone Like You",
+"artistName": "Adele",
+"albumName": "Someone Like You",
+"duration": 285.2832649,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3205011,
+"trackName": "Someone Like You",
+"artistName": "Adele",
+"albumName": "Adele - Someone Like You",
+"duration": 285.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 12152221,
+"trackName": "Adele - Someone Like You",
+"artistName": "Joana Garcia",
+"albumName": "Adele - Someone Like You",
+"duration": 284.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3199504,
+"trackName": "Adele - Someone Like You (Official Music Video)",
+"artistName": "Adele",
+"albumName": "Adele - Someone Like You (Official Music Video)",
+"duration": 285.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 1639726,
+"trackName": "Adele - Someone Like You",
+"artistName": "Adele - Someone Like You",
+"albumName": "VA - Now Thats What I Call A Number One 3CD OverDrive-RG",
+"duration": 285.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 20575639,
+"trackName": "Adele - Someone Like You",
+"artistName": "Adele - Someone Like You",
+"albumName": "VA - Now Thats What I Call A Number One 3CD OverDrive-RG",
+"duration": 287.24565,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 23116607,
+"trackName": "Adele - Someone Like You",
+"artistName": "Adele - Someone Like You",
+"albumName": "Dance, Dance, Dance (2011)",
+"duration": 287.164082,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 25491736,
+"trackName": "Adele - Someone Like You",
+"artistName": "Adele - Someone Like You",
+"albumName": "Now That's What I Call A No.1",
+"duration": 287.268571,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3879219,
+"trackName": "Adele - Someone Like You",
+"artistName": "Adele",
+"albumName": "Adele",
+"duration": 285.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 11302630,
+"trackName": "Adele - Someone Like You",
+"artistName": "Adele",
+"albumName": "Adele",
+"duration": 290.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 37687986,
+"trackName": "Someone Like You - Adele (Lyrics) 🎵",
+"artistName": "Pillow",
+"albumName": "Someone Like You - Adele (Lyrics) 🎵",
+"duration": 290.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 15851,
+"trackName": "Someone Like You",
+"artistName": "Adele",
+"albumName": "Someone Like You",
+"duration": 285.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19100677,
+"trackName": "Someone Like You",
+"artistName": "Adele",
+"albumName": "Someone Like You",
+"duration": 282.3053059,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 24499468,
+"trackName": "Someone Like You",
+"artistName": "Adele",
+"albumName": "Someone Like You",
+"duration": 320.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9871943,
+"trackName": "Someone Like You",
+"artistName": "Adele",
+"albumName": "Someone Like You",
+"duration": 279.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 12459001,
+"trackName": "Someone Like You",
+"artistName": "Adele",
+"albumName": "Someone Like You",
+"duration": 288.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 34433656,
+"trackName": "Someone Like You",
+"artistName": "Adele",
+"albumName": "Someone Like You",
+"duration": 146.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 34173858,
+"trackName": "Someone Like You",
+"artistName": "Adele",
+"albumName": "Someone Like You",
+"duration": 194.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 33882999,
+"trackName": "Someone Like You",
+"artistName": "Adele",
+"albumName": "Someone Like You",
+"duration": 217.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Perfect\"}": [
+{
+"id": 21466743,
+"trackName": "Perfect, Perfect",
+"artistName": "East Forest",
+"albumName": "Ram Dass",
+"duration": 250.986667,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 40074070,
+"trackName": "Perfect Perfect",
+"artistName": "Rosie Carney",
+"albumName": "Modern Love: Season 2 (Amazon Original Series Soundtrack)",
+"duration": 201.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 42656126,
+"trackName": "Perfect Perfect",
+"artistName": "Pacific Ocean Wave Sounds",
+"albumName": "Bliss Ocean FX",
+"duration": 138.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 26726795,
+"trackName": "Perfect Perfect [Instrumental]",
+"artistName": "East Forest",
+"albumName": "Ram Dass - Instrumentals",
+"duration": 249.201633,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 7514671,
+"trackName": "Perfect",
+"artistName": "Sam Smith",
+"albumName": "Gloria (Special Edition)",
+"duration": 232.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7578483,
+"trackName": "Perfect",
+"artistName": "Celtic Thunder",
+"albumName": "Mythology",
+"duration": 226.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7657368,
+"trackName": "Perfect",
+"artistName": "Ed Sheeran",
+"albumName": "null",
+"duration": 280.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8020303,
+"trackName": "Perfect",
+"artistName": "Goldfinger",
+"albumName": "Never Look Back",
+"duration": 159.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8049224,
+"trackName": "Perfect",
+"artistName": "Justin Timberlake, Eric Andre, Daveed Diggs, Kid Cudi, Troye Sivan",
+"albumName": "TROLLS Band Together (Original Motion Picture Soundtrack)",
+"duration": 152.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8244758,
+"trackName": "Perfect",
+"artistName": "Ed Sheeran",
+"albumName": "love",
+"duration": 263.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8514986,
+"trackName": "Perfect",
+"artistName": "Sonny Fodera feat. Biscits",
+"albumName": "Perfect",
+"duration": 187.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 7126535,
+"trackName": "Perfect",
+"artistName": "Otis Kane",
+"albumName": "Purple BLUE",
+"duration": 175.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 7126657,
+"trackName": "Perfect",
+"artistName": "Ed Sheeran",
+"albumName": "÷ (Divide)",
+"duration": 280.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7251558,
+"trackName": "Perfect",
+"artistName": "Fairground Attraction",
+"albumName": "The Ultimate 80s",
+"duration": 206.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7296582,
+"trackName": "Perfect",
+"artistName": "Fairground Attraction",
+"albumName": "Top Hits of 1988",
+"duration": 214.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7400868,
+"trackName": "Perfect",
+"artistName": "The Veronicas",
+"albumName": "Gothic Summer",
+"duration": 154.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7721810,
+"trackName": "perfect",
+"artistName": "eli.",
+"albumName": "perfect",
+"duration": 163.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7868994,
+"trackName": "Perfect",
+"artistName": "Fairground Attraction",
+"albumName": "100 Hits: 80s",
+"duration": 217.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8075025,
+"trackName": "Perfect",
+"artistName": "Sam Smith, Jessie Reyez, Cat Burns",
+"albumName": "Perfect",
+"duration": 232.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8121830,
+"trackName": "Perfect",
+"artistName": "The Crüxshadows",
+"albumName": "[standalone recordings]",
+"duration": 440.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Ed Sheeran\"}": [
+{
+"id": 41631277,
+"trackName": "Ed Sheeran - Ed Sheeran - Azizam",
+"artistName": "Ed Sheeran",
+"albumName": "NRJ Summer Hits Only 2025",
+"duration": 162.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30210319,
+"trackName": "Ed Sheeran",
+"artistName": "Happier",
+"albumName": "Bravo Hits 102 CD01",
+"duration": 207.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31765542,
+"trackName": "Ed Sheeran",
+"artistName": "HeDLesS",
+"albumName": "Name Dropper",
+"duration": 179.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 17644636,
+"trackName": "Ed Sheeran",
+"artistName": "CJay",
+"albumName": "Browards Finest",
+"duration": 212.5877,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 15856440,
+"trackName": "Ed Sheeran",
+"artistName": "CJay",
+"albumName": "Browards Finest",
+"duration": 207.853333,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 25103240,
+"trackName": "Ed Sheeran",
+"artistName": "CJay",
+"albumName": "English Mix - Billboard 2025",
+"duration": 207.312,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 33661139,
+"trackName": "Ed Sheeran",
+"artistName": "Photograph (Official Music Video)",
+"albumName": "Ed Sheeran - Photograph (Official Music Video)",
+"duration": 274.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36719361,
+"trackName": "Ed Sheeran",
+"artistName": "Shivers",
+"albumName": "Shivers",
+"duration": 207.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36727223,
+"trackName": "Ed Sheeran",
+"artistName": "Skeletons",
+"albumName": "Play (Deluxe)",
+"duration": 161.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 34447732,
+"trackName": "Ed Sheeran",
+"artistName": "Shivers",
+"albumName": "Unknown Album",
+"duration": 207.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 25958751,
+"trackName": "Ed Sheeran",
+"artistName": "CJay",
+"albumName": "English Hits 2025",
+"duration": 207.312,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 40765755,
+"trackName": "Ed Sheeran",
+"artistName": "Grade 8",
+"albumName": "[Unknown Album]",
+"duration": 181.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 40708806,
+"trackName": "Ed Sheeran",
+"artistName": "Nothing on You",
+"albumName": "[Unknown Album]",
+"duration": 200.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 40707546,
+"trackName": "Ed Sheeran",
+"artistName": "I Don't Care",
+"albumName": "[Unknown Album]",
+"duration": 219.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 40707560,
+"trackName": "Ed Sheeran",
+"artistName": "Put It All on Me",
+"albumName": "[Unknown Album]",
+"duration": 197.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 41396150,
+"trackName": "Ed Sheeran",
+"artistName": "Photograph (Lyrics)",
+"albumName": "FastSave",
+"duration": 257.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 42266961,
+"trackName": "Ed Sheeran",
+"artistName": "Shape of You",
+"albumName": "Shape of You",
+"duration": 233.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 41958464,
+"trackName": "Ed Sheeran",
+"artistName": "Perfect",
+"albumName": "",
+"duration": 263.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 38325955,
+"trackName": "Ed Sheeran",
+"artistName": "Shape of You [n096]",
+"albumName": "",
+"duration": 231.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 38889588,
+"trackName": "Ed Sheeran",
+"artistName": "Remember The Name (feat. Eminem & 50 Cent)",
+"albumName": "hip hop/ rap",
+"duration": 208.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"q\": \"Ed Sheeran sings 'Perfect'\"}": [],
+"{\"track_name\": \"Shallow\"}": [
+{
+"id": 24972190,
+"trackName": "shallow shallow",
+"artistName": "Clay Birds",
+"albumName": "a reflection of... (demo)",
+"duration": 60.421224,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 38580411,
+"trackName": "shallow, shallow",
+"artistName": "Clay Birds",
+"albumName": "a reflection of...",
+"duration": 60.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7877790,
+"trackName": "Shallow",
+"artistName": "Lady Gaga",
+"albumName": "2019 Grammy Nominees",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8346197,
+"trackName": "Shallow",
+"artistName": "Péter Bence",
+"albumName": "The Awesome Piano",
+"duration": 150.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 8358289,
+"trackName": "Shallow",
+"artistName": "Drippin So Pretty",
+"albumName": "Shallow",
+"duration": 130.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8494892,
+"trackName": "Shallow",
+"artistName": "Helene Fischer/Roland Kaiser",
+"albumName": "Die Helene Fischer Show - Meine schönsten Momente (Vol. 1)",
+"duration": 214.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7830019,
+"trackName": "Shallow",
+"artistName": "Lady Gaga",
+"albumName": "Love Songs (Hi-Res Masters)",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8343906,
+"trackName": "Shallow",
+"artistName": "Bradley Cooper",
+"albumName": "A Star Is Born Soundtrack",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7109639,
+"trackName": "Shallow",
+"artistName": "SayWeCanFly",
+"albumName": "Beautiful Mess",
+"duration": 384.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7733086,
+"trackName": "Shallow",
+"artistName": "2CELLOS",
+"albumName": "Dedicated - Extended Edition",
+"duration": 209.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 8494891,
+"trackName": "Shallow",
+"artistName": "Helene Fischer feat. Roland Kaiser",
+"albumName": "Weihnachtszeit (Deluxe Edition)",
+"duration": 214.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7733085,
+"trackName": "Shallow",
+"artistName": "2CELLOS",
+"albumName": "Dedicated",
+"duration": 209.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 7698065,
+"trackName": "Shallow",
+"artistName": "KIDZ BOP Kids",
+"albumName": "KIDZ BOP 39 (Deluxe Edition)",
+"duration": 209.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7877782,
+"trackName": "Shallow",
+"artistName": "Lady Gaga",
+"albumName": "NOW That's What I Call Music! Vol. 69",
+"duration": 212.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8113676,
+"trackName": "Shallow",
+"artistName": "Tommee Profitt",
+"albumName": "Covers (Vol. 1)",
+"duration": 237.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7209536,
+"trackName": "Shallow",
+"artistName": "Syntact",
+"albumName": "Shallow",
+"duration": 242.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 8133443,
+"trackName": "Shallow",
+"artistName": "Lady Gaga & Bradley Cooper",
+"albumName": "Now That's What I Call Music! 102 - CD 2",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7311058,
+"trackName": "Shallow",
+"artistName": "Sea Oleena",
+"albumName": "Shallow",
+"duration": 443.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4820968,
+"trackName": "Shallow",
+"artistName": "Lady Gaga & Bradley Cooper",
+"albumName": "MNM Big Hits  Best Of 2019",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5206056,
+"trackName": "Shallow",
+"artistName": "Lady Gaga And Bradley Cooper",
+"albumName": "A Star Is Born Soundtrack",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"cover\"}": [
+{
+"id": 1509177,
+"trackName": "Cover To Cover",
+"artistName": "Billy Ray Cyrus",
+"albumName": "The Best Of Billy Ray Cyrus: Cover To Cover",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 1509178,
+"trackName": "Cover To Cover",
+"artistName": "Billy Ray Cyrus",
+"albumName": "The Best Of - Cover To Cover",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 29430970,
+"trackName": "Cover To Cover",
+"artistName": "Billy Ray Cyrus",
+"albumName": "The Best Of Billy Ray Cyrus - Cover To Co",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17984740,
+"trackName": "Cover To Cover",
+"artistName": "Nathan Ball",
+"albumName": "Cover To Cover",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18108039,
+"trackName": "Cover To Cover",
+"artistName": "Ball, Nathan",
+"albumName": "Lost Track of Time",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18628987,
+"trackName": "Cover To Cover",
+"artistName": "Billy Ray Cyrus",
+"albumName": "The Definitive Collection, Disc 2",
+"duration": 192.957823,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17046945,
+"trackName": "Cover To Cover",
+"artistName": "Cyrus, Billy Ray",
+"albumName": "The Best Of Billy Ray Cyrus - Cover To Cover",
+"duration": 193.026667,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 14752588,
+"trackName": "Cover To Cover",
+"artistName": "Nathan Ball",
+"albumName": "Lost Track of Time",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 10635114,
+"trackName": "Cover To Cover",
+"artistName": "Billy Ray Cyrus",
+"albumName": "Best Of Billy Ray Cyrus (Cover To Cover)",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 11824509,
+"trackName": "Cover to Cover",
+"artistName": "Billy Ray Cyrus",
+"albumName": "The Definitive Collection",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 33545360,
+"trackName": "Cover To Cover",
+"artistName": "Billy Ray Cyrus",
+"albumName": "Best Of: Cover To Cover",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36998029,
+"trackName": "Cover Me Cover",
+"artistName": "Slow Joe & The Ginger Accident feat. Yeal Naim",
+"albumName": "L'esprit Inter 02",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36612790,
+"trackName": "Cover To Cover",
+"artistName": "Nathan Ball",
+"albumName": "Cover To Cover - Single",
+"duration": 240.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 40118477,
+"trackName": "Cover to Cover",
+"artistName": "Billy Ray Cyrus",
+"albumName": "The Best of",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 42184317,
+"trackName": "Cover To Cover",
+"artistName": "Billy Ray Cyrus",
+"albumName": "[1997] The Best Of Billy Ray Cyrus: Cover To Cover",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 42652481,
+"trackName": "Cover to Cover",
+"artistName": "Frederick",
+"albumName": "Cover to Cover",
+"duration": 226.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7088646,
+"trackName": "Cover",
+"artistName": "Barbie Almalbis",
+"albumName": "Tigre",
+"duration": 206.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 5253187,
+"trackName": "Cover",
+"artistName": "quannnic",
+"albumName": "Stepdream",
+"duration": 168.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6795490,
+"trackName": "Cover",
+"artistName": "Thirteen Senses",
+"albumName": "All The Love In Your Hands (Comm Maxi)",
+"duration": 317.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6795491,
+"trackName": "Cover",
+"artistName": "Thirteen Senses",
+"albumName": "This Is an Order",
+"duration": 317.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Lady Gaga & Bradley Cooper\"}": [
+{
+"id": 17135240,
+"trackName": "Lady Gaga & Bradley Cooper - Shallow",
+"artistName": "Lady Gaga",
+"albumName": "Essentials",
+"duration": 215.8112,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 22430131,
+"trackName": "3-11.Lady Gaga & Bradley Cooper – Shallow",
+"artistName": "Various",
+"albumName": "NOW That's What I Call Timeless... The Songs",
+"duration": 216.0851,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 12460288,
+"trackName": "Shallow (originally by Lady Gaga & Bradley Cooper)",
+"artistName": "Lewis Capaldi",
+"albumName": "BBC Radio 1's Live Lounge: The Collection",
+"duration": 226.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 11523080,
+"trackName": "Shallow (Originally Performed By Lady Gaga & Bradley Cooper)",
+"artistName": "Hit The Button Karaoke",
+"albumName": "Karaoke Picks Vol.63",
+"duration": 216.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 43038392,
+"trackName": "Lady Gaga & Bradley Cooper - Music To My Eyes",
+"artistName": "lady gaga",
+"albumName": "A Star Is Born (Bradley Cooper & Lady Gaga)",
+"duration": 199.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 11516777,
+"trackName": "Shallow - A Star is Born (Lady Gaga & Bradley Cooper)",
+"artistName": "Cynthia Colombo",
+"albumName": "Cynthia Covers 2019",
+"duration": 246.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8000365,
+"trackName": "Lady Gaga & Bradley Cooper - Shallow (Alternative Editing with Different Takes)",
+"artistName": "reh",
+"albumName": "85M views",
+"duration": 258.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 34600561,
+"trackName": "Lady Gaga, Bradley Cooper - Shallow (Lyrics) (A Star Is Born Soundtrack)",
+"artistName": "7clouds",
+"albumName": "7clouds Videos",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 35532800,
+"trackName": "Shallow (A Star Is Born) (8-Bit Lady Gaga & Bradley Cooper Emulation)",
+"artistName": "8-Bit Arcade",
+"albumName": "By Request, Vol. 7",
+"duration": 216.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 32711708,
+"trackName": "Lady Gaga, Bradley Cooper - Shallow (from A Star Is Born) (Official Music Video)",
+"artistName": "Lady Gaga",
+"albumName": "Lady Gaga Videos",
+"duration": 217.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 34346639,
+"trackName": "Lady Gaga, Bradley Cooper - Shallow (from A Star Is Born) (Official Music Video)",
+"artistName": "Lady Gaga",
+"albumName": "Top 200 Best Songs From 2010 To 2020",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 29161685,
+"trackName": "Lady Gaga, Bradley Cooper - Shallow (from A Star Is Born) (Official Music Video)",
+"artistName": "Lady Gaga",
+"albumName": "Lady Gaga",
+"duration": 216.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 27709149,
+"trackName": "Shallow (Originally Performed By Lady Gaga & Bradley Cooper For A Star Is Born) [Instrumental Version]",
+"artistName": "B Lou",
+"albumName": "Shallow (Originally Performed By Lady Gaga & Bradley Cooper For A Star Is Born) Karaoke Version",
+"duration": 211.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 33201831,
+"trackName": "Shallow (From \"A Star Is Born\") (Originally Perfomed By Lady GaGa, Bradley Cooper) (Melody Karaoke Version)",
+"artistName": "Lady Gaga, Bradley Cooper",
+"albumName": "ZZang KARAOKE 2024 POP Vol.32",
+"duration": 214.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"q\": \"Shallow by Lady Gaga & Bradley Cooper | cover by Anna\"}": [],
+"{\"track_name\": \"Ocean Eyes\"}": [
+{
+"id": 24491478,
+"trackName": "ocean eyes\u001focean eyes",
+"artistName": "Billie Eilish",
+"albumName": "dont smile at me",
+"duration": 200.379297,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 42356347,
+"trackName": "Ocean Eyes - Ocean Eyes",
+"artistName": "Social Repose",
+"albumName": "Ocean Eyes",
+"duration": 139.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 7268684,
+"trackName": "ocean eyes",
+"artistName": "arael feat. hyperforms",
+"albumName": "ocean eyes",
+"duration": 226.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 7801175,
+"trackName": "Ocean Eyes",
+"artistName": "blackbear",
+"albumName": "Remixes",
+"duration": 195.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7286396,
+"trackName": "Ocean Eyes",
+"artistName": "SirLockeHolmes",
+"albumName": "Ocean Eyes - Single",
+"duration": 148.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8088936,
+"trackName": "Ocean Eyes",
+"artistName": "Billie Eilish",
+"albumName": "Billie Eilish",
+"duration": 200.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7867094,
+"trackName": "Ocean Eyes",
+"artistName": "Billie Eilish",
+"albumName": "The Hate U Give [Soundtrack]",
+"duration": 200.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7801173,
+"trackName": "Ocean Eyes",
+"artistName": "Billie Eilish",
+"albumName": "Don't smile at me",
+"duration": 196.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7268685,
+"trackName": "ocean eyes",
+"artistName": "Arael",
+"albumName": "ocean eyes",
+"duration": 226.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 7307922,
+"trackName": "Ocean Eyes",
+"artistName": "Billie Eilish",
+"albumName": "Everything, Everything",
+"duration": 200.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7867095,
+"trackName": "Ocean Eyes",
+"artistName": "Billie Eilish",
+"albumName": "NOW That's What I Call Music! Vol. 64",
+"duration": 196.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5697785,
+"trackName": "Ocean Eyes",
+"artistName": "Billie Eilish",
+"albumName": "Ocean Eyes",
+"duration": 196.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5307750,
+"trackName": "Ocean Eyes",
+"artistName": "Amrinder Gill",
+"albumName": "Ocean Eyes (feat. Lowkey) - Single",
+"duration": 174.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5307751,
+"trackName": "Ocean Eyes",
+"artistName": "Amrinder Gill, Lowkey",
+"albumName": "Ocean Eyes",
+"duration": 174.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3563584,
+"trackName": "Ocean Eyes",
+"artistName": "Billie Eilish",
+"albumName": "100% Billie Eilish",
+"duration": 200.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3876943,
+"trackName": "ocean eyes",
+"artistName": "Billie Eilish",
+"albumName": "Dont Smile At Me [Japanese Edition]",
+"duration": 200.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3559689,
+"trackName": "ocean eyes",
+"artistName": "Billie Eilish",
+"albumName": "Depresso",
+"duration": 200.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3712121,
+"trackName": "Ocean Eyes",
+"artistName": "Jay Cosmic",
+"albumName": "Ocean Eyes",
+"duration": 179.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4378811,
+"trackName": "Ocean Eyes",
+"artistName": "Kurt Hugo Schneider feat. Michel Nassar",
+"albumName": "Ocean Eyes - Single",
+"duration": 194.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 4450876,
+"trackName": "Ocean Eyes",
+"artistName": "Jay Cosmic",
+"albumName": "Monstercat Instinct Vol. 1",
+"duration": 179.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Billie Eilish\"}": [
+{
+"id": 7799051,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Black Music Month 2023",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8137748,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Workout Music 2023",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8171250,
+"trackName": "Billie Eilish",
+"artistName": "Dal Av",
+"albumName": "Dal Av",
+"duration": 101.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7969130,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Cock Playlist",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5600309,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Top Hits 2023",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5716909,
+"trackName": "billie eilish",
+"artistName": "lilbubblegum feat. Ciscaux",
+"albumName": "billie eilish (feat. Ciscaux) - Single",
+"duration": 149.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4418816,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Viral Hits Playlist",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3872158,
+"trackName": "BILLIE EILISH",
+"artistName": "JUMEX",
+"albumName": "LONER",
+"duration": 138.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 3807318,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Road to CASABLANCO.",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6928881,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Rap Gym Drip",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6425940,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Bravo Hits Vol. 119",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 1018077,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "BILLIE EILISH. - Single",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 1018078,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "BILLIE EILISH.",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9033259,
+"trackName": "BILLIE EILISH",
+"artistName": "Armani White",
+"albumName": "Bravo Hits 119",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9050780,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "ArmaniWhiteVEVO",
+"duration": 101.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9114684,
+"trackName": "Billie Eilish",
+"artistName": "Dal Av & Jackson Rose",
+"albumName": "Billie Eilish",
+"duration": 101.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30623822,
+"trackName": "Billie eilish",
+"artistName": "Armani White",
+"albumName": "FREEVERSE FRIDAYS 2.0 (Side A)",
+"duration": 101.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30832334,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Hip Hop Gems",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 29454231,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Silvester Party Hits",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 29626540,
+"trackName": "BILLIE EILISH.",
+"artistName": "Armani White",
+"albumName": "Halloween 2022",
+"duration": 99.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Live Lounge\"}": [
+{
+"id": 6549815,
+"trackName": "Human (Live Lounge)",
+"artistName": "Rag'N'Bone Man",
+"albumName": "Rag'N'Bone Man",
+"duration": 211.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 681923,
+"trackName": "Hungry (Live Lounge)",
+"artistName": "Kosheen",
+"albumName": "Resist",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 681924,
+"trackName": "Hungry (Live Lounge)",
+"artistName": "Kosheen",
+"albumName": "Resist (Special Edition)",
+"duration": 193.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 9192074,
+"trackName": "Up (Live Lounge)",
+"artistName": "Olly Murs",
+"albumName": "Never Been Better",
+"duration": 224.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30535551,
+"trackName": "Valerie [Live Lounge]",
+"artistName": "Amy Winehouse",
+"albumName": "B-Sides & Rareities",
+"duration": 229.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 29970698,
+"trackName": "Up (live Lounge)",
+"artistName": "Olly Murs feat. Ella Eyre",
+"albumName": "Never Been Better (Expanded Edition)",
+"duration": 224.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 32009012,
+"trackName": "Crazy (Live Lounge)",
+"artistName": "Nelly Furtado",
+"albumName": "Loose Bonus",
+"duration": 205.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 32051131,
+"trackName": "Up (live Lounge)",
+"artistName": "Olly Murs feat. Ella Eyre",
+"albumName": "Never Been Better",
+"duration": 224.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19340391,
+"trackName": "Valerie (live lounge)",
+"artistName": "Amy Winehouse",
+"albumName": "Winehouse: The Other Side of Amy Winehouse: B-Sides, Remixes & Rarities",
+"duration": 229.198367,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18237195,
+"trackName": "Up (Live Lounge)",
+"artistName": "Olly Murs",
+"albumName": "Never Been Better (Special Edition)",
+"duration": 223.506667,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18187167,
+"trackName": "Valerie (live lounge)",
+"artistName": "Amy Winehouse",
+"albumName": "The Other Side of Amy Winehouse∶ B-Sides, Remixes & Rarities",
+"duration": 233.14605,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 20331305,
+"trackName": "Valerie (live lounge)",
+"artistName": "Amy Winehouse",
+"albumName": "The Other Side of Amy Winehouse: B-sides, Remixes & Rarities",
+"duration": 229.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 15936092,
+"trackName": "Up (Live Lounge)",
+"artistName": "Olly Murs",
+"albumName": "Never Been Better (Expanded Edition)",
+"duration": 223.507891,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 14635394,
+"trackName": "Hungry (Live Lounge)",
+"artistName": "Kosheen",
+"albumName": "Resist (Japanese)",
+"duration": 192.992653,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 14168710,
+"trackName": "Valerie (live lounge)",
+"artistName": "Amy Winehouse",
+"albumName": "The Other Side of Amy Winehouse: B-Sides, Remixes & Rarities",
+"duration": 234.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 25249680,
+"trackName": "Valerie (Live Lounge)",
+"artistName": "Amy Winehouse",
+"albumName": "The Other Side Of Amy Winehouse",
+"duration": 229.2277,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 23623797,
+"trackName": "Songbird (Live Lounge)",
+"artistName": "Oasis",
+"albumName": "BBC Radio 1's Live Lounge",
+"duration": 126.113937,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 22816047,
+"trackName": "Heartbeats (Live Lounge)",
+"artistName": "Gonzalez, Jose [Cover]",
+"albumName": "BBC Radio 1's Live Lounge Vol 2 Cd 1",
+"duration": 165.877551,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 23087427,
+"trackName": "Run (Live Lounge)",
+"artistName": "Snow Patrol",
+"albumName": "BBC Radio 1's Live Lounge",
+"duration": 230.321633,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 23087421,
+"trackName": "Valerie (Live Lounge)",
+"artistName": "Zutons",
+"albumName": "BBC Radio 1's Live Lounge Vol 2 Cd 2",
+"duration": 233.221224,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"q\": \"Billie Eilish: “Ocean Eyes” | Live Lounge\"}": [],
+"{\"track_name\": \"Стрелки На Часах\"}": [
+{
+"id": 31330802,
+"trackName": "Стрелки На Часах",
+"artistName": "Элизиум",
+"albumName": "Мир,а Не Война!",
+"duration": 250.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 19709224,
+"trackName": "Стрелки на часах",
+"artistName": "Элизиум",
+"albumName": "Мир - а не война!(Live in Б1)",
+"duration": 250.333333,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 14905826,
+"trackName": "Стрелки на часах",
+"artistName": "Элизиум",
+"albumName": "GREATEST HITS Vol.2 Acoustics",
+"duration": 255.1307,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 21826755,
+"trackName": "Стрелки на часах",
+"artistName": "Элизиум",
+"albumName": "Stadium Live. 20 лет в космосе 2015",
+"duration": 258.7951,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 26170996,
+"trackName": "Стрелки На Часах",
+"artistName": "Элизиум",
+"albumName": "Мир,а Не Война! (Dvd Audio Rip)",
+"duration": 252.1031,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 14745788,
+"trackName": "Стрелки на часах бегут по кругу",
+"artistName": "Elysium",
+"albumName": "На окраинах вселенной",
+"duration": 272.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 10849725,
+"trackName": "Стрелки на часах бегут по кругу",
+"artistName": "Элизиум",
+"albumName": "На окраинах вселенной",
+"duration": 272.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 37641436,
+"trackName": "Стрелки на часах бегут по кругу",
+"artistName": "Элизиум",
+"albumName": "На окраинах вселенной",
+"duration": 279.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+}
+],
+"{\"track_name\": \"Элизиум\"}": [
+{
+"id": 20051451,
+"trackName": "Элизиум",
+"artistName": "Slava KPSS",
+"albumName": "Россия34",
+"duration": 158.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 38189974,
+"trackName": "Элизиум",
+"artistName": "Слава КПСС",
+"albumName": "Россия34",
+"duration": 158.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 33145808,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "диско элизиум - Single",
+"duration": 194.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9753751,
+"trackName": "диско элизиум",
+"artistName": "Pyrokinesis",
+"albumName": "диско элизиум",
+"duration": 194.02321995464854,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36103276,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "диско элизиум",
+"duration": 31.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36103273,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "диско элизиум",
+"duration": 29.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36103317,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "диско элизиум",
+"duration": 25.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36103296,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "диско элизиум",
+"duration": 27.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36103285,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "диско элизиум",
+"duration": 32.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36103311,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "диско элизиум",
+"duration": 34.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 36103306,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "диско элизиум",
+"duration": 26.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 38596494,
+"trackName": "диско элизиум",
+"artistName": "deathlain",
+"albumName": "",
+"duration": 128.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 38718556,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "unnamed",
+"duration": 194.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 39812672,
+"trackName": "﻿диско элизиум",
+"artistName": "﻿pyrokinesis",
+"albumName": "﻿",
+"duration": 194.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 42731889,
+"trackName": "диско элизиум",
+"artistName": "pyrokinesis",
+"albumName": "Liner",
+"duration": 194.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 43092946,
+"trackName": "диско элизиум",
+"artistName": "deathmarried",
+"albumName": "nightmortan",
+"duration": 128.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 13547741,
+"trackName": "Элизиум (Не факт)",
+"artistName": "Gudium",
+"albumName": "Элизиум (Не факт)",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 37807537,
+"trackName": "Элизиум (Не факт)",
+"artistName": "Gudium",
+"albumName": "unnamed",
+"duration": 172.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 1602799,
+"trackName": "Проплаченная Песня (feat. Элизиум)",
+"artistName": "ПОРНОфИЛЬМЫ",
+"albumName": "Молодость и Панк-Рок",
+"duration": 254.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 25244829,
+"trackName": "Элизиум- Три белых коня",
+"artistName": "Various Artists",
+"albumName": "Детские песни в рок обработке",
+"duration": 146.3983749,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"q\": \"Элизиум \\\"Стрелки На Часах\\\"\"}": [
+{
+"id": 31330802,
+"trackName": "Стрелки На Часах",
+"artistName": "Элизиум",
+"albumName": "Мир,а Не Война!",
+"duration": 250.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 19709224,
+"trackName": "Стрелки на часах",
+"artistName": "Элизиум",
+"albumName": "Мир - а не война!(Live in Б1)",
+"duration": 250.333333,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 14905826,
+"trackName": "Стрелки на часах",
+"artistName": "Элизиум",
+"albumName": "GREATEST HITS Vol.2 Acoustics",
+"duration": 255.1307,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 21826755,
+"trackName": "Стрелки на часах",
+"artistName": "Элизиум",
+"albumName": "Stadium Live. 20 лет в космосе 2015",
+"duration": 258.7951,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 26170996,
+"trackName": "Стрелки На Часах",
+"artistName": "Элизиум",
+"albumName": "Мир,а Не Война! (Dvd Audio Rip)",
+"duration": 252.1031,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 10849725,
+"trackName": "Стрелки на часах бегут по кругу",
+"artistName": "Элизиум",
+"albumName": "На окраинах вселенной",
+"duration": 272.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 37641436,
+"trackName": "Стрелки на часах бегут по кругу",
+"artistName": "Элизиум",
+"albumName": "На окраинах вселенной",
+"duration": 279.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+}
+],
+"{\"track_name\": \"Yellow\"}": [
+{
+"id": 8770630,
+"trackName": "Yellow Yellow",
+"artistName": "Vybz Kartel feat. Rvssian",
+"albumName": "Yellow Yellow",
+"duration": 182.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 23504838,
+"trackName": "Yellow Yellow",
+"artistName": "Vybz Kartel (Addi Innocent)",
+"albumName": "Street Shots, Vol. 9",
+"duration": 182.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 23513134,
+"trackName": "Yellow Yellow",
+"artistName": "FANTASTICS from EXILE TRIBE",
+"albumName": "Yellow Yellow",
+"duration": 235.363265,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 23471816,
+"trackName": "Yellow Yellow",
+"artistName": "FANTASTICS from EXILE TRIBE",
+"albumName": "Yellow Yellow",
+"duration": 235.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 36122636,
+"trackName": "Yellow Yellow",
+"artistName": "FANTASTICS from EXILE TRIBE",
+"albumName": "Dimensional Bridge",
+"duration": 237.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 28487259,
+"trackName": "Yellow Yellow",
+"artistName": "FANTASTICS from EXILE TRIBE",
+"albumName": "Dimensional Bridge - EP",
+"duration": 237.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 29837744,
+"trackName": "Yellow Yellow Happy",
+"artistName": "Pocket Biscuits",
+"albumName": "Colorful",
+"duration": 314.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 16611480,
+"trackName": "YELLOW YELLOW HAPPY",
+"artistName": "ポケットビスケッツ",
+"albumName": "スーパー・ベスト (ポケットビスケッツ)",
+"duration": 299.12815,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 17196640,
+"trackName": "Yellow Yellow Happy",
+"artistName": "Gacharic Spin",
+"albumName": "Go Luck! - EP",
+"duration": 301.848906,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 15673366,
+"trackName": "yellow yellow happy",
+"artistName": "pocket biscuits",
+"albumName": "yellow yellow happy",
+"duration": 301.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 23566006,
+"trackName": "YELLOW YELLOW HAPPY",
+"artistName": "ポケットビスケッツ",
+"albumName": "",
+"duration": 285.12,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 23263830,
+"trackName": "Yellow Yellow Happy",
+"artistName": "Pocket Biscuits",
+"albumName": "Thanks 20th Edition -Pocket Biscuits Single Collection Plus",
+"duration": 297.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 23313911,
+"trackName": "Yellow Yellow Happy",
+"artistName": "Pocket Biscuits",
+"albumName": "Sing A Pocket Biscuits (Karaoke)",
+"duration": 313.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 10895608,
+"trackName": "yellow yellow happy",
+"artistName": "pocket biscuits",
+"albumName": "90s",
+"duration": 299.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 35239929,
+"trackName": "YELLOW YELLOW HAPPY",
+"artistName": "Pocket Biscuits",
+"albumName": "THANKS 20th Edition ～Pocket Biscuits Single Collection+",
+"duration": 298.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 35741745,
+"trackName": "YELLOW YELLOW HAPPY",
+"artistName": "ポケットビスケッツ",
+"albumName": "YELLOW YELLOW HAPPY",
+"duration": 301.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 26400079,
+"trackName": "YELLOW YELLOW HAPPY",
+"artistName": "ポケットビスケッツ",
+"albumName": "THANKS",
+"duration": 298.066667,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 29273571,
+"trackName": "Yellow Yellow Happy",
+"artistName": "ポケットビスケッツ",
+"albumName": "クライマックス TV & CMヒッツ",
+"duration": 300.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 29007263,
+"trackName": "YELLOW YELLOW HAPPY",
+"artistName": "ポケットビスケッツ",
+"albumName": "THANKS 20th Edition ~Pocket Biscuits Single Collection+",
+"duration": 298.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 27391405,
+"trackName": "YELLOW YELLOW HAPPY",
+"artistName": "ポケットビスケッツ",
+"albumName": "THANKS 20th Edition ～ Pocket Biscuits Single Collection+",
+"duration": 298.333333,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+}
+],
+"{\"track_name\": \"Coldplay\"}": [
+{
+"id": 7222763,
+"trackName": "Coldplay",
+"artistName": "Lizzo",
+"albumName": "Songs to fall in love",
+"duration": 175.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8429082,
+"trackName": "Coldplay",
+"artistName": "Cali Y El Dandee/Aitana",
+"albumName": "Malibu",
+"duration": 184.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8410170,
+"trackName": "Coldplay",
+"artistName": "Cali Y El Dandee feat. Aitana",
+"albumName": "Coldplay",
+"duration": 184.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8278956,
+"trackName": "Coldplay",
+"artistName": "Lizzo",
+"albumName": "Valentine's Day 2024",
+"duration": 175.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8410172,
+"trackName": "Coldplay",
+"artistName": "Cali Y El Dandee/Aitana",
+"albumName": "Coldplay",
+"duration": 184.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6268338,
+"trackName": "Coldplay",
+"artistName": "Lizzo",
+"albumName": "greatest love songs ever",
+"duration": 175.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 1196320,
+"trackName": "Coldplay",
+"artistName": "Lizzo",
+"albumName": "Special",
+"duration": 175.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30719462,
+"trackName": "Coldplay",
+"artistName": "A Rush of Blood to the Head",
+"albumName": "A Rush of Blood to the Head",
+"duration": 351.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30719823,
+"trackName": "Coldplay",
+"artistName": "Amsterdam",
+"albumName": "A Rush of Blood to the Head",
+"duration": 321.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 29534810,
+"trackName": "Coldplay",
+"artistName": "God Put a Smile Upon Your Face",
+"albumName": "Boom 2003",
+"duration": 293.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 30134865,
+"trackName": "Coldplay",
+"artistName": "Paradise [Radio Edit]",
+"albumName": "Now That's What I Call A No.1",
+"duration": 261.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 33017684,
+"trackName": "Coldplay",
+"artistName": "Alberto Ruiz",
+"albumName": "Coldplay",
+"duration": 213.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 32777734,
+"trackName": "Coldplay",
+"artistName": "Daylight",
+"albumName": "A Rush of Blood to the Head",
+"duration": 328.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 32526762,
+"trackName": "Coldplay",
+"artistName": "Lizzo",
+"albumName": "Special",
+"duration": 178.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 32194806,
+"trackName": "ColdPlay",
+"artistName": "ColdPlay",
+"albumName": "ColdPlay",
+"duration": 270.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 32255619,
+"trackName": "Coldplay",
+"artistName": "Fix You",
+"albumName": "100 Easy Hits",
+"duration": 296.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31752696,
+"trackName": "Coldplay",
+"artistName": "Coldplay",
+"albumName": "All Yellow: Music in Review",
+"duration": 285.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 19431137,
+"trackName": "coldplay",
+"artistName": "Coldplay",
+"albumName": "Unknown",
+"duration": 307.2002,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 19826686,
+"trackName": "Coldplay",
+"artistName": "Don't Panic",
+"albumName": "Parachutes",
+"duration": 136.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18574522,
+"trackName": "Coldplay",
+"artistName": "Paradise [Radio Edit]",
+"albumName": "VA - Now Thats What I Call A Number One 3CD OverDrive-RG",
+"duration": 261.044825,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"q\": \"Coldplay - Yellow\"}": [
+{
+"id": 33756008,
+"trackName": "Coldplay - Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay - Yellow",
+"duration": 273.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19324084,
+"trackName": "Coldplay - Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay",
+"duration": 267.859562,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 12178051,
+"trackName": "Coldplay - Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay",
+"duration": 272.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 25411812,
+"trackName": "Coldplay - Yellow (Official Video)",
+"artistName": "Coldplay",
+"albumName": "Coldplay - Yellow (Official Video)",
+"duration": 272.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 24492931,
+"trackName": "Yellow",
+"artistName": "Coldplay",
+"albumName": "Yellow (Coldplay)",
+"duration": 270.889796,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 6565023,
+"trackName": "Coldplay - Yellow (Official Video)",
+"artistName": "Coldplay",
+"albumName": "Coldplay",
+"duration": 272.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8057714,
+"trackName": "Coldplay - Yellow (Official Video)",
+"artistName": "Coldplay",
+"albumName": "Coldplay Songs",
+"duration": 273.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8599275,
+"trackName": "Coldplay - Yellow (Official Video)",
+"artistName": "Coldplay",
+"albumName": "Coldplay Videos",
+"duration": 273.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 22879460,
+"trackName": "Coldplay - Yellow (Live in Madrid 2011)",
+"artistName": "Coldplay",
+"albumName": "Coldplay Videos",
+"duration": 272.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7756144,
+"trackName": "Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay",
+"duration": 272.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8566590,
+"trackName": "Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay",
+"duration": 267.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 41737289,
+"trackName": "Coldplay",
+"artistName": "Yellow (lyrics)",
+"albumName": "Yellow (lyrics)",
+"duration": 267.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 27430021,
+"trackName": "Yellow (acoustic)",
+"artistName": "COLDPLAY",
+"albumName": "COLDPLAY",
+"duration": 253.578563,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 37431268,
+"trackName": "Yellow (Live)",
+"artistName": "Coldplay",
+"albumName": "COLDPLAY",
+"duration": 412.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2623642,
+"trackName": "Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay Essentials",
+"duration": 267.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 33294303,
+"trackName": "Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay Unplugged",
+"duration": 325.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 32689183,
+"trackName": "Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay Essentials",
+"duration": 269.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17871784,
+"trackName": "Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay Songs",
+"duration": 269.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18336680,
+"trackName": "Yellow",
+"artistName": "Coldplay",
+"albumName": "Other Coldplay",
+"duration": 270.850375,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 21258758,
+"trackName": "Yellow",
+"artistName": "Coldplay",
+"albumName": "Coldplay Instrumentals",
+"duration": 295.318281,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"Stand\"}": [
+{
+"id": 7068555,
+"trackName": "Stand",
+"artistName": "Reuben Morgan",
+"albumName": "World Through Your Eyes",
+"duration": 232.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7830324,
+"trackName": "Stand",
+"artistName": "Poison",
+"albumName": "1993 (Hi-Res Masters)",
+"duration": 315.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7884292,
+"trackName": "Stand",
+"artistName": "Taylor Dayne",
+"albumName": "100% All Women",
+"duration": 266.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8244457,
+"trackName": "Stand",
+"artistName": "Rascal Flatts",
+"albumName": "Rascal Flatts Videos",
+"duration": 208.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7079608,
+"trackName": "Stand",
+"artistName": "REM",
+"albumName": "80s Various",
+"duration": 191.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8210894,
+"trackName": "Stand",
+"artistName": "One Common",
+"albumName": "Stand",
+"duration": 214.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7496431,
+"trackName": "Stand!",
+"artistName": "The Jackson 5",
+"albumName": "Soulsation!",
+"duration": 151.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8179098,
+"trackName": "Stand!",
+"artistName": "Sly & The Family Stone",
+"albumName": "The Rolling Stone Magazines 500 Greatest Songs Of All Time",
+"duration": 188.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8001626,
+"trackName": "Stand",
+"artistName": "Rascal Flatts",
+"albumName": "Twenty Years Of Rascal Flatts: The Greatest Hits",
+"duration": 208.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7241137,
+"trackName": "Stand!",
+"artistName": "Sly & The Family Stone",
+"albumName": "500 Greatest Songs Of All Time",
+"duration": 188.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7786492,
+"trackName": "Stand!",
+"artistName": "Sly & The Family Stone",
+"albumName": "The Woodstock Experience",
+"duration": 188.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8000894,
+"trackName": "Stand",
+"artistName": "Billy Ray Cyrus/Miley Cyrus",
+"albumName": "Wanna Be Your Joe",
+"duration": 259.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8275067,
+"trackName": "Stand",
+"artistName": "Goapele",
+"albumName": "Dreamseeker EP",
+"duration": 190.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 7222606,
+"trackName": "Stand",
+"artistName": "Sly & The Family Stone",
+"albumName": "Best of the Best, Greatest Hits",
+"duration": 188.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8210893,
+"trackName": "Stand",
+"artistName": "One Common",
+"albumName": "Stand - Single",
+"duration": 214.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4938243,
+"trackName": "Stand",
+"artistName": "YEBBA",
+"albumName": "Dawn",
+"duration": 320.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4660130,
+"trackName": "Stand",
+"artistName": "Devin Townsend Project",
+"albumName": "Deconstruction",
+"duration": 576.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5788756,
+"trackName": "Stand",
+"artistName": "REM",
+"albumName": "The Best Of REM",
+"duration": 191.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5882330,
+"trackName": "Stand",
+"artistName": "Rascal Flatts",
+"albumName": "Me And My Gang (Rerelease)",
+"duration": 208.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 5048738,
+"trackName": "Stand",
+"artistName": "Fred Eaglesmith",
+"albumName": "Tinderbox",
+"duration": 194.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+}
+],
+"{\"track_name\": \"Me\"}": [
+{
+"id": 4069680,
+"trackName": "Me Me Me",
+"artistName": "Lars and the Hands of Light",
+"albumName": "The Looking Glass",
+"duration": 191.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 4069681,
+"trackName": "Me Me Me",
+"artistName": "Lars & The Hands Of Light",
+"albumName": "Nova Tunes 2.2",
+"duration": 187.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2395135,
+"trackName": "Me! Me! Me!",
+"artistName": "The Idol Formerly Known As LADYBABY",
+"albumName": "Pinky! Pinky!",
+"duration": 268.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 2395136,
+"trackName": "Me! Me! Me!",
+"artistName": "The Idol Formerly Known As LADYBABY",
+"albumName": "Pinky! Pinky! - EP",
+"duration": 268.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9338138,
+"trackName": "Me Me Me",
+"artistName": "Grace Ives",
+"albumName": "Really Hot",
+"duration": 152.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 32666415,
+"trackName": "Me, Me, Me",
+"artistName": "Lars And The Hands Of Light",
+"albumName": "Record Store Day 2010",
+"duration": 194.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 32774213,
+"trackName": "Me Me Me",
+"artistName": "Middle Brother",
+"albumName": "Indie/Rock Playlist: Best of 2011",
+"duration": 177.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31841104,
+"trackName": "Me Me Me",
+"artistName": "Catz 'n Dogz",
+"albumName": "Me Me Me EP",
+"duration": 338.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 31296876,
+"trackName": "Me! Me! Me!",
+"artistName": "The Idol Formerly Known As LADYBABY",
+"albumName": "Pinky! Pinky!",
+"duration": 264.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19560979,
+"trackName": "ME!ME!ME!",
+"artistName": "TeddyLoid",
+"albumName": "ME!ME!ME!",
+"duration": 337.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19746991,
+"trackName": "Me Me Me",
+"artistName": "Lars And The Hands Of Light",
+"albumName": "Nova Tunes 2.2",
+"duration": 187.666875,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17423279,
+"trackName": "ME ME ME",
+"artistName": "Dystopia",
+"albumName": "ME ME ME",
+"duration": 179.52,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 14665087,
+"trackName": "me me me",
+"artistName": "middle brother",
+"albumName": "indie/rock playlist: february (2011)",
+"duration": 176.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 14897603,
+"trackName": "Me! Me! Me!",
+"artistName": "The Idol Formerly Known As LADYBABY",
+"albumName": "Beside U",
+"duration": 268.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 13923784,
+"trackName": "Me Me Me",
+"artistName": "Z-maguinho do Piauí",
+"albumName": "Me Me Me",
+"duration": 137.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 23627879,
+"trackName": "ME ME ME",
+"artistName": "BlindHardt",
+"albumName": "ME ME ME",
+"duration": 175.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 24597836,
+"trackName": "Me!Me!Me!",
+"artistName": "TeddyLoid",
+"albumName": "Me!Me!Me!",
+"duration": 320.52565,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 10737855,
+"trackName": "Me, Me, Me",
+"artistName": "Middle Brother",
+"albumName": "Middle Brother",
+"duration": 177.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9554635,
+"trackName": "ME!ME!ME!",
+"artistName": "TeddyLoid",
+"albumName": "Feat.Daoko/TeddyLoid",
+"duration": 336.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 9721734,
+"trackName": "Me Me Me",
+"artistName": "Moss",
+"albumName": "Strike",
+"duration": 327.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+}
+],
+"{\"track_name\": \"piano\"}": [
+{
+"id": 29385836,
+"trackName": "Piano Piano Piano",
+"artistName": "Piano Calm",
+"albumName": "Piano Madness Takes Over",
+"duration": 66.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 32766524,
+"trackName": "Piano Piano Piano",
+"artistName": "Piano Calm",
+"albumName": "Muscle Memory",
+"duration": 66.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 40698148,
+"trackName": "Piano piano piano",
+"artistName": "Nadàr Solo",
+"albumName": "Fame",
+"duration": 234.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8170962,
+"trackName": "Piano Piano",
+"artistName": "Ridsa",
+"albumName": "Piano Piano - Single",
+"duration": 145.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8170963,
+"trackName": "Piano Piano",
+"artistName": "Ridsa",
+"albumName": "Piano Piano",
+"duration": 145.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 142010,
+"trackName": "Piano Piano",
+"artistName": "Planet Funk",
+"albumName": "Non Zero Sumness",
+"duration": 152.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 8628080,
+"trackName": "Piano Piano",
+"artistName": "Ketama126",
+"albumName": "Piano Piano",
+"duration": 175.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 29912114,
+"trackName": "Piano Piano",
+"artistName": "Francesco Napoli",
+"albumName": "Balla...Balla The Very Best CD 2",
+"duration": 236.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31847150,
+"trackName": "Piano Piano",
+"artistName": "RIDSA",
+"albumName": "NRJ Summer Hits Only 2024",
+"duration": 168.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 31914007,
+"trackName": "Piano, Piano",
+"artistName": "Michael Morgan",
+"albumName": "Engel Lässt Man Niemals Gehen - Meine Grossen Erfolge",
+"duration": 213.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 30856841,
+"trackName": "Piano Piano",
+"artistName": "Etta Scollo",
+"albumName": "Casa",
+"duration": 336.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 31357599,
+"trackName": "Piano Piano",
+"artistName": "Ketama126",
+"albumName": "Piano Piano - Single",
+"duration": 175.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19699145,
+"trackName": "Piano piano",
+"artistName": "Angelo Branduardi",
+"albumName": "Cercando l'oro",
+"duration": 269.2505,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 19843275,
+"trackName": "Piano Piano",
+"artistName": "Giordana Angi",
+"albumName": "2:57",
+"duration": 177.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17712601,
+"trackName": "Piano piano",
+"artistName": "Angelo Branduardi",
+"albumName": "Best Of Angelo Branduardi, LP",
+"duration": 273.240833,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18426970,
+"trackName": "Piano Piano",
+"artistName": "Ridsa",
+"albumName": "NRJ Summer Hits 2024",
+"duration": 144.953469,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 18603386,
+"trackName": "Piano piano",
+"artistName": "Giorgieness",
+"albumName": "Giorgieness e i cuori infranti",
+"duration": 193.0434689,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17007912,
+"trackName": "Piano Piano",
+"artistName": "Enrico Nigiotti",
+"albumName": "Qualcosa Da Decidere",
+"duration": 206.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 17176017,
+"trackName": "Piano Piano",
+"artistName": "Memento",
+"albumName": ") ) ) echo ( ( ( (",
+"duration": 24.63,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 16233820,
+"trackName": "Piano Piano",
+"artistName": "Giordana Angi",
+"albumName": "Giordana Angi Songs",
+"duration": 177.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"q\": \"Stand by Me by Ben E. King - piano\"}": [
+{
+"id": 27414139,
+"trackName": "Stand by Me",
+"artistName": "Ben E. King",
+"albumName": "Late Night Piano Bar",
+"duration": 174.14025,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+],
+"{\"track_name\": \"my new song!! jam session\"}": [],
+"{\"q\": \"my new song!! jam session\"}": [],
+"{\"track_name\": \"Hallelujah\"}": [
+{
+"id": 37438576,
+"trackName": "Hallelujah,Hallelujah,Hallelujah",
+"artistName": "the telephones",
+"albumName": "Love&DISCO E.P.",
+"duration": 278.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 14902155,
+"trackName": "Hallelujah, Hallelujah",
+"artistName": "Giovanni Zarrella",
+"albumName": "Ciao!",
+"duration": 224.226667,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 24120900,
+"trackName": "HALLELUJAH, HALLELUJAH",
+"artistName": "Giovanni Zarrella",
+"albumName": "CIAO!  (Gold Edition)",
+"duration": 223.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 12458158,
+"trackName": "Hallelujah : Hallelujah",
+"artistName": "Johnny Stimson",
+"albumName": "Hallelujah",
+"duration": 171.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 40675949,
+"trackName": "Hallelujah, Glory Hallelujah",
+"artistName": "Randy Crawford",
+"albumName": "Miss Randy Crawford",
+"duration": 222.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7070295,
+"trackName": "Hallelujah",
+"artistName": "Deep Purple",
+"albumName": "A Fire in the Sky",
+"duration": 222.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7077870,
+"trackName": "Hallelujah",
+"artistName": "Michael Card",
+"albumName": "Unveiled Hope",
+"duration": 215.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7228497,
+"trackName": "Hallelujah",
+"artistName": "Jeff Buckley",
+"albumName": "Rock Covers",
+"duration": 409.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7316579,
+"trackName": "Hallelujah",
+"artistName": "Richard Clayderman",
+"albumName": "Romantique",
+"duration": 214.0,
+"instrumental": true,
+"plainLyrics": null,
+"syncedLyrics": null
+},
+{
+"id": 7765138,
+"trackName": "Hallelujah",
+"artistName": "Pain of Salvation",
+"albumName": "On the Two Deaths Of",
+"duration": 544.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7821295,
+"trackName": "Hallelujah",
+"artistName": "Tori Kelly",
+"albumName": "Sing [Original Motion Picture Soundtrack - Deluxe]",
+"duration": 209.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7845829,
+"trackName": "Hallelujah",
+"artistName": "Tori Kelly",
+"albumName": "Sing [Soundtrack]",
+"duration": 209.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7906941,
+"trackName": "HALLELUJAH",
+"artistName": "Forrest Frank",
+"albumName": "HALLELUJAH - Single",
+"duration": 149.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7507525,
+"trackName": "Hallelujah",
+"artistName": "Carrie Underwood",
+"albumName": "My Gift (Special Edition)",
+"duration": 275.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7835276,
+"trackName": "Hallelujah",
+"artistName": "Kathryn Williams",
+"albumName": "Acoustic Love Songs",
+"duration": 310.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7845841,
+"trackName": "Hallelujah",
+"artistName": "Susanna and the Magical Orchestra",
+"albumName": "Melody Mountain",
+"duration": 346.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": null
+},
+{
+"id": 7845848,
+"trackName": "Hallelujah",
+"artistName": "Kevin Hart",
+"albumName": "Captain Underpants: The First Epic Movie [Soundtrack]",
+"duration": 39.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 7906942,
+"trackName": "HALLELUJAH",
+"artistName": "Forrest Frank",
+"albumName": "HALLELUJAH",
+"duration": 149.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8170078,
+"trackName": "Hallelujah",
+"artistName": "Ramp",
+"albumName": "Evolution Devolution Revolution",
+"duration": 343.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+},
+{
+"id": 8451853,
+"trackName": "Hallelujah",
+"artistName": "Beatriz Luengo",
+"albumName": "Bela Y Sus Moskitas Muertas",
+"duration": 340.0,
+"instrumental": false,
+"plainLyrics": "la",
+"syncedLyrics": "[00:01.00]la"
+}
+]
+}

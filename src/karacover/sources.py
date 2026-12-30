@@ -35,6 +35,11 @@ def lrclib_search(title: str, artist: str = "") -> list[dict]:
     return _get("https://lrclib.net/api/search", params=params).json()
 
 
+def lrclib_query(q: str) -> list[dict]:
+    """LRCLIB free-text search over title, artist and album."""
+    return _get("https://lrclib.net/api/search", params={"q": q}).json()
+
+
 def lrclib(song: dict) -> tuple[str, str] | None:
     """https://lrclib.net/docs : free, no key, crowd-sourced (plain + LRC)."""
     if song.get("lrclib_id"):  # confirmed during identification
