@@ -13,6 +13,7 @@ import struct
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import ImageFont
 
 from . import align, tempo
@@ -253,7 +254,152 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return header + "\n".join(e[2] for e in EV) + "\n"
 
 
-def stage(job: Job, font: str | None) -> None:
+# ---- two-row layout (layout.py decides the lines and their timing) ---------------------------
+ROW_Y = (450, 630)            # top row, bottom row
+ROW_HOP_MAX = 50              # ball hop height cap, so a hop over the bottom row stays clear of the top row
+PREVIEW_ALPHA = "&H70&"       # a line that is not being sung yet is dimmed
+WAKE = 0.35                   # it brightens this long before its first syllable
+FADE_IN, FADE_OUT = 0.25, 0.25
+
+
+def header(metrics: Metrics) -> str:
+    return f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: K,{metrics.family},{FS},&H00FFFFFF,&H00FFFFFF,&H00141414,&H90000000,{metrics.bold},0,0,0,100,100,0,0,1,4,2,5,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+
+
+def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], metrics: Metrics) -> str:
+    """screen: layout.layout() output (show/hide/row/countin per line, syllables per word)."""
+    EV: list[tuple[float, int, str]] = []
+
+    def add(layer, t0, t1, text):
+        if t1 - t0 >= 0.01:
+            EV.append((t0, layer, f"Dialogue: {layer},{ts(t0)},{ts(t1)},K,,0,0,0,,{text}"))
+
+    # ---- lines: one event each, from show to hide, wiped syllable by syllable --------------
+    for l in screen:
+        syl = []                                   # (text incl. trailing space, s, e)
+        for wi, w in enumerate(l["words"]):
+            for si, (t, a, b) in enumerate(w["syl"]):
+                end_of_word = si == len(w["syl"]) - 1 and wi < len(l["words"]) - 1
+                syl.append((t + (" " if end_of_word else ""), a - EARLY, b - EARLY))
+        full = "".join(t for t, _, _ in syl)
+        W = metrics.width(full)
+        sc = min(1.0, MAXW / W) if W else 1.0
+        left = X - W * sc / 2
+        cx, pre = [], ""
+        for t, _, _ in syl:
+            cx.append(left + (metrics.width(pre) + metrics.width(t.rstrip()) / 2) * sc)
+            pre += t
+        y = ROW_Y[l["row"]]
+        l["_syl"], l["_cx"], l["_left"], l["_y"] = syl, cx, left, y
+        parts, t = [], l["show"]
+        for (txt, a, b) in syl:
+            if a - t > 0.005:
+                parts.append(f"{{\\k{max(round((a - t) * 100), 1)}}}")
+            parts.append(f"{{\\kf{max(round((b - a) * 100), 1)}}}{txt}")
+            t = max(a, b)
+        z = round(100 * sc)
+        wake0 = ms(max(0.0, syl[0][1] - WAKE - l["show"]))
+        wake1 = ms(max(0.0, syl[0][1] - l["show"]))
+        head = (f"{{\\an5\\pos({X},{y})\\fscx{z}\\fscy{z}\\1c{SUNG}\\2c&HFFFFFF&\\alpha{PREVIEW_ALPHA}"
+                f"\\t({wake0},{max(wake1, wake0 + 1)},\\alpha&H00&)\\fad({ms(FADE_IN)},{ms(FADE_OUT)})}}")
+        add(2, l["show"], l["hide"], head + "".join(parts))
+
+    # ---- cards over long rests ----------------------------------------------------------------
+    def card(t0, t1, ttl=None):
+        if t1 - t0 < 1.2:
+            return
+        y = (ROW_Y[0] + ROW_Y[1]) // 2
+        if ttl:
+            a, b, c = ttl
+            if a:
+                add(3, t0, t1, f"{{\\an5\\pos({X},{y - 150})\\fs40\\alpha&H30&\\fad(400,300)}}{a}")
+            add(3, t0, t1, f"{{\\an5\\pos({X},{y - 90})\\fs64\\1c{SUNG}\\fad(400,300)}}{b}")
+            if c:
+                add(3, t0, t1, f"{{\\an5\\pos({X},{y - 30})\\fs34\\i1\\alpha&H50&\\fad(400,300)}}{c}")
+            yb = y + 15
+        else:
+            add(3, t0, t1, f"{{\\an5\\pos({X},{y - 40})\\fs48\\alpha&H40&\\fad(400,300)}}♪   instrumental   ♪")
+            yb = y + 5
+        x0 = X - BAR_W // 2
+        shape = f"m 0 0 l {BAR_W} 0 l {BAR_W} {BAR_H} l 0 {BAR_H}"
+        add(3, t0, t1, f"{{\\an7\\pos({x0},{yb})\\p1\\bord0\\shad0\\1c&HFFFFFF&\\alpha&HC8&\\fad(400,300)}}{shape}")
+        add(4, t0, t1, f"{{\\an7\\pos({x0},{yb})\\p1\\bord0\\shad0\\1c{SUNG}\\fad(400,300)"
+                       f"\\clip({x0},{yb},{x0},{yb + BAR_H})\\t(\\clip({x0},{yb},{x0 + BAR_W},{yb + BAR_H}))}}{shape}")
+
+    for k, l in enumerate(screen):
+        if not l["countin"]:
+            continue
+        prev_hide = max((p["hide"] for p in screen[:k]), default=0.0)
+        if l["start"] - (screen[k - 1]["end"] if k else 0.0) >= GAP_CARD:
+            card(prev_hide + 0.3 if k else 0.2, l["show"], title if k == 0 else None)
+
+    # ---- ball: lands on every syllable; a run restarts with a count-in at each block --------
+    runs, cur = [], []
+    for l in screen:
+        if l["countin"] and cur:
+            runs.append(cur); cur = []
+        for j, (_, a, b) in enumerate(l["_syl"]):
+            cur.append((a, l["_cx"][j], b, l))
+    if cur:
+        runs.append(cur)
+
+    def ball_ev(t0, t1, x, y, extra=""):
+        add(6, t0, t1, f"{{\\an5\\pos({x:.1f},{y:.1f})\\bord3\\shad1\\1c{SUNG}\\3c&H202020&{extra}\\p1}}{BALL}")
+
+    def by(l):
+        return l["_y"] - 62
+
+    for run in runs:
+        s0, x0, _, l0 = run[0]
+        lx = l0["_left"] - 70
+        segs = []                                  # (t0, t1, xa, xb, ya, yb, height)
+        tci = s0 - 4 * beat
+        segs.append((tci - 0.35, tci, lx, lx, by(l0), by(l0), -1))
+        for b in range(3):                         # 3 count-in bounces, then the hop onto syllable 1
+            segs.append((tci + b * beat, tci + (b + 1) * beat, lx, lx, by(l0), by(l0), 45))
+        segs.append((s0 - beat, s0, lx, x0, by(l0), by(l0), 60))
+        for (sa, xa, _, la), (sb, xb, _, lb) in zip(run, run[1:]):
+            hop = min(HOP_MAX, sb - sa)
+            if sb - sa > hop:
+                segs.append((sa, sb - hop, xa, xa, by(la), by(la), 0))
+            h = min(ROW_HOP_MAX, 28 + 0.10 * abs(xb - xa)) * min(1.0, hop / 0.35)
+            if hop < 0.06:                         # very fast syllables: slide, don't hop
+                h = 0.001
+            segs.append((sb - hop, sb, xa, xb, by(la), by(lb), h))
+        sl, xl, el, ll = run[-1]
+        tend = max(el, sl + 0.3)
+        segs.append((sl, tend, xl, xl, by(ll), by(ll), 0))
+        segs.append((tend, tend + 0.35, xl, xl, by(ll), by(ll), -2))
+        for (t0, t1, xa, xb, ya, yb, h) in segs:
+            if h <= 0:
+                fade = {-1: "\\fad(250,0)", -2: "\\fad(0,300)"}.get(h, "")
+                ball_ev(t0, t1, xa, ya, fade)
+                continue
+            n = max(1, round((t1 - t0) * FPS_BALL))
+            for f in range(n):
+                u = (f + 0.5) / n
+                ball_ev(t0 + (t1 - t0) * f / n, t0 + (t1 - t0) * (f + 1) / n,
+                        xa + (xb - xa) * u, ya + (yb - ya) * u - h * 4 * u * (1 - u),
+                        "\\fscx118\\fscy84" if f == n - 1 and h > 1 else "")
+
+    EV.sort(key=lambda e: (e[0], e[1]))
+    return header(metrics) + "\n".join(e[2] for e in EV) + "\n"
+
+
+def stage(job: Job, font: str | None, mode: str = "rows") -> None:
     font_path = find_font(font)
     fonts_dir = job.f("fonts")
     fonts_dir.mkdir(exist_ok=True)
@@ -264,6 +410,21 @@ def stage(job: Job, font: str | None) -> None:
     if job.beat is None:
         job.beat = tempo.beat_period(job.f("instrumental.wav"))
         job.save()
-    log(f"subtitles: font '{metrics.family}', beat {job.beat:.3f}s ({60 / job.beat:.0f} BPM)")
-    text = build(align.load(job), job.beat, (job.artist, job.title, job.subtitle), metrics)
+    log(f"subtitles: font '{metrics.family}', beat {job.beat:.3f}s ({60 / job.beat:.0f} BPM), layout {mode}")
+    title = (job.artist, job.title, job.subtitle)
+    if mode == "scroll":
+        text = build(align.load(job), job.beat, title, metrics)
+    else:
+        import json
+
+        from . import layout
+        from .util import level_db
+        level, thr = None, -45.0
+        if job.f("vocals.wav").exists():
+            level = level_db(job.f("vocals.wav"))
+            thr = float(np.percentile(level, 95) - 30)
+        screen = layout.layout(align.load(job), job.beat, level, thr)
+        job.f("layout.json").write_text(json.dumps(
+            [{k: v for k, v in l.items() if not k.startswith("_")} for l in screen], indent=1), encoding="utf-8")
+        text = build_rows(screen, job.beat, title, metrics)
     job.f("karaoke.ass").write_text(text, encoding="utf-8")

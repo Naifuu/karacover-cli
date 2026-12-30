@@ -82,7 +82,7 @@ def cmd_run(a: argparse.Namespace) -> int:
         "verify": lambda: verify.stage(job, a.verify_model),
         "align": lambda: align.stage(job, a.align_model),
         "check": lambda: check.stage(job, autofix=not a.no_autofix),
-        "subs": lambda: subs.stage(job, a.font),
+        "subs": lambda: subs.stage(job, a.font, a.layout),
         "render": lambda: render.stage(job, a.out),
     }
     last = STAGES.index(a.to_stage) if a.to_stage else len(STAGES) - 1
@@ -138,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--align-model", default="medium.en", help="whisper model for alignment")
     r.add_argument("--no-autofix", action="store_true", help="report timing problems but don't fix them")
     r.add_argument("--font", help="bold .ttf to use (default: Segoe UI Bold / Arial Bold / DejaVu Sans Bold)")
+    r.add_argument("--layout", choices=["rows", "scroll"], default="rows",
+                   help="rows = two alternating rows, long lines split at phrases (default); scroll = old list")
     r.add_argument("--from", dest="from_stage", choices=STAGES, help="redo this stage and everything after it")
     r.add_argument("--to", dest="to_stage", choices=STAGES, help="stop after this stage")
     r.set_defaults(func=cmd_run)
