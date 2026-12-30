@@ -41,6 +41,15 @@ class KaraokeError(RuntimeError):
     """A failure the user can act on (bad input, missing tool, failed download...)."""
 
 
+class NeedsSong(KaraokeError):
+    """The song could not be identified with confidence: a human has to name it (exit code 3).
+    The top guesses are in song.json ('guesses') and job.json ('needs_song')."""
+
+    def __init__(self, guesses: list[dict]):
+        self.guesses = guesses
+        super().__init__("could not identify the song with confidence; rerun with --artist and --title")
+
+
 def need(tool: str) -> str:
     path = shutil.which(tool)
     if not path:
@@ -132,6 +141,7 @@ class Job:
     fps: float = 25.0
     beat: float | None = None
     done: list[str] = field(default_factory=list)
+    needs_song: list[dict] | None = None  # set when the song is unknown: the top guesses (may be empty)
 
     @property
     def path(self) -> Path:

@@ -4,6 +4,8 @@ Known aligner failure modes (all seen on real songs):
   * held phrase-final note dragged across the following instrumental gap
   * word placed far away inside wordless vocalising (humming / oohs)
   * unsung words (echoes, skipped repeats) squeezed to ~0 s
+  * the recording ends before the official lyrics do (short acoustic/live versions): the last lines
+    get squeezed after the last vocals, or past the end of the audio. These are dropped.
 Writes check_report.md with what was fixed and what still looks suspicious.
 """
 from __future__ import annotations
@@ -42,10 +44,38 @@ def _run_from(loud, t, max_len=6.0, gap=0.25):
     return (last + 1) / HOP
 
 
+def last_voiced(loud: np.ndarray) -> float:
+    """End (s) of the last voiced frame, or 0 when nothing is voiced."""
+    idx = np.flatnonzero(loud)
+    return (int(idx[-1]) + 1) / HOP if len(idx) else 0.0
+
+
+def drop_trailing(lines: list[dict], loud: np.ndarray) -> tuple[list[dict], list[dict]]:
+    """(kept, dropped): trailing lines that the aligner put after the last vocals, or squeezed onto
+    almost no time over silence. Those are not sung in this recording."""
+    end = last_voiced(loud)
+    k = len(lines)
+    while k > 0:
+        ws = lines[k - 1]["words"]
+        if not ws:
+            k -= 1
+            continue
+        s, e = ws[0][1], ws[-1][2]
+        after_vocals = s >= end - 0.25
+        squeezed = (e - s) < 0.12 * len(ws) and _frac(loud, s, e) < 0.5
+        if not (after_vocals or squeezed):
+            break
+        k -= 1
+    return lines[:k], lines[k:]
+
+
 def stage(job: Job, autofix: bool = True) -> None:
     lines = align.load(job)
     db = level_db(job.f("vocals.wav"))
     loud, thr = _loud_mask(db)
+    dropped: list[dict] = []
+    if autofix:
+        lines, dropped = drop_trailing(lines, loud)
     flat = [(li, wi) for li, l in enumerate(lines) for wi in range(len(l["words"]))]
     W = lambda k: lines[flat[k][0]]["words"][flat[k][1]]  # noqa: E731
     fixes, warns = [], []
@@ -132,9 +162,12 @@ def stage(job: Job, autofix: bool = True) -> None:
     align.save(job, lines)
     rep = [f"# Timing check\n", f"vocal threshold: {thr:.1f} dB\n", "## Auto-fixes\n"]
     rep += [f"- {x}" for x in fixes] or ["- none"]
+    rep += ["\n## Not sung (dropped)\n"]
+    rep += [f"- {l['text']} ({l['words'][0][1]:.2f}-{l['words'][-1][2]:.2f}s)" if l["words"] else f"- {l['text']}"
+            for l in dropped] or ["- none"]
     rep += ["\n## Still suspicious\n"] + ([f"- {x}" for x in warns] or ["- none"])
     rep += ["\n## Voiced regions without lyrics (hums, ad-libs, extra lines or bleed)\n"]
     rep += [f"- {a:.1f}-{b:.1f}s" for a, b in gaps] or ["- none"]
     job.f("check_report.md").write_text("\n".join(rep) + "\n", encoding="utf-8")
-    log(f"check: {len(fixes)} auto-fixes, {len(warns)} warnings, {len(gaps)} unlabelled voiced regions "
+    log(f"check: {len(fixes)} auto-fixes, {len(dropped)} trailing lines dropped (not sung), {len(warns)} warnings, {len(gaps)} unlabelled voiced regions "
         f"-> {job.f('check_report.md')}")
