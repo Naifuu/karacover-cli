@@ -17,7 +17,7 @@ from pathlib import Path
 
 from . import song as song_mod
 from . import sources
-from .util import Job, KaraokeError, log
+from .util import Job, KaraokeError, NeedsSong, log
 
 LRC_TIME = re.compile(r"[\[<]\d{1,2}:\d{2}(?:[.:]\d{1,3})?[\]>]")
 LRC_META = re.compile(r"^\s*\[[a-z#]+:.*\]\s*$", re.I)
@@ -50,6 +50,10 @@ def stage(job: Job, source: Path | None, artist: str | None = None, title: str |
     for name in ("lyrics.txt", "lyrics.official.txt"):
         job.f(name).unlink(missing_ok=True)
     song = song_mod.identify(job, artist, title)
+    job.needs_song = song["guesses"] if song.get("needs_song") else None
+    if job.needs_song is not None:
+        job.save()
+        raise NeedsSong(job.needs_song)
     # intro card: the clean original artist/title instead of the raw YouTube title
     job.artist, job.title = song["artist"] or job.artist, song["title"] or job.title
     if not job.subtitle:

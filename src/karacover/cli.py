@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 from . import __version__
-from .util import Job, KaraokeError, log, utf8_stdio
+from .util import Job, KaraokeError, NeedsSong, log, utf8_stdio
 
 STAGES = ["download", "prepare", "separate", "lyrics", "verify", "align", "check", "subs", "render"]
 
@@ -149,6 +149,11 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     try:
         return a.func(a)
+    except NeedsSong as e:
+        log(f"NEEDS SONG: {e}")
+        # one machine-readable line for callers (the bot): the top guesses
+        print("NEEDS_SONG " + json.dumps({"guesses": e.guesses}, ensure_ascii=False), flush=True)
+        return 3
     except KaraokeError as e:
         log(f"ERROR: {e}")
         return 1

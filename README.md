@@ -36,6 +36,7 @@ karacover run "https://youtu.be/<id>"
 
 **Redoing part of a job:**
 - **Wrong song found:** `karacover run <url> --artist "Artist" --title "Song"`; everything from `lyrics` onward is redone.
+- **Song not identified (exit code 3):** karacover prints `NEEDS_SONG {"guesses": [...]}` with its top guesses. Pick one and rerun with `--artist/--title` as above.
 - **Fix timings by hand:** edit `timing.json`, then `karacover run <url> --from subs`.
 - **Change the trim:** run with `--start/--end`; everything from `prepare` onward is redone.
 - **Check progress:** `karacover status <url>` shows the stages and the timing report.

@@ -11,8 +11,9 @@ These are the places where the pipeline can fail, needs a judgement call, or isn
 
 ## 1. Lyrics source — PARTIAL
 - **Today:** the `lyrics` stage finds the lyrics itself.
-  - **Song:** parsed from the yt-dlp metadata: `track`/`artist`, title patterns such as "Artist - Song (cover) | Performer" and "Performer - Song (Artist cover)", "Original song by …" in the description. The version type (cover, acoustic, live, remix…) comes from the title and tags.
-  - **Confirmed** with an LRCLIB search, which also gives the canonical artist and title. Karaoke and tribute re-recordings ("In the Style of …") are skipped, and when the title names the artist, a result by anyone else is rejected. Saved as `song.json`.
+  - **Song:** the title is cleaned (dates, years, emojis, hashtags, "official"/"acoustic"/"live", venues) and split on separators (dash, pipe, colon, quotes, brackets, "by", "performing", "sings", "cover") into pieces. Each piece may be the title or the artist. The yt-dlp metadata adds `track`/`artist`, the channel ("X - Topic") and "Original song by …" from the description. The version type (cover, acoustic, live, remix…) comes from the title and tags.
+  - **Scored** against LRCLIB results: title similarity, artist similarity and duration (±15 % counts as a full match, because covers are often shorter or longer). Karaoke and tribute re-recordings ("In the Style of …") are skipped. The best song must score at least 0.75 and beat the next different song by 0.08. Saved as `song.json` with `confidence` and the top 3 `guesses`.
+  - **Not sure:** the `lyrics` stage stops with exit code 3. It prints one line `NEEDS_SONG {"guesses": [...]}` and sets `needs_song` in `job.json` and `song.json`, so a caller can ask a human. Rerun with `--artist/--title`: download and separation are kept.
   - **Lyrics:** LRCLIB only. If it doesn't have the song, pass `--lyrics FILE`.
   - **Cleaning:** `[Verse]`/`[Chorus]` tags, backing vocals in `(parentheses)` and LRC timestamps are removed.
 - **Manual override:** `--lyrics FILE` is used as is; `verify` is skipped.
