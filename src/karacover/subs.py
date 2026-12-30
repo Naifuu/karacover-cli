@@ -272,6 +272,8 @@ WAKE = 0.35                   # it brightens this long before its first syllable
 FADE_IN, FADE_OUT = 0.25, 0.25
 SWAP_IN, SWAP_OUT = 0.15, 0.10    # quicker when a row passes straight to the next line (the wipe is done by then)
 CUE_W, CUE_H = 14, 0.86       # lead-in marker: width, and height as a part of the font size
+FIXED_IN, FIXED_OUT = 0.26, 0.22     # fades of a line in fixed rows
+FIXED_CUE_TRAVEL = 236        # with fixed rows the marker comes from this far left (12 % of the picture width)
 CUE_TRAVEL = 380              # it starts this far to the left of the first word
 CUE_OUT = 0.15                # it slips behind the first word and is gone this long after the start
 CUE_SWELL, CUE_PULSE = 124, 0.09    # on each beat it swells to this height (%), in and out in this time
@@ -387,7 +389,8 @@ class _Window:
 
 
 def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], metrics: Metrics) -> str:
-    """screen: layout.layout() output. Draws the scrolling window or, for lines=2, the alternating rows."""
+    """screen: layout.layout() output. Draws the five fixed rows, the scrolling window or the two
+    alternating rows, as each line's "motion" says."""
     EV: list[tuple[float, int, str]] = []
 
     def add(layer, t0, t1, text):
@@ -397,7 +400,8 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
     fs = getattr(metrics, "fs", FS)
     k_fs = fs / FS                                 # sizes given for font size FS grow with the font
     lines = screen[0].get("lines", 2) if screen else 2
-    win = _Window(screen, lines, fs) if lines > 2 else None
+    motion = screen[0].get("motion", "two") if screen else "two"
+    win = _Window(screen, lines, fs) if motion == "scroll" else None
 
     # one font size for the whole song. layout.py makes every row fit, so this is 1.0 unless a single
     # word is wider than the screen (or the screen lines were made for another font)
@@ -436,6 +440,11 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
                 fo = FADE_OUT if t1 == round(l["hide"], 2) and o1 > 0 else 0
                 add(2, t0, t1, f"{{\\an5{place}{look}{_alpha(o0)}" + (f"\\t({_alpha(o1)})" if o1 != o0 else "")
                     + (f"\\fad({ms(fi)},{ms(fo)})" if fi or fo else "") + "}" + _wipe(syl, t0))
+            continue
+        if motion == "fixed":                      # one event at one place for the whole life of the line
+            l["_y"] = line_y(l["row"], lines, fs)
+            add(2, l["show"], l["hide"], f"{{\\an5\\pos({X},{l['_y']:.0f}){look}"
+                f"\\fad({ms(FIXED_IN)},{ms(FIXED_OUT)})}}" + _wipe(syl, l["show"]))
             continue
         y = l["_y"] = ROW_Y[l["row"]]
         fade_in = SWAP_IN if (l["row"], round(l["show"], 3)) in ends else FADE_IN
@@ -480,8 +489,9 @@ def build_rows(screen: list[dict], beat: float, title: tuple[str, str, str], met
             _marker(add, l, fs)
 
     # ---- ball: lands on every syllable; it comes with the first one of each block ---------------
+    # (none with fixed rows: there the wipe alone leads)
     runs, cur = [], []
-    for k, l in enumerate(screen):
+    for k, l in enumerate(screen if motion != "fixed" else []):
         nxt = screen[k + 1] if k + 1 < len(screen) else None
         # the ball starts to go now: when its line has cleared, or in time before that line scrolls into it
         l["_gone"] = nxt["move"][0] - BALL_FADE if win and nxt and nxt["move"] else l["hide"]
@@ -560,7 +570,7 @@ def marker_path(l: dict) -> list[tuple[float, float]]:
     touches the first word at cue["end"]; then it goes on behind the word while it fades out."""
     cue = l["cue"]
     x1 = l["_left"] - CUE_W / 2
-    x0 = max(30.0, x1 - CUE_TRAVEL)
+    x0 = max(30.0, x1 - (FIXED_CUE_TRAVEL if l.get("motion") == "fixed" else CUE_TRAVEL))
     speed = (x1 - x0) / (cue["end"] - cue["start"])
     return [(cue["start"], x0), (cue["end"], x1), (cue["end"] + CUE_OUT, x1 + speed * CUE_OUT)]
 
@@ -578,11 +588,12 @@ def _marker(add, l: dict, fs: int) -> None:
         for b in (round(length * q / n) for q in range(1, n))) if n else ""
     # drawn below the lyrics, so it passes behind the first word
     add(1, t0, t1, f"{{{look}\\move({x0:.1f},{y:.1f},{x1:.1f},{y:.1f}){_alpha(0)}"
-                   f"\\t(0,{length // 2},{_alpha(1)}){pulse}\\p1}}{shape}")
+                   f"\\t(0,{length if l.get('motion') == 'fixed' else length // 2},{_alpha(1)}){pulse}\\p1}}{shape}")
     add(1, t1, t2, f"{{{look}\\move({x1:.1f},{y:.1f},{x2:.1f},{y:.1f})\\fad(0,{ms(CUE_OUT)})\\p1}}{shape}")
 
 
-def stage(job: Job, font: str | None, mode: str = "rows", lines: int = 5) -> None:
+def stage(job: Job, font: str | None, mode: str = "rows", lines: int = 5,
+          motion: str | None = None) -> None:
     font_path = find_font(font)
     fonts_dir = job.f("fonts")
     fonts_dir.mkdir(exist_ok=True)
@@ -609,7 +620,7 @@ def stage(job: Job, font: str | None, mode: str = "rows", lines: int = 5) -> Non
             level = level_db(job.f("vocals.wav"))
             thr = float(np.percentile(level, 95) - 30)
         screen = layout.layout(align.load(job), job.beat, level, thr, width=lambda s: metrics.width(s) / max_width(lines),
-                               lines=lines, steady=job.beat_steady)
+                               lines=lines, steady=job.beat_steady, motion=motion)
         job.f("layout.json").write_text(json.dumps(
             [{k: v for k, v in l.items() if not k.startswith("_")} for l in screen], indent=1), encoding="utf-8")
         text = build_rows(screen, job.beat, title, metrics)

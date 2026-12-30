@@ -14,9 +14,9 @@ karacover run "https://youtu.be/<id>"
 - **Audio:** the original performance with the **vocals removed**.
 - **Background:** the video blurred and darkened, so the lyrics are the focus. Square or vertical videos keep their shape, with blurred fill at the sides instead of black bars.
 - **Centred lyrics:** upcoming lines are previewed below, and each word fills in gold as it's sung.
-- **Bouncing ball:** lands on every word at the moment it's sung.
-- **Five lines:** the line being sung is always the second one; the one just sung stays above it, the next three wait below. `--lines 2` gives two alternating rows.
-- **Lead-in:** at the start and after each long pause, a bar moves towards the first word on the beat and reaches it when the singing starts.
+- **Bouncing ball** (with `--motion scroll` or `--lines 2`): lands on every syllable at the moment it's sung.
+- **Five fixed rows:** a line never moves. Finished lines are replaced one at a time, from top to bottom, then from the top again. `--motion scroll` keeps the line being sung on the second row and scrolls instead; `--lines 2` gives two alternating rows.
+- **Lead-in:** at the start and after each long pause, a bar glides to the first word and reaches it when the singing starts.
 - **Cards:** a title card during the intro and instrumental cards with progress bars during breaks.
 
 ## How it works

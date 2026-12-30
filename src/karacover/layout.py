@@ -17,7 +17,9 @@ Rules (from the line-splitting research, docs in the PR):
      split lines share a phrase, the cheaper of "all break here" / "none breaks here" wins for all;
   5. double quotation marks are not shown. A quote often runs over several rows, where a lone mark
      means nothing, and nobody sings it. They still count as a phrase boundary for splitting;
-  6. a window of LINES lines (5) scrolls up one line at a time: the line being sung is always on the
+  6. MOTION says how the lines change. "fixed": five fixed rows, filled from top to bottom and then
+     from the top again; a line never moves (see fixed_rows()).
+     "scroll": a window of LINES lines (5) scrolls up one line at a time: the line being sung is always on the
      second one, the line just sung above it, the next ones below. The scroll follows the last
      syllable and is over before the next line starts (see window());
   7. a rest >= BLOCK_REST ends a block: the next one gets a lead-in marker (see lead_in()). If the
@@ -59,7 +61,16 @@ LINGER_3 = 0.25       # the third row goes at once
 MAX_ROWS = 3          # 2 = never use the third row
 LINGER = 0.4          # a line whose row is not needed yet stays this long after its last syllable
 SLOT_FREE = 0.05      # a row is reused this long after its line was sung
+MOTION = "fixed"      # the default: "fixed" rows or "scroll"
 LINES = 5             # lines on screen; 2 = two alternating rows
+# fixed rows; the times are measured on a commercial karaoke video
+FIXED_PAGE = 4.0      # the first page, and the first one after a long rest, appears this early
+FIXED_AHEAD = 3       # when line n has been sung, line n - 1 is gone and line n + 3 appears ...
+FIXED_GAP = 0.26      # ... this much later
+FIXED_CLEAR = 5.0     # a rest this long empties the screen
+FIXED_LINGER = 0.55   # this long after the last syllable
+FIXED_CUE_REST = 2.0  # the lead-in marker comes at the start and after a rest this long
+FIXED_CUE = 0.95      # and glides for this long
 SCROLL = 0.40         # a scroll takes this long ...
 SCROLL_MIN = 0.20     # ... or down to this where the singer leaves no pause
 SCROLL_WAIT = 0.05    # it starts this long after the last syllable
@@ -478,6 +489,37 @@ def window(L: list[dict], beat: float, lines: int = LINES, steady: bool = True) 
     return L
 
 
+def fixed_rows(L: list[dict]) -> list[dict]:
+    """Five fixed rows, replaced one at a time. Adds to each screen line (in place):
+      row          0 (top) to 4; the line stays there from show to hide
+      show, hide   first moment of its fade-in, last one of its fade-out
+      section      lines between two empty screens
+      wrap         the row before it was the bottom one, so it is above the line sung before it
+      block, countin, lead, cue as in pace(); block and countin go by FIXED_CUE_REST"""
+    section, block, first, free = -1, -1, 0, 0.0
+    for k, l in enumerate(L):
+        rest = l["start"] - L[k - 1]["end"] if k else 1e9
+        if rest >= FIXED_CLEAR:
+            if k:
+                free = L[k - 1]["hide"] = L[k - 1]["end"] + FIXED_LINGER
+            section, first = section + 1, k
+            page = max(free, l["start"] - FIXED_PAGE, 0.0)
+        elif k:
+            L[k - 1]["hide"] = max(l["end"], L[k - 1]["end"] + 0.1)
+        block += rest >= FIXED_CUE_REST
+        n = k - first
+        show = page if n < LINES else L[k - FIXED_AHEAD]["end"] + FIXED_GAP
+        if n >= LINES:                             # (lines timed on top of each other: the row must be empty)
+            show = max(show, L[k - LINES]["hide"])
+        l.update(row=n % LINES, show=show, hide=l["end"] + FIXED_LINGER, section=section, block=block,
+                 wrap=n > 0 and n % LINES == 0, countin=rest >= FIXED_CUE_REST, lead=l["start"] - show,
+                 cue=None, lines=LINES)
+        if l["countin"]:
+            start = max(show, l["start"] - FIXED_CUE)
+            l["cue"] = dict(start=start, end=l["start"], beats=0) if l["start"] - start > 0.3 else None
+    return L
+
+
 def pace(L: list[dict], beat: float, steady: bool = True) -> list[dict]:
     """Two rows. Adds show, hide, row, block, countin (bool), lead, cue to each screen line (in place)."""
     bar = 4 * beat
@@ -516,10 +558,21 @@ def pace(L: list[dict], beat: float, steady: bool = True) -> list[dict]:
 
 
 def layout(sung: list[dict], beat: float, level=None, thr: float = -45.0,
-           width: Callable[[str], float] = approx_width, lines: int = LINES, steady: bool = True) -> list[dict]:
+           width: Callable[[str], float] = approx_width, lines: int = LINES, steady: bool = True,
+           motion: str | None = None) -> list[dict]:
     """width(text) -> fraction of one full row the text takes at normal font size.
-    lines: lines on screen, 2 = two alternating rows. steady: is beat reliable enough to count on?"""
+    lines: lines on screen, 2 = two alternating rows. steady: is beat reliable enough to count on?
+    motion: how five lines change, "fixed" or "scroll" (default: MOTION)."""
+    motion = "two" if lines == 2 else motion or MOTION
+    if motion not in ("two", "fixed", "scroll"):
+        raise ValueError(f"unknown motion {motion!r}")
+    if motion == "fixed" and lines != LINES:
+        raise ValueError(f"fixed rows need {LINES} lines")
     if lines < 2:
         raise ValueError("a karaoke screen needs at least 2 lines")
     screen = segment(sung, beat, level, thr, width, two_rows=lines == 2)
-    return pace(screen, beat, steady) if lines == 2 else window(screen, beat, lines, steady)
+    screen = (pace(screen, beat, steady) if motion == "two" else fixed_rows(screen) if motion == "fixed"
+              else window(screen, beat, lines, steady))
+    for l in screen:
+        l["motion"] = motion
+    return screen

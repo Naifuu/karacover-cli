@@ -82,7 +82,7 @@ def cmd_run(a: argparse.Namespace) -> int:
         "verify": lambda: verify.stage(job, a.verify_model),
         "align": lambda: align.stage(job, a.align_model),
         "check": lambda: check.stage(job, autofix=not a.no_autofix),
-        "subs": lambda: subs.stage(job, a.font, a.layout, a.lines),
+        "subs": lambda: subs.stage(job, a.font, a.layout, a.lines, a.motion),
         "render": lambda: render.stage(job, a.out),
     }
     last = STAGES.index(a.to_stage) if a.to_stage else len(STAGES) - 1
@@ -141,7 +141,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--layout", choices=["rows", "scroll"], default="rows",
                    help="rows = --lines lines, long ones split at phrases (default); scroll = old list")
     r.add_argument("--lines", type=int, choices=[2, 3, 4, 5], default=5,
-                   help="lyric lines on screen (default 5: one sung, the current one, three next); 2 = alternating rows")
+                   help="lyric lines on screen (default 5); 2 = alternating rows; 3 and 4 only with --motion scroll")
+    r.add_argument("--motion", choices=["fixed", "scroll"],
+                   help="how the lines change: fixed = in place, one row at a time (default); "
+                        "scroll = the window moves up, the line being sung is always the second one")
     r.add_argument("--from", dest="from_stage", choices=STAGES, help="redo this stage and everything after it")
     r.add_argument("--to", dest="to_stage", choices=STAGES, help="stop after this stage")
     r.set_defaults(func=cmd_run)
@@ -151,6 +154,8 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(func=cmd_status)
 
     a = p.parse_args(argv)
+    if a.cmd == "run" and a.lines in (3, 4) and a.motion != "scroll":
+        p.error("--lines 3 and 4 need --motion scroll")
     try:
         return a.func(a)
     except NeedsSong as e:
