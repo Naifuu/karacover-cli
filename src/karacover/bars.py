@@ -3,7 +3,8 @@
   repeats    lines with (nearly) the same words
   expected   where a word would start if it came at the same place in the bar as in at least two other
              repeats that agree with each other
-  alarm      the word starts somewhere else, and the evidence for its start was weak
+  alarm      the word starts somewhere else, and the evidence for its start was weak. It can be more than half
+             a bar off, so the same place in the bar before and in the bar after is tried as well
   look       the sound is searched again near the expected place. Only what is found there can become the new
              start: the bars say where to look, never when a word starts
 
@@ -78,7 +79,8 @@ def check(words: list[str], line_of: list[int], starts: list[float], share: list
         if share[i] >= HALF and any(h is not None and abs(h - starts[i]) <= SAME for h in hints[i]):
             continue
         found, place = None, places[0]
-        for p in places:
+        for p in sorted((grid.time(grid.position(p) + k * grid.meter) for p in places for k in (-1, 0, 1)),
+                        key=lambda p: abs(p - starts[i])):   # also in the bar before and after
             if any(abs(v - p) <= FAR for v in voices[i]):    # a voice must be there
                 found = look(i, p)
                 if found:

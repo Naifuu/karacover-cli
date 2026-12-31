@@ -30,7 +30,7 @@ Tested on 19 fresh sets of transcripts and stems from five songs, words per set 
 **Check against the bars** (`singing` only: `beats.py`, `bars.py`). A repeated line is normally sung at the same place in the bar each time.
 1. Beats and bars are tracked on the full mix.
 2. For every word in a line with at least two repeats that agree with each other: where would it start at their place in the bar?
-3. If the word is more than 0.15 s away from there, and the evidence for its start was weak, the whole song is aligned again with this word near the expected place.
+3. If the word is more than 0.15 s away from there, and the evidence for its start was weak, the whole song is aligned again with this word near the expected place. A word can be more than half a bar off, so the same place in the bar before and after is tried too, the nearest first, if any of the earlier runs heard the word there.
 4. The word moves only if the sound has it there, and then to the time the sound gives, never to a beat. Nothing else changes; the word before keeps its end.
 
 No beats, unsure beats or an error: the timing stays as it was, and the log says so. `check_report.md` lists every moved start with old time, new time and reason. This helps rarely: it cannot see lines without repeats, or a mistake that all repeats share. It was tuned on one song.
