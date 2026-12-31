@@ -24,9 +24,11 @@ dependencies = [
     "soundfile",
     "numba",           # the singing aligner's search
     "beat-this",       # beats and bars
+    "torch<2.16",      # see below
+    "torchaudio<2.12",
 ]
-# torch / torchaudio are intentionally not listed: install the CUDA build first (see README),
-# otherwise pip pulls a CPU-only wheel.
+# Install the CUDA build of torch / torchaudio first (see README), otherwise pip takes a CPU-only wheel.
+# PyTorch 2.16 has no torch.jit.load any more, which Whisper's voice detection needs.
 
 [project.urls]
 Homepage = "https://github.com/Naifuu/karacover-cli"
