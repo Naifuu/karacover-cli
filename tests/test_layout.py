@@ -654,3 +654,46 @@ def test_wraps_are_moved_out_of_a_sung_line():
 def test_accented_capitals_lift_the_ball():
     sc, ass = fixed([seq("\u0401\u043b\u043a\u0430 \u0438 \u0441\u043d\u0435\u0433", 10.0, 0.5)])
     assert max(p[3] for p in lane(sc, ass)) + subs.LANE_R <= sc[0]["_y"] - subs.INK_TOP_ACCENT
+
+
+def test_lead_in_ball_bounces_on_the_beat_and_lands_on_the_word():
+    for bpm in (56, 78, 110, 155, 200, 214):
+        gap = 60 / bpm
+        beats = [0.1 + gap * k for k in range(60)]
+        for off in range(20):                                                # from on the beat to just before the next
+            start = 0.1 + gap * (20 + off / 20) + 1e-9
+            *on, last = layout.bounces(start, 0.0, beats)
+            assert last == start and len(on) == layout.CUE_HOPS
+            assert all(min(abs(t - b) for b in beats) < 1e-6 for t in on)
+            step = on[1] - on[0]
+            assert step >= layout.CUE_HOP_MIN - 1e-6 and on[2] - on[1] == pytest.approx(step)
+            assert step == pytest.approx(gap if bpm <= 200 else 2 * gap)
+            assert max(layout.CUE_LAST_MIN, step / 2) - 1e-6 <= start - on[-1] <= 1.85 * step
+
+
+def test_lead_in_without_usable_beats():
+    beats = [0.5 * k for k in range(20)]
+    assert layout.bounces(5.2, 4.0, beats) == [4.0, 4.5, 5.2]                # less room: fewer bounces
+    assert layout.bounces(5.2, 4.2, beats) is None                           # no room for two beats
+    assert layout.bounces(5.2, 0.0, ()) is None
+    assert layout.bounces(14.0, 0.0, beats) is None                          # the beats stopped long before
+
+
+def test_ball_and_marker_with_beats():
+    ls = [seq("Silver river runs", 10.0, 0.5), seq("Paper lanterns glow", 14.0, 0.5), seq("Say the word", 25.2, 0.5)]
+    beats = [0.387 * k for k in range(80)]
+    sc = layout.layout(ls, BEAT, beats=beats)
+    plain = layout.layout(ls, BEAT)
+    assert [(l["show"], l["hide"], l["words"]) for l in sc] == [(l["show"], l["hide"], l["words"]) for l in plain]
+    ass = subs.build_rows(sc, BEAT, ("a", "b", ""), FakeMetrics())
+    ball, bar = lane(sc, ass), marker_events(ass)
+    for l, (t0, t1, *_) in zip([l for l in sc if l["cue"]], bar[::2]):
+        lands = l["cue"]["lands"]
+        assert abs(t0 - lands[0]) < 0.011 and abs(t1 - l["start"]) < 0.011
+        ride = [p for p in ball if p[0] >= t0 - 0.006 and p[1] <= t1 + 0.006]
+        low = max(p[3] for p in ride)
+        down = [ride[0][0]] + [a[1] for a, b in zip(ride, ride[1:] + [None]) if low - a[5] < 0.1 and (not b or b[5] < a[5])]
+        assert all(p[7] == 1 for p in ride if p[1] >= lands[1] - 0.011)      # it can be seen on every beat
+        assert len(down) == len(lands) and max(abs(a - b) for a, b in zip(down, lands)) < 0.011
+    for a, b in zip(ball, ball[1:]):
+        assert b[0] >= a[1] - 0.011                                          # one ball

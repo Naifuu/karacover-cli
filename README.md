@@ -23,7 +23,7 @@ A 1080p MP4 that streams in most web and chat players:
 - **Four fixed rows.** Lines never move. A finished line is replaced in place.
 - **Yellow fill, syllable by syllable.** It shows when to start and how long to hold. Words are split the way they are sung: "hol-ding", not "hold-ing".
 - **A bouncing ball** that lands on every syllable.
-- **A lead-in.** At the start and after longer pauses, a small bar with the ball on top glides to the first word and gets there exactly when the singing starts.
+- **A lead-in.** At the start and after longer pauses, a small bar with the ball on top glides to the first word. The ball bounces on the beat of the song, and its last bounce lands exactly when the singing starts.
 - **A blurred, darkened version of the video** as the background, plus a title card and cards for instrumental breaks.
 
 Want to sing along with the singer? `--voice` leaves the voice in. See [With the singer's voice](#with-the-singers-voice).

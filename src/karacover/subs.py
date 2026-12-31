@@ -282,7 +282,8 @@ INK_TOP, INK_TOP_ACCENT, INK_BOTTOM = 37, 53, 55
 LANE_R = 13                   # radius of the ball there, with its outline
 LANE_GAP = 2                  # and its distance from the ink
 LANE_FADE = 0.15              # it fades out when a line ends, and in while it drops onto the next one
-CUE_HOPS = 3                  # it comes in on top of the lead-in marker with this many small bounces
+CUE_HOPS = layout.CUE_HOPS    # it comes in on top of the lead-in marker with this many small bounces: on the beat,
+                              # see layout.bounces(), or evenly if there are no beats
 CUE_HOP = 34                  # this high
 CUE_TRAVEL = 380              # it starts this far to the left of the first word
 CUE_OUT = 0.15                # it slips behind the first word and is gone this long after the start
@@ -429,10 +430,12 @@ def ball_path(screen: list[dict], fs: int = FS_LINES) -> list[tuple]:
         land = [(a, x) for (_, a, _), x in zip(l["_syl"], l["_cx"])]
         if l["cue"]:                               # on top of the marker, down on the first letter with it
             (t0, x0), (t1, x1), _ = marker_path(l)
-            for q in range(CUE_HOPS):
-                u, v = q / CUE_HOPS, (q + 1) / CUE_HOPS
-                hop(t0 + (t1 - t0) * u, t0 + (t1 - t0) * v, x0 + (x1 - x0) * u, x0 + (x1 - x0) * v, y,
-                    min(CUE_HOP * k, high), u, v)
+            down = l["cue"].get("lands") or [t0 + (t1 - t0) * q / CUE_HOPS for q in range(CUE_HOPS + 1)]
+            seen = _cue_seen(l["cue"]) / (t1 - t0)
+            for a, b in zip(down, down[1:]):
+                u, v = (a - t0) / (t1 - t0), (b - t0) / (t1 - t0)
+                hop(a, b, x0 + (x1 - x0) * u, x0 + (x1 - x0) * v, y, min(CUE_HOP * k, high),
+                    min(1.0, u / seen), min(1.0, v / seen))
             land[0] = (t1, x1)
         else:
             t0 = max(land[0][0] - LANE_FADE, out[-1][1] if out else 0.0)
@@ -656,6 +659,11 @@ def marker_path(l: dict) -> list[tuple[float, float]]:
     return [(cue["start"], x0), (cue["end"], x1), (cue["end"] + CUE_OUT, x1 + speed * CUE_OUT)]
 
 
+def _cue_seen(cue: dict) -> float:
+    """The marker and its ball fade in for this long: until the first bounce on a beat, or all the way."""
+    return cue["lands"][1] - cue["start"] if cue.get("lands") else cue["end"] - cue["start"]
+
+
 def _marker(add, l: dict, fs: int) -> None:
     (t0, x0), (t1, x1), (t2, x2) = marker_path(l)
     fixed = l.get("motion") == "fixed"
@@ -665,13 +673,24 @@ def _marker(add, l: dict, fs: int) -> None:
              f"b {w} {h - k:g} {w - k:g} {h} {q:g} {h} b {k:g} {h} 0 {h - k:g} 0 {h - q:g}")
     look = f"\\an5\\bord3\\shad0\\1c{SUNG}\\3c&H202020&"
     length, n = ms(t1 - t0), l["cue"]["beats"]
+    fade = ms(_cue_seen(l["cue"])) if fixed else length // 2
     pulse = "".join(
         f"\\t({max(0, b - ms(CUE_PULSE))},{b},\\fscy{CUE_SWELL})\\t({b},{b + ms(CUE_PULSE)},\\fscy100)"
         for b in (round(length * q / n) for q in range(1, n))) if n else ""
     # drawn below the lyrics, so it passes behind the first word
     add(1, t0, t1, f"{{{look}\\move({x0:.1f},{y:.1f},{x1:.1f},{y:.1f}){_alpha(0)}"
-                   f"\\t(0,{length if fixed else length // 2},{_alpha(1)}){pulse}\\p1}}{shape}")
+                   f"\\t(0,{fade},{_alpha(1)}){pulse}\\p1}}{shape}")
     add(1, t1, t2, f"{{{look}\\move({x1:.1f},{y:.1f},{x2:.1f},{y:.1f})\\fad(0,{ms(CUE_OUT)})\\p1}}{shape}")
+
+
+def _beats(job: Job):
+    """The tracked beats, for the ball on the lead-in marker."""
+    from . import beats
+    grid, about = beats.track(job)
+    if grid is None:
+        log(f"lead-ins: the ball bounces evenly, not on the beat: {about}")
+        return ()
+    return grid.beats
 
 
 def stage(job: Job, font: str | None, mode: str | None = None) -> None:
@@ -703,8 +722,13 @@ def stage(job: Job, font: str | None, mode: str | None = None) -> None:
         if job.f("vocals.wav").exists():
             level = level_db(job.f("vocals.wav"))
             thr = float(np.percentile(level, 95) - 30)
+        beats = _beats(job) if mode == "fixed" else ()
         screen = layout.layout(align.load(job), job.beat, level, thr, width=lambda s: metrics.width(s) / max_width(lines),
-                               steady=job.beat_steady, motion=mode)
+                               steady=job.beat_steady, motion=mode, beats=beats)
+        cues = [l["cue"] for l in screen if l["cue"]]
+        if len(beats) and cues:
+            log(f"lead-ins: the ball bounces on the beat in {sum(bool(c['lands']) for c in cues)} of {len(cues)}"
+                + ("" if all(c["lands"] for c in cues) else ", evenly in the others: no room for two beats"))
         job.f("layout.json").write_text(json.dumps(
             [{k: v for k, v in l.items() if not k.startswith("_")} for l in screen], indent=1), encoding="utf-8")
         text = build_rows(screen, job.beat, title, metrics)
