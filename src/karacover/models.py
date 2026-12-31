@@ -29,6 +29,9 @@ FILES = {
     "breath.onnx": (                                         # no licence stated for the model file
         f"{_HFA}/releases/download/v0.0.7/1218_hfa_model_new_dict.zip",
         "48bd6dbcc293e47cc6cbcc556baf575e3d91d61d0ac88ddeccd6098f8f346fa2", "model.onnx"),
+    "beat_this-final0.ckpt": (                               # MIT
+        "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt",
+        "8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331", None),
 }
 
 

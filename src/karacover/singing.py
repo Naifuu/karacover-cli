@@ -5,6 +5,7 @@
   2. 24 fine alignments (six views of the sound x the line alone or with its neighbours x strict or
      tolerant sounds) vote on the start of every word; Whisper and the standard timing have smaller votes
   3. ends, very short words and syllables are tidied up
+  4. with beats and bars: repeated lines are compared, see bars.py
 
 It needs the standard timing as a rough guide. Better than it on some songs, worse on others (see
 docs/PIPELINE.md).
@@ -32,6 +33,7 @@ FREE, SLOPE, CAP, BOTH = 0.3, 30.0, 150.0, 450.0   # a hint: free within FREE s,
                                                    # (BOTH if Whisper and the standard timing know the word)
 WHISPER_P = 0.15                     # less sure Whisper words are ignored
 MIN_WORD, MIN_SYLLABLE = 0.08, 0.05
+EDGE = 0.03                          # a second look that ends this close to the edge of its window found nothing
 BREATH = 0.08                        # a breath of at least this length can be cut from a word's start
 NO_VOICE, CRAMMED = -30.0, 7.0       # dB below the sung level; syllables per second
 
@@ -355,9 +357,11 @@ def _rough(v: _Views, P, lines_of, std, wh, L):
     return out
 
 
-def align(lines: list[dict], standard: list[dict], transcript: list[dict], sound: list[dict]) -> list[dict]:
+def align(lines: list[dict], standard: list[dict], transcript: list[dict], sound: list[dict],
+          grid=None) -> tuple[list[dict], list[dict]]:
     """lines: [{"words": [{"w", "added"?}]}], the sung words. standard: timed lines of standard.align().
-    Returns timed lines in the same form."""
+    grid: beats.Grid for the check of repeated lines, or None.
+    Returns (timed lines in the same form, the starts that check moved: [{"word", "old", "new", "expected"}])."""
     lines = [[dict(w) for w in l["words"]] for l in lines if l["words"]]
     W = [w for l in lines for w in l]
     lines_of = [li for li, l in enumerate(lines) for _ in l]
@@ -432,8 +436,74 @@ def align(lines: list[dict], standard: list[dict], transcript: list[dict], sound
         pick[i] = node[i][c]
         c = back[i - 1][c] if i else 0
 
-    # starts and ends
-    a = [p[0] for p in pick]
+    out = _finish(lines, L, v, P, S, ms, ph, runs, pick)
+    if grid is None:
+        return out, []
+    from . import bars
+    timed = [w for l in out for w in l["words"]]
+    starts = [w["start"] for w in timed]
+    placed, t = starts[:], np.arange(v.T) * v.hop
+
+    def look(i, place):                                      # the whole song again, everything else stays near its place
+        place = round(place, 2)
+        prior = np.array([-np.minimum(400, 300 * np.maximum(0, abs(t - x) - FREE)) for x in starts])
+        prior[i] = np.where(abs(t - place) <= bars.FAR, 0, -1e5)
+        sounds = v.whole(P, prior)[0][i]
+        s = onset(sounds)
+        if (abs(s - place) > bars.FAR - EDGE or i and s < placed[i - 1] + MIN_WORD
+                or i + 1 < N and s > placed[i + 1] - MIN_WORD):
+            return None
+        placed[i] = s
+        return s, sounds
+
+    share = [len(p[1]) / NR for p in pick]
+    hints = list(zip(std, wh))
+    voices = [[onset(p) for p in runs[i].values()] + [x for x in hints[i] if x is not None] for i in range(N)]
+    alarms = bars.check(text, lines_of, starts, share, hints, voices, look, grid)
+    moves = [x for x in alarms if x["new"] is not None]
+    if not moves:
+        return out, []
+    for x in moves:
+        runs[x["i"]]["bars"] = x["sounds"]
+        pick[x["i"]] = (x["new"], frozenset(["bars"]), "bars", 0.0)
+    again = [w for l in _finish(lines, L, v, P, S, ms, ph, runs, pick) for w in l["words"]]
+    moved = []
+    for x in moves:                                          # only these words change
+        w = timed[x["i"]]
+        w.pop("syllables", None)
+        w.update(again[x["i"]])
+        moved.append({"word": w["w"], "old": x["old"], "new": float(w["start"]), "expected": round(x["expected"], 3)})
+    for w, n in zip(timed, timed[1:]):                       # the word before ends where it did, or earlier
+        if w["end"] > n["start"]:
+            _cut(w, n["start"])
+    for l in out:
+        l["start"], l["end"] = l["words"][0]["start"], l["words"][-1]["end"]
+    _valid(timed)
+    return out, moved
+
+
+def _cut(word: dict, end: float) -> None:
+    """End a word earlier."""
+    word["end"], syl = end, word.get("syllables")
+    if syl:
+        if end - syl[-1]["start"] < MIN_SYLLABLE:            # no room for the last one: spread them evenly
+            t = [round(word["start"] + (end - word["start"]) * k / len(syl), 3) for k in range(len(syl))]
+            for k, x in enumerate(syl):
+                x["start"], x["end"] = t[k], (t + [end])[k + 1]
+        syl[-1]["end"] = end
+
+
+def _valid(words: list[dict]) -> None:
+    if (any(x["end"] > y["start"] + 1e-9 for x, y in zip(words, words[1:]))
+            or min(w["end"] - w["start"] for w in words) <= 0.01):
+        raise ValueError("words overlap")
+
+
+def _finish(lines, L, v: _Views, P, S, ms, ph, runs, pick) -> list[dict]:
+    """Starts, ends and syllables from the chosen places."""
+    lines = [[dict(w) for w in l] for l in lines]
+    W, N = [w for l in lines for w in l], len(P)
+    a, b = [p[0] for p in pick], [0.0] * len(P)
     for i in range(N - 1):
         if a[i + 1] - a[i] < 0.03:
             a[i + 1] = a[i] + 0.03
@@ -497,7 +567,6 @@ def align(lines: list[dict], standard: list[dict], transcript: list[dict], sound
         if (W[i].get("added") and len(L[li]) > 1 and a[i + 1] - b[i] < a[i] - b[i - 1] - 0.02
                 and a[i + 1] - b[i] < 0.1):
             lines[li + 1].insert(0, lines[li].pop())
-    if any(x["end"] > y["start"] + 1e-9 for x, y in zip(W, W[1:])) or min(w["end"] - w["start"] for w in W) <= 0.01:
-        raise ValueError("words overlap")
+    _valid(W)
     return [{"text": " ".join(w["w"] for w in l), "start": l[0]["start"], "end": l[-1]["end"],
              "words": [{k: w[k] for k in ("w", "start", "end", "syllables") if k in w} for w in l]} for l in lines]

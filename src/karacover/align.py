@@ -64,13 +64,32 @@ def _standard(job: Job, verify_model: str) -> tuple[list[dict], dict]:
 
 
 def _singing(job: Job, given: dict) -> list[dict]:
-    from . import singing
-    return singing.align(given["lines"], given["standard"], given["transcript"], words.singing_of(job))
+    from . import beats, singing
+    given = given["lines"], given["standard"], given["transcript"], words.singing_of(job)
+    grid, about = beats.track(job)
+    out, moved = None, []
+    if grid is not None:
+        try:
+            out, moved = singing.align(*given, grid)
+            about += f"; {len(moved)} start{'' if len(moved) == 1 else 's'} moved"
+        except Exception as e:  # noqa: BLE001 - the check only refines
+            about = f"the check failed ({words.reason(e)})"
+    if out is None:
+        about = f"not checked, the timing stays as it is: {about}"
+        out, _ = singing.align(*given)
+    moved = [f"'{m['word']}' {m['old']:.2f} -> {m['new']:.2f}: the repeats of this line put it at {m['expected']:.2f}, "
+             "and the sound has it there" for m in moved]
+    job.bars = {"note": about, "moved": moved}
+    log(f"bars: {about}")
+    for m in moved:
+        log(f"  {m}")
+    return out
 
 
 def stage(job: Job, model_name: str, timing: str = "standard", verify_model: str = "medium.en") -> None:
     from .sound import only_free_memory
     out, name, notes = None, "whisper", []
+    job.bars = {}
     try:
         with only_free_memory():
             out, given = _standard(job, verify_model)

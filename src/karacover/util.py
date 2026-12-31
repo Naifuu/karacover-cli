@@ -147,6 +147,7 @@ class Job:
     # whisper), each with a "..._note" in plain words; "timing_wanted" and "jev_wanted" are what was asked for;
     # "videos": the up-to-date videos, {"without_voice" | "with_voice": file} (file None = not known)
     methods: dict = field(default_factory=dict)
+    bars: dict = field(default_factory=dict)   # the check against the bars: {"note", "moved": [a line per start]}
 
     @property
     def path(self) -> Path:

@@ -181,6 +181,8 @@ def stage(job: Job, autofix: bool = True) -> None:
            "## Methods\n", *(f"- {k}: {job.methods[k]} ({job.methods.get(k + '_note', '')})"
                              for k in ("words", "timing") if k in job.methods), "\n## Auto-fixes\n"]
     rep += [f"- {x}" for x in fixes] or ["- none"]
+    if job.bars:
+        rep += ["\n## Check against the bars\n", f"- {job.bars['note']}", *(f"- {x}" for x in job.bars["moved"])]
     rep += ["\n## Not sung (dropped)\n"]
     rep += [f"- {l['text']} ({l['words'][0]['start']:.2f}-{l['words'][-1]['end']:.2f}s)" if l["words"] else f"- {l['text']}"
             for l in dropped] or ["- none"]
