@@ -73,7 +73,11 @@ FIXED_GAP = 0.26      # ... this much later
 FIXED_CLEAR = 5.0     # a rest this long empties the screen
 FIXED_LINGER = 0.55   # this long after the last syllable
 FIXED_CUE_REST = 2.0  # the lead-in marker comes at the start and after a rest this long
-FIXED_CUE = 0.95      # and glides for this long
+FIXED_CUE = 0.95      # and glides for this long, or, with tracked beats, for CUE_HOPS bounces of the ball on it:
+CUE_HOPS = 3          # from beat to beat, the last one onto the first syllable
+CUE_HOP_MIN = 0.3     # a bounce from beat to beat takes at least this long: a fast song bounces on every second beat
+CUE_LAST_MIN = 0.25   # so does the last one, and at least half as long as the others; else it skips a beat
+CUE_REST = 0.5        # the ball comes no earlier than this after the line before
 WRAP_INSIDE = 12.0    # cost of a wrap inside a sung line ...
 WRAP_COMMA = 5.0      # ... at a comma
 WRAP_END = 1.0        # ... after a sung line without a rest; 0 with a rest of a second or more
@@ -532,6 +536,24 @@ def lead_in(l: dict, ready: float, beat: float, steady: bool) -> None:
     l["cue"] = dict(start=l["start"] - length, end=l["start"], beats=n) if length > 0.3 else None
 
 
+def bounces(start: float, ready: float, beats) -> list[float] | None:
+    """When the ball on the lead-in marker comes down: on beats, then at `start`, the first syllable.
+    ready: it may not come earlier. None if there is no room for two beats."""
+    before = [t for t in beats if t < start]
+    if len(before) < 3:
+        return None
+    gap = float(np.median(np.diff(before[-5:])))
+    every = int(np.ceil(CUE_HOP_MIN / gap - 1e-6))
+    last = len(before) - 1
+    while last >= 0 and start - before[last] < max(CUE_LAST_MIN, every * gap / 2) - 1e-6:
+        last -= 1
+    on = [before[k] for k in range(last, -1, -every)][:CUE_HOPS]
+    on = [t for t in reversed(on) if t >= ready]
+    if len(on) < 2 or start - on[-1] > 2 * every * gap:      # (or the beats stop long before it)
+        return None
+    return [*on, start]
+
+
 def window(L: list[dict], beat: float, lines: int = LINES, steady: bool = True) -> list[dict]:
     """The scrolling window. Adds to each screen line (in place):
       show, hide   when it is on screen, from its fade-in at the bottom to its fade-out at the top
@@ -577,13 +599,15 @@ def window(L: list[dict], beat: float, lines: int = LINES, steady: bool = True) 
     return L
 
 
-def fixed_rows(L: list[dict]) -> list[dict]:
+def fixed_rows(L: list[dict], beats=()) -> list[dict]:
     """Four fixed rows, replaced one at a time. Adds to each screen line (in place):
       row          0 (top) to 3; the line stays there from show to hide
       show, hide   first moment of its fade-in, last one of its fade-out
       section      lines between two empty screens
       wrap         the row before it was the bottom one, so it is above the line sung before it
-      block, countin, lead, cue as in pace(); block and countin go by FIXED_CUE_REST"""
+      block, countin, lead, cue as in pace(); block and countin go by FIXED_CUE_REST
+    beats: the beats of the song, if they are known. Then cue["lands"] says when the ball on the marker
+    comes down (see bounces()), otherwise it is None."""
     section, block, first, free = -1, -1, 0, 0.0
     for k, l in enumerate(L):
         rest = l["start"] - L[k - 1]["end"] if k else 1e9
@@ -603,8 +627,9 @@ def fixed_rows(L: list[dict]) -> list[dict]:
                  wrap=n > 0 and n % ROWS == 0, countin=rest >= FIXED_CUE_REST, lead=l["start"] - show,
                  cue=None, lines=ROWS)
         if l["countin"]:
-            start = max(show, l["start"] - FIXED_CUE)
-            l["cue"] = dict(start=start, end=l["start"], beats=0) if l["start"] - start > 0.3 else None
+            lands = bounces(l["start"], max(show, L[k - 1]["end"] + CUE_REST if k else 0.0), beats)
+            start = lands[0] if lands else max(show, l["start"] - FIXED_CUE)
+            l["cue"] = dict(start=start, end=l["start"], beats=0, lands=lands) if l["start"] - start > 0.3 else None
     return L
 
 
@@ -647,11 +672,11 @@ def pace(L: list[dict], beat: float, steady: bool = True) -> list[dict]:
 
 def layout(sung: list[dict], beat: float, level=None, thr: float = -45.0,
            width: Callable[[str], float] = approx_width, lines: int | None = None, steady: bool = True,
-           motion: str | None = None) -> list[dict]:
+           motion: str | None = None, beats=()) -> list[dict]:
     """width(text) -> fraction of one full row the text takes at normal font size.
     motion: "fixed" = four fixed rows, "scroll" = a scrolling window, "two" = two alternating rows
     (default: MOTION). lines: 3 to 5 for "scroll", default 5; 2 is the same as "two".
-    steady: is beat reliable enough to count on?"""
+    steady: is beat reliable enough to count on? beats: the tracked beats, for fixed_rows()."""
     motion = "two" if lines == 2 else motion or MOTION
     lines = lines or {"two": 2, "fixed": ROWS, "scroll": LINES}.get(motion, 0)
     if motion not in ("two", "fixed", "scroll"):
@@ -662,7 +687,7 @@ def layout(sung: list[dict], beat: float, level=None, thr: float = -45.0,
         raise ValueError("a karaoke screen needs at least 2 lines")
     screen = segment(sung, beat, level, thr, width, two_rows=motion == "two",
                      rows=ROWS if motion == "fixed" else 0)
-    screen = (pace(screen, beat, steady) if motion == "two" else fixed_rows(screen) if motion == "fixed"
+    screen = (pace(screen, beat, steady) if motion == "two" else fixed_rows(screen, beats) if motion == "fixed"
               else window(screen, beat, lines, steady))
     for l in screen:
         l["motion"] = motion

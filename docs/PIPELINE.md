@@ -35,6 +35,8 @@ Tested on 19 fresh sets of transcripts and stems from five songs, words per set 
 
 No beats, unsure beats or an error: the timing stays as it was, and the log says so. `check_report.md` lists every moved start with old time, new time and reason. This helps rarely: it cannot see lines without repeats, or a mistake that all repeats share. It was tuned on one song.
 
+**The ball on the lead-in** (`layout.bounces()`, fixed rows only) uses the same beats, with both timings: up to three bounces from beat to beat, the last one onto the first syllable. If the last beat is too close to that syllable, the ball skips it. A bounce takes at least 0.3 s, so songs above 200 BPM bounce on every second beat. Without reliable beats, or without room for two of them, it makes three even bounces.
+
 **Files in the job folder:** `beats.json` (beats and bars), `transcripts.json`, `sound.npz`, `sing.npz` (caches), `evidence.json` (what the words were decided on), `words.json` (the decision), `timing.json` (words with syllables). `job.json` has `methods`: what was used, and why.
 
 **Jev** (`--jev`, experimental) decided slightly worse than the rules on ten fresh test sets, so it is off by default. Put `AI_GATEWAY_API_KEY` into the environment or into a `.env` file (see `.env.example`). Only lyrics text and facts about single words are sent, no audio, title or artist. `python -m karacover.words evidence.json` repeats only the decision, without audio or GPU.
