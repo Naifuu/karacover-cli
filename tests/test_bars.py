@@ -116,6 +116,11 @@ class Check(unittest.TestCase):
         out, _ = self.run_check(self.starts(-0.5), voices=[9.05], found=None)
         self.assertEqual([x["new"] for x in out], [None])
 
+    def test_more_than_half_a_bar_off(self):
+        out, asked = self.run_check(self.starts(-1.3), voices=[9.05], found=(9.04, "sounds"))   # nearest place: 7.0
+        self.assertEqual(asked, [(4, 9.0)])
+        self.assertEqual([(x["new"], round(x["expected"], 2)) for x in out], [(9.04, 9.0)])
+
     def test_no_voice_there(self):
         out, asked = self.run_check(self.starts(-0.5), voices=[8.5], found=(9.04, "sounds"))
         self.assertEqual((asked, [x["new"] for x in out]), ([], [None]))
