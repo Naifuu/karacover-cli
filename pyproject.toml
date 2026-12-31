@@ -23,6 +23,7 @@ dependencies = [
     "librosa",         # pitch and loudness of the vocal stem
     "soundfile",
     "numba",           # the singing aligner's search
+    "beat-this",       # beats and bars
 ]
 # torch / torchaudio are intentionally not listed: install the CUDA build first (see README),
 # otherwise pip pulls a CPU-only wheel.

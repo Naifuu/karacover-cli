@@ -27,7 +27,15 @@ Tested on 19 fresh sets of transcripts and stems from five songs, words per set 
 | `standard` (default) | cuts the stem where the voice pauses, aligns letters inside each section with two models | `whisper` |
 | `whisper` | the earlier method: stable-ts on the whole text | |
 
-**Files in the job folder:** `transcripts.json`, `sound.npz`, `sing.npz` (caches), `evidence.json` (what the words were decided on), `words.json` (the decision), `timing.json` (words with syllables). `job.json` has `methods`: what was used, and why.
+**Check against the bars** (`singing` only: `beats.py`, `bars.py`). A repeated line is normally sung at the same place in the bar each time.
+1. Beats and bars are tracked on the full mix.
+2. For every word in a line with at least two repeats that agree with each other: where would it start at their place in the bar?
+3. If the word is more than 0.15 s away from there, and the evidence for its start was weak, the whole song is aligned again with this word near the expected place.
+4. The word moves only if the sound has it there, and then to the time the sound gives, never to a beat. Nothing else changes; the word before keeps its end.
+
+No beats, unsure beats or an error: the timing stays as it was, and the log says so. `check_report.md` lists every moved start with old time, new time and reason. This helps rarely: it cannot see lines without repeats, or a mistake that all repeats share. It was tuned on one song.
+
+**Files in the job folder:** `beats.json` (beats and bars), `transcripts.json`, `sound.npz`, `sing.npz` (caches), `evidence.json` (what the words were decided on), `words.json` (the decision), `timing.json` (words with syllables). `job.json` has `methods`: what was used, and why.
 
 **Jev** (`--jev`, experimental) decided slightly worse than the rules on ten fresh test sets, so it is off by default. Put `AI_GATEWAY_API_KEY` into the environment or into a `.env` file (see `.env.example`). Only lyrics text and facts about single words are sent, no audio, title or artist. `python -m karacover.words evidence.json` repeats only the decision, without audio or GPU.
 
@@ -41,6 +49,7 @@ Tested on 19 fresh sets of transcripts and stems from five songs, words per set 
 | [HubertFA GTSinger](https://huggingface.co/Silasimo/HubertFA-GTSinger) | sounds of the singing voice | CC BY-NC-SA 4.0, not for commercial use |
 | [chinese-hubert-base](https://huggingface.co/TencentGameMate/chinese-hubert-base) | input of the model above | MIT |
 | [HubertFA](https://github.com/wolfgitpr/HubertFA) code and dictionary | same | Apache 2.0 |
+| [Beat This!](https://github.com/CPJKU/beat_this) `final0`, code and model | beats and bars | MIT. Its authors note that some of the training recordings are copyrighted |
 | [HubertFA breath model](https://github.com/wolfgitpr/HubertFA/releases/tag/v0.0.7) | finds breaths; everything works without it | not stated by its authors |
 
 ---

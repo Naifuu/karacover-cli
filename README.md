@@ -57,7 +57,7 @@ With `--jev`, **Jev** decides the unclear ones instead. This is optional and exp
 There are two timing methods:
 
 - **`--timing standard`** (default): the most reliable one, also on songs we did not tune it for.
-- **`--timing singing`** (experimental): uses a model trained on singing. It handles breaths, short pauses and unusual pronunciation better on some songs and is worse on others. Try it if the default feels off.
+- **`--timing singing`** (experimental): uses a model trained on singing. It handles breaths, short pauses and unusual pronunciation better on some songs and is worse on others. Try it if the default feels off. It also tracks beats and bars: if a repeated line sits at another place in the bar than its repeats, karacover listens again and moves the word only if the sound supports it. Every moved word is in `check_report.md`.
 
 ### With the singer's voice
 
