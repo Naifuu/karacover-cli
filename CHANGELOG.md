@@ -7,6 +7,7 @@
 
 **Timing**
 - `--timing singing` compares repeated lines against the bars of the song. If a word starts at another place in the bar than in its repeats, the sound is checked again, and the word moves only if the sound supports it. `check_report.md` lists every moved word. The default timing does not change.
+- Fixed: with PyTorch 2.16 both timing methods failed and karacover fell back to plain Whisper timing. The install now takes PyTorch 2.15 or older.
 - New dependency: Beat This! (MIT) tracks beats and bars; its model is an 81 MB download. If it is missing or unsure, the timing stays as it was.
 
 ## 0.2.1

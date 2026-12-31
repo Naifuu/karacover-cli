@@ -86,7 +86,7 @@ python -m venv .venv
 **Windows or Linux with an NVIDIA GPU.** Install PyTorch with CUDA first, otherwise you end up with the slow CPU version. On Linux, use `.venv/bin/python` instead of `.venv/Scripts/python`.
 
 ```bash
-.venv/Scripts/python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+.venv/Scripts/python -m pip install "torch<2.16" "torchaudio<2.12" --index-url https://download.pytorch.org/whl/cu128
 # keep that version, so nothing replaces it with a CPU build
 .venv/Scripts/python -c "import torch;print(f'torch=={torch.__version__}')" > constraints.txt
 .venv/Scripts/python -c "import torchaudio;print(f'torchaudio=={torchaudio.__version__}')" >> constraints.txt
@@ -94,10 +94,10 @@ python -m venv .venv
 .venv/Scripts/python -c "import torch;print(torch.cuda.is_available())"   # should print True
 ```
 
-**macOS, or no NVIDIA GPU.** Not tested from start to finish.
+**macOS, or no NVIDIA GPU.** Not tested from start to finish. PyTorch 2.16 and newer do not work yet: karacover then falls back to its simplest timing.
 
 ```bash
-.venv/bin/python -m pip install torch torchaudio
+.venv/bin/python -m pip install "torch<2.16" "torchaudio<2.12"
 .venv/bin/python -m pip install -e .
 ```
 
