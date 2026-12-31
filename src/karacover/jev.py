@@ -1,4 +1,5 @@
-"""Optional: Jev (https://typesafe.ai) decides the doubtful words, through the Vercel AI Gateway.
+"""Optional and experimental (--jev): Jev (https://typesafe.ai) decides the doubtful words, through the Vercel
+AI Gateway.
 
 Only text is sent: the doubtful words, the lyric lines around them and the facts of facts.py. No audio, no
 title, no artist. The key is AI_GATEWAY_API_KEY, from the environment or from a .env file (in the folder

@@ -146,7 +146,7 @@ def sung_structure(job: Job, official: list[str], words: list[dict]) -> dict:
     return st
 
 
-def stage(job: Job, model_name: str, use_jev: bool = True) -> None:
+def stage(job: Job, model_name: str, use_jev: bool = False) -> None:
     if lyrics.is_manual(job):
         log("verify: lyrics came from --lyrics FILE, using them as is")
         job.f("words.json").unlink(missing_ok=True)

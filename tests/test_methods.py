@@ -131,7 +131,7 @@ class Words(unittest.TestCase):
     def fails(self, answer, why, **patches):
         """Jev fails: the rules decide, one clear line, no key anywhere."""
         with server(answer) as got, with_key(), mock.patch.multiple(jev, **{"PATIENCE": 20, **patches}):
-            job, out = self.stage()
+            job, out = self.stage(use_jev=True)
         self.assertEqual(job.methods["words"], "rules")
         self.assertIn(f"Jev failed ({why})", job.methods["words_note"])
         self.assertIn("own rules decided 2 unclear words", job.methods["words_note"])
@@ -147,7 +147,7 @@ class Words(unittest.TestCase):
 
     def test_jev_decides(self):
         with server(says(lambda w: 0.9)) as got, with_key():
-            job, out = self.stage()
+            job, out = self.stage(use_jev=True)
         self.assertEqual(job.methods["words"], "jev")
         self.assertIn("Jev decided 2 unclear words", out)
         self.assertEqual(self.lyrics(job), ["Silver river so runs below", "Paper lanterns gently all glow"])
@@ -159,27 +159,27 @@ class Words(unittest.TestCase):
 
     def test_jev_unsure_keeps_the_published_text(self):
         with server(says(lambda w: 0.5)), with_key():
-            job, _ = self.stage()
+            job, _ = self.stage(use_jev=True)
         self.assertEqual(self.lyrics(job), [" ".join(l) for l in LINES])
 
     def test_the_mean_of_the_answers_counts(self):
         wobbly = [0.0, 0.0, 0.0, 0.0, 1.0]                   # mean 0.2: leave out, do not add
         with server(lambda b, n: says(lambda w: wobbly[n - 1])(b, n)), with_key():
-            job, _ = self.stage()
+            job, _ = self.stage(use_jev=True)
         self.assertEqual(self.lyrics(job), ["Silver river runs below", "Paper lanterns gently glow"])
 
     def test_no_key(self):
         with mock.patch.object(jev, "api_key", lambda: None):
-            job, out = self.stage()
+            job, out = self.stage(use_jev=True)
         self.assertEqual(job.methods["words"], "rules")
         self.assertIn("Jev skipped: no AI_GATEWAY_API_KEY; own rules decided 2 unclear words", out)
         self.assertEqual(self.lyrics(job), self.CHECKED)
 
-    def test_no_jev_sends_nothing(self):
+    def test_without_the_option_nothing_is_sent(self):
         with server(says(lambda w: 0.9)) as got, with_key():
-            job, out = self.stage(use_jev=False)
+            job, out = self.stage()
         self.assertEqual((job.methods["words"], got), ("rules", []))
-        self.assertIn("--no-jev", out)
+        self.assertIn("words: own rules decided 2 unclear words", out)
 
     def test_refused_key_and_no_credit_are_not_repeated(self):
         for status, why in ((401, "the key was refused"), (402, "no credit left"), (403, "access refused")):
@@ -194,7 +194,7 @@ class Words(unittest.TestCase):
         good = says(lambda w: 0.9)
         with server(lambda b, n: (429, {}, b"{}") if n == 1 else good(b, n)), with_key(), \
                 mock.patch.object(jev.time, "sleep"):
-            job, _ = self.stage()
+            job, _ = self.stage(use_jev=True)
         self.assertEqual(job.methods["words"], "jev")
 
     def test_server_error(self):
@@ -219,13 +219,13 @@ class Words(unittest.TestCase):
 
     def test_no_connection(self):
         with with_key(), mock.patch.multiple(jev, URL="http://127.0.0.1:9/", PATIENCE=0.5, TIMEOUT=0.3):
-            job, _ = self.stage()
+            job, _ = self.stage(use_jev=True)
         self.assertEqual(job.methods["words"], "rules")
 
     def test_key_that_cannot_be_sent(self):
         for bad in ("two\nlines", "schlüssel\u2026"):
             with self.subTest(bad), with_key(bad):
-                job, out = self.stage()
+                job, out = self.stage(use_jev=True)
                 self.assertIn("Jev failed (the request could not be made; check the key)", out)
                 self.assertNotIn(bad, out)
 
@@ -242,7 +242,7 @@ class Words(unittest.TestCase):
 
     def test_edited_lyrics_win(self):
         with mock.patch.object(jev, "api_key", lambda: None):
-            job, _ = self.stage()
+            job, _ = self.stage(use_jev=True)
         self.assertIsNotNone(words.load(job))
         job.f("lyrics.txt").write_text("Something else\n", encoding="utf-8")
         self.assertIsNone(words.load(job))
@@ -340,6 +340,28 @@ def lines_at(t: float) -> list[dict]:
             t += 0.4
         out.append({"text": " ".join(line), "words": ws})
     return out
+
+
+class Options(unittest.TestCase):
+    """What the command line hands to the stages; the stages themselves do nothing here."""
+    def run_cli(self, job, *args):
+        got = {}
+        from karacover import verify
+        with mock.patch.object(verify, "stage", lambda *a, use_jev: got.update(jev=use_jev)), \
+                mock.patch.object(align, "stage", lambda j, m, timing, v: got.update(timing=timing)), \
+                mock.patch.object(cli, "lyrics_changed", lambda *a: False), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(["run", str(job.path), "--to", "align", *args]), 0)
+        return got
+
+    def test_defaults_and_options(self):
+        job = job_with_lyrics()
+        job.done = ["download", "prepare", "separate", "lyrics"]
+        job.save()
+        self.assertEqual(self.run_cli(job), {"jev": False, "timing": "standard"})
+        self.assertEqual(self.run_cli(job), {})              # nothing left to do
+        self.assertEqual(self.run_cli(job, "--timing", "singing"), {"timing": "singing"})
+        self.assertEqual(self.run_cli(job, "--jev"), {"jev": True, "timing": "singing"})
 
 
 class Timing(unittest.TestCase):

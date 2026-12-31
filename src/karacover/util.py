@@ -144,7 +144,7 @@ class Job:
     done: list[str] = field(default_factory=list)
     needs_song: list[dict] | None = None  # set when the song is unknown: the top guesses (may be empty)
     # which methods were really used: "words" (jev | rules | verify | given), "timing" (singing | standard |
-    # whisper), each with a "..._note" in plain words; "timing_wanted" is what --timing asked for
+    # whisper), each with a "..._note" in plain words; "timing_wanted" and "jev_wanted" are what was asked for
     methods: dict = field(default_factory=dict)
 
     @property

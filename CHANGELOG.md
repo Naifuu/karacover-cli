@@ -4,8 +4,8 @@
 
 **Words**
 - Six transcripts instead of one decide which lines are sung. A line is no longer lost because one transcript missed it.
-- Every doubtful word is checked against the recording. The program's own rules decide, or optionally Jev (an online service, only text is sent).
-- The result of the earlier check is the floor: a whole line it has is never lost.
+- Every doubtful word is checked against the recording. The program's own rules decide. `--jev` asks Jev instead: an online service, experimental, needs a key, only text is sent.
+- A line that only the earlier check found stays if something is sung there.
 
 **Timing**
 - New default, `--timing standard`: words are placed section by section on the voice. Clearly more exact than before.

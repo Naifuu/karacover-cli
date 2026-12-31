@@ -15,7 +15,9 @@ These two steps replace sections 4 and 5 below, which describe the first, manual
 2. `heard.py`: six transcripts (Whisper medium.en, large-v3-turbo and large-v3, each on the vocal stem and on the full mix) are made into one. A word counts if two of them wrote something there.
 3. `standard.follow()`: the official lyrics are laid along that. A whole line that step 1 has and this one lost comes back.
 4. `evidence.py`, `facts.py`: for every doubtful word, what the transcripts, two letter models and the singing model say.
-5. `facts.rules()` decides, or `jev.py` with a key. If this whole check fails, the result of step 1 is used.
+5. `facts.rules()` decides, or with `--jev` the online service Jev. If this whole check fails, the result of step 1 is used.
+
+Tested on 19 fresh sets of transcripts and stems from five songs, words per set that were missing / extra: 3.6 / 4.1 now, 11.6 / 5.4 with step 1 alone.
 
 **When they are sung** (`align` stage)
 
@@ -27,7 +29,7 @@ These two steps replace sections 4 and 5 below, which describe the first, manual
 
 **Files in the job folder:** `transcripts.json`, `sound.npz`, `sing.npz` (caches), `evidence.json` (what the words were decided on), `words.json` (the decision), `timing.json` (words with syllables). `job.json` has `methods`: what was used, and why.
 
-**Jev:** put `AI_GATEWAY_API_KEY` into the environment or into a `.env` file (see `.env.example`). Only lyrics text and facts about single words are sent, no audio, title or artist. `python -m karacover.words evidence.json` repeats only the decision, without audio or GPU.
+**Jev** (`--jev`, experimental) decided slightly worse than the rules on ten fresh test sets, so it is off by default. Put `AI_GATEWAY_API_KEY` into the environment or into a `.env` file (see `.env.example`). Only lyrics text and facts about single words are sent, no audio, title or artist. `python -m karacover.words evidence.json` repeats only the decision, without audio or GPU.
 
 **Models.** Nothing is bundled. Each file is downloaded from its original source on first use.
 

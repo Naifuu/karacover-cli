@@ -5,7 +5,7 @@
   draft      standard.follow() lays the published lyrics along it, with a first timing. A line that the
              verify stage has and the draft lost comes back if something is sung there
   evidence   the transcripts, two letter models and the singing model, for every word (evidence.py, facts.py)
-  decision   Jev, if there is a key (jev.py); else rules on the same facts (facts.rules)
+  decision   rules on these facts (facts.rules); or, with --jev and a key, Jev (jev.py)
 
 If anything here fails, the lyrics of the verify stage stay as they are.
 
@@ -13,7 +13,7 @@ Writes words.json: the sung lines with their rough times, the timing of the draf
 which method decided. evidence.json holds what it was decided on; transcripts.json, sound.npz and sing.npz
 are caches.
 
-  python -m karacover.words evidence.json [--no-jev]     only the decision, from a saved evidence.json
+  python -m karacover.words evidence.json [--jev]     only the decision, from a saved evidence.json
 """
 from __future__ import annotations
 
@@ -34,6 +34,8 @@ def reason(e: BaseException) -> str:
     """One short line for the log and the reports."""
     text = str(e).strip().splitlines()
     name = "out of GPU memory" if type(e).__name__ == "OutOfMemoryError" else type(e).__name__
+    if "://" in str(e) or "HTTPSConnection" in str(e):
+        return f"download failed ({name})"
     return name if name.startswith("out of") or not text else f"{name}: {text[0][:160]}"
 
 
@@ -216,13 +218,13 @@ def measure(job: Job, transcript: list[dict], model_name: str) -> dict:
     return json.loads(data)
 
 
-def decide(m: dict, use_jev: bool = True) -> dict:
+def decide(m: dict, use_jev: bool = False) -> dict:
     """The content of words.json from the result of measure()."""
     ev = m["evidence"]
     adlibs = [w["t"][0] for l in m["draft"]["lines"] for w in l["words"] if w.get("adlib")]
     its = [x for x in facts.items(ev) if not (x["kind"] == "extra" and facts.norm(x["word"]) in standard.ADLIB
                                               and any(abs(t - x["s"]) < .6 for t in adlibs))]
-    method, note, key = "rules", "Jev was switched off with --no-jev", None
+    method, note, key = "rules", "", None
     if use_jev:
         key = jev.api_key()
         note = f"Jev skipped: no {jev.KEY}"
@@ -236,14 +238,14 @@ def decide(m: dict, use_jev: bool = True) -> dict:
         note = "Jev not needed: no unclear words"
     if method == "rules":
         out, add = facts.rules(its)
-        note += f"; own rules decided {len(its)} unclear words" if its else ""
+        note = "; ".join([*([note] if note else []), f"own rules decided {len(its)} unclear words"])
     add = facts.whole_stretches(its, add)
     lines, changes = lay_out(m["draft"], m["timed"], final_words(ev, out, add))
     return {"method": method, "note": note, "unclear": len(its), "changes": m["draft"].get("notes", []) + changes,
             "lines": lines, "transcript": m["draft"].get("transcript"), "draft": standard.as_lines(m["timed"])}
 
 
-def stage(job: Job, transcript: list[dict], model_name: str, use_jev: bool = True) -> None:
+def stage(job: Job, transcript: list[dict], model_name: str, use_jev: bool = False) -> None:
     """Checked words into lyrics.txt and words.json; on any failure the verify result stays."""
     job.f("words.json").unlink(missing_ok=True)
     try:
@@ -285,9 +287,9 @@ def main(argv: list[str]) -> int:
     utf8_stdio()
     files = [a for a in argv if not a.startswith("--")]
     if len(files) != 1:
-        print("usage: python -m karacover.words evidence.json [--no-jev]")
+        print("usage: python -m karacover.words evidence.json [--jev]")
         return 2
-    w = decide(json.loads(Path(files[0]).read_text(encoding="utf-8")), "--no-jev" not in argv)
+    w = decide(json.loads(Path(files[0]).read_text(encoding="utf-8")), "--jev" in argv)
     log(f"words: {w['note']}")
     print("\n".join([f"method: {w['method']}", *(f"- {c}" for c in w["changes"]), "", *(l["text"] for l in w["lines"])]))
     return 0
