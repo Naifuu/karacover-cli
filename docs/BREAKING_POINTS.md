@@ -37,7 +37,7 @@ These are the places where the pipeline can fail, needs a judgement call, or isn
 - **Since 0.2.0:** six transcripts instead of one, then a check of every doubtful word (see PIPELINE.md). The result above is the floor and the fallback. Ad-libs that most transcripts wrote are shown; words that all of them wrote inside a line are added.
 - **Still open:**
   - **runs of "la la" or "yeah yeah":** nobody can hear reliably how many there are; the count can be off by a few
-  - a very short word ("and", "it") can still be wrong, about one or two per song; fresh runs can differ in such words
+  - a very short word ("and", "it") can still be wrong, up to a handful per song; fresh runs can differ in such words
   - extra lines that are not in the official lyrics are not shown (they would have to come from the transcripts, whose words aren't trusted)
   - word changes inside a line ("can" for "could") stay official
   - a skipped line whose gap is filled with loud non-vocal bleed can be kept unheard; it is flagged as KEPT UNHEARD in the reports
