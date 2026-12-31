@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
 - New: `--voice` leaves the singer's voice in the video. Lyrics, timing and picture stay the same. If the song is made already, only the render runs again. The file gets its own name, `<title> - KARAOKE with voice.mp4`, and `karacover status` and `job.json` say which versions are made.
 

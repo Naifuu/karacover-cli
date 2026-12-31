@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "karacover"
-version = "0.2.0"
+version = "0.2.1"
 description = "From link to ready-made karaoke version. YouTube performance in, karaoke practice video out: vocals removed, animated lyrics, bouncing ball."
 readme = "README.md"
 requires-python = ">=3.10"
