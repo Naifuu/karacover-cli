@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2
 
 **Look**
 - Lead-in: the ball bounces on the real beats of the song, with both timings. Its last bounce lands on the first word, also when that word is off the beat. Without reliable beats it bounces evenly, as before, and the log says so.
