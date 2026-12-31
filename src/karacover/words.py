@@ -1,8 +1,10 @@
 """Which words are really sung: the published lyrics checked word by word against the recording.
 
-  draft      standard.follow() lays the published lyrics along the transcript, with a first timing
-  evidence   six transcripts (three Whisper models, each on the vocal stem and on the full mix), two
-             letter models and the singing model, looked at for every word (evidence.py, facts.py)
+  heard      six transcripts (three Whisper models, each on the vocal stem and on the full mix) made into
+             one (heard.py), because each of them misses other words and sometimes whole lines
+  draft      standard.follow() lays the published lyrics along it, with a first timing. A line that the
+             verify stage has and the draft lost comes back if something is sung there
+  evidence   the transcripts, two letter models and the singing model, for every word (evidence.py, facts.py)
   decision   Jev, if there is a key (jev.py); else rules on the same facts (facts.rules)
 
 If anything here fails, the lyrics of the verify stage stay as they are.
@@ -18,9 +20,12 @@ from __future__ import annotations
 import difflib
 import json
 
-from . import evidence, facts, jev, lyrics, singmodel, standard
+import numpy as np
+
+from . import evidence, facts, heard, jev, lyrics, singmodel, standard
+from .structure import is_vocable_line
 from .sound import Sound, device, free_gpu, only_free_memory
-from .util import Job, log
+from .util import Job, level_db, log
 
 MODELS = ("medium.en", "large-v3-turbo", "large-v3")
 
@@ -110,10 +115,12 @@ def lay_out(draft: dict, timed: list[list], final: list[dict]) -> tuple[list[dic
             out += V[i:j]
             continue
         gone = [li for li, _ in V[i:j]]
-        if any(gone.count(li) == size[li] for li in set(gone)):
+        if any(gone.count(li) == size[li] and not V[i + gone.index(li)][1].get("adlib") for li in set(gone)):
             out += V[i:j]
             continue
-        changes += [f"not sung: '{w['w']}'" + (f" at {w['t'][0]:.1f}s" if w["t"] else "") for _, w in V[i:j]]
+        out += [v for v in V[i:j] if v[1].get("adlib")]      # most transcripts wrote it, that is enough
+        changes += [f"not sung: '{w['w']}'" + (f" at {w['t'][0]:.1f}s" if w["t"] else "")
+                    for _, w in V[i:j] if not w.get("adlib")]
         for q in range(x, y):
             f = final[q]
             before_next = y < len(final) and final[y]["line"] == f["line"] and j < len(V)
@@ -128,16 +135,83 @@ def lay_out(draft: dict, timed: list[list], final: list[dict]) -> tuple[list[dic
     return lines, changes
 
 
+def _bulk(line: dict) -> list[list[float]]:
+    """Times of the words of a line that lie together; a stray one far from the others does not count."""
+    groups: list[list] = []
+    for t in (w["t"] for w in line["words"] if w["t"]):
+        if groups and t[0] - groups[-1][-1][1] < 3:
+            groups[-1].append(t)
+        else:
+            groups.append([t])
+    return max(groups, key=len) if groups else []
+
+
+def keep_lines(draft: dict, floor: list[str], loud, transcript: list[dict]) -> list[str]:
+    """The plain check of the verify stage is the floor: a whole line it has and the draft lost comes back,
+    if there is singing in its place that no word of the draft explains (misheard words explain nothing).
+    Its place is where the transcript of that check has it, else the gap between its neighbours. Lines of
+    nothing but "la da" stay out: hums are loud too. loud: voice or not, every 10 ms.
+    Returns what was done, in plain words."""
+    a = [(li, heard.plain(w["w"])) for li, l in enumerate(draft["lines"]) for w in l["words"]]
+    b = [(k, heard.plain(w)) for k, l in enumerate(floor) for w in l.split()]
+    partner: dict[int, int] = {}
+    for m in difflib.SequenceMatcher(None, [w for _, w in a], [w for _, w in b], autojunk=False).get_matching_blocks():
+        partner.update({m.b + x: m.a + x for x in range(m.size)})
+    have = {b[j][0] for j in partner}
+    lost: dict[int, list[int]] = {}                          # position in the draft -> lines to put there
+    for k in range(len(floor)):
+        if k not in have and floor[k].split() and not is_vocable_line(floor[k]):
+            before = max((partner[j] for j, (x, _) in enumerate(b) if x < k and j in partner), default=None)
+            lost.setdefault(0 if before is None else a[before][0] + 1, []).append(k)
+    free = np.array(loud, bool)
+    times = [_bulk(l) for l in draft["lines"]]
+    for start, end in (t for l in times for t in l):           # a word explains a second at most
+        free[int(start * 100):int(min(end, start + 1) * 100) + 1] = False
+    at: dict[int, list] = {}                                 # line of the plain check -> where it was heard
+    T = [w for w in transcript if heard.plain(w["w"])]
+    for m in difflib.SequenceMatcher(None, [w for _, w in b], [heard.plain(w["w"]) for w in T],
+                                     autojunk=False).get_matching_blocks():
+        for x in range(m.size):
+            at.setdefault(b[m.a + x][0], []).append({"t": [T[m.b + x]["s"], T[m.b + x]["e"]]})
+
+    def sung_there(k):
+        t = _bulk({"words": at.get(k, [])})
+        if len(t) < max(2, 0.3 * len(floor[k].split())):
+            return False
+        i, j = int(t[0][0] * 100), int(t[-1][1] * 100)
+        return free[i:j].sum() >= 0.5 * (j - i)
+
+    official, notes = [" ".join(l) for l in draft["official"]], []
+    for pos, ks in sorted(lost.items(), reverse=True):
+        t0 = next((min(l[-1][1], l[-1][0] + 1) for l in reversed(times[:pos]) if l), 0)
+        t1 = next((l[0][0] for l in times[pos:] if l), len(free) / 100)
+        need = max(1.5, 0.3 * sum(len(floor[k].split()) for k in ks))
+        gap = free[int(t0 * 100):int(t1 * 100)].sum() / 100 >= need
+        for k in reversed(ks):
+            text, back = floor[k], gap or sung_there(k)
+            if back:
+                li = max(range(len(official)),
+                         key=lambda i: difflib.SequenceMatcher(None, official[i].lower(), text.lower()).ratio())
+                draft["lines"].insert(pos, {"text": text, "li": li,
+                                            "words": [{"w": w, "t": None, "ti": None} for w in text.split()]})
+            why = ("kept, something is sung there that nothing else explains" if back else
+                   "left out, there is no singing left for it")
+            notes.append(f"line of the plain check {why}: '{text}'")
+    return notes[::-1]
+
+
 def measure(job: Job, transcript: list[dict], model_name: str) -> dict:
     """Everything the decision needs: {"draft", "timed", "evidence"}. Raises if it cannot be made."""
+    from .check import loud_mask
     text = lyrics.clean(job.f("lyrics.source.txt").read_text(encoding="utf-8"), brackets=True)
     sound = sound_of(job)
-    draft = standard.follow(text, transcript)
-    timed = standard.timed(draft, sound, standard.sections(sound.db, sound.notes, transcript))
     six = transcripts(job, model_name, transcript)
+    draft = standard.follow(text, heard.merge(six))
+    notes = keep_lines(draft, lyrics.lines(job), loud_mask(level_db(job.f("vocals.wav")))[0], transcript)
+    timed = standard.timed(draft, sound, standard.sections(sound.db, sound.notes, transcript))
     ev = evidence.collect(draft, timed, six, sound, singing_of(job))
-    data = json.dumps({"draft": {"lines": draft["lines"]}, "timed": timed, "evidence": ev}, ensure_ascii=False,
-                      default=float)
+    data = json.dumps({"draft": {"lines": draft["lines"], "transcript": draft["transcript"], "notes": notes},
+                       "timed": timed, "evidence": ev}, ensure_ascii=False, default=float)
     job.f("evidence.json").write_text(data, encoding="utf-8")
     return json.loads(data)
 
@@ -145,7 +219,9 @@ def measure(job: Job, transcript: list[dict], model_name: str) -> dict:
 def decide(m: dict, use_jev: bool = True) -> dict:
     """The content of words.json from the result of measure()."""
     ev = m["evidence"]
-    its = facts.items(ev)
+    adlibs = [w["t"][0] for l in m["draft"]["lines"] for w in l["words"] if w.get("adlib")]
+    its = [x for x in facts.items(ev) if not (x["kind"] == "extra" and facts.norm(x["word"]) in standard.ADLIB
+                                              and any(abs(t - x["s"]) < .6 for t in adlibs))]
     method, note, key = "rules", "Jev was switched off with --no-jev", None
     if use_jev:
         key = jev.api_key()
@@ -161,9 +237,10 @@ def decide(m: dict, use_jev: bool = True) -> dict:
     if method == "rules":
         out, add = facts.rules(its)
         note += f"; own rules decided {len(its)} unclear words" if its else ""
+    add = facts.whole_stretches(its, add)
     lines, changes = lay_out(m["draft"], m["timed"], final_words(ev, out, add))
-    return {"method": method, "note": note, "unclear": len(its), "changes": changes, "lines": lines,
-            "draft": standard.as_lines(m["timed"])}
+    return {"method": method, "note": note, "unclear": len(its), "changes": m["draft"].get("notes", []) + changes,
+            "lines": lines, "transcript": m["draft"].get("transcript"), "draft": standard.as_lines(m["timed"])}
 
 
 def stage(job: Job, transcript: list[dict], model_name: str, use_jev: bool = True) -> None:

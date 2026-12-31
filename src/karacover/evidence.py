@@ -312,7 +312,7 @@ def _letter_ranks(base, cands, sound: Sound, pool: list[str]) -> None:
         return base[i]["V"] > 0
 
     def window(i0, i1):
-        lo, hi = base[max(0, i0)]["t"], base[min(N - 1, i1)]["t"]
+        lo, hi = base[min(N - 1, max(0, i0))]["t"], base[min(N - 1, i1)]["t"]
         return lo[0] - .15, min(hi[1], hi[0] + 2) + .15
 
     def rank(w, pre, post, a, b):

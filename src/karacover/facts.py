@@ -12,6 +12,7 @@ import re
 from .evidence import sim
 
 HELD = ("oh", "ooh", "ah", "o", "uh", "mm", "mmm", "hmm")    # often written for a long note
+VOCABLES = ("la", "na", "da", "oh", "ooh", "ah", "yeah", "hey")
 SURE = 5                             # transcripts that must have written a word for it to be out of doubt
 
 
@@ -47,15 +48,17 @@ def alike(a: str, b: str) -> bool:
     return d[-1] / max(len(x), len(y)) <= .5
 
 
-def _match(R: list[tuple], T: list[tuple], pull: float, free: float, most: float):
-    """R, T: [(word, time)]. Per R word its T index or None; per gap 0..n the T indices in it."""
+def _match(R: list[tuple], T: list[tuple], pull: float, free: float, most: float, belongs: dict | None = None):
+    """R, T: [(word, time)]. Per R word its T index or None; per gap 0..n the T indices in it.
+    belongs: T index -> the R words that others heard at that very moment."""
     n, m, gap, S = len(R), len(T), .75, {}
 
     def sub(i, j):
         a, b = R[i][0], T[j][0]
         if (a, b) not in S:
             S[a, b] = 0 if a == b else 1.45 - sim(a, b)
-        return S[a, b] + min(most, pull * max(0, abs(R[i][1] - T[j][1]) - free))
+        other = .5 if belongs and a != b and i not in belongs.get(j, (i,)) else 0
+        return S[a, b] + other + min(most, pull * max(0, abs(R[i][1] - T[j][1]) - free))
 
     D = [[0.0] * (m + 1) for _ in range(n + 1)]
     for i in range(1, n + 1):
@@ -95,6 +98,9 @@ class Context:
                  if A[k][0][i] is not None and norm(self.T[k][A[k][0][i]]["w"]) == R[i][0]]
             if len(v) >= 3 and median([abs(x - median(v)) for x in v]) < .5:
                 t[i] = median(v)
+        sure = [(i, x) for i, x in enumerate(t) if x is not None]
+        belongs = {k: {j: near for j, (_, s) in enumerate(heard[k])
+                       if (near := [i for i, x in sure if abs(x - s) < .25])} for k in self.names}
         for i in range(len(W)):
             if t[i] is None:
                 a = next((t[j] for j in range(i - 1, -1, -1) if t[j] is not None), None)
@@ -105,7 +111,7 @@ class Context:
                 else:
                     t[i] = a if b is None else b if a is None else (a + b) / 2
         self.R = [(R[i][0], t[i]) for i in range(len(W))]
-        self.A = {k: _match(self.R, heard[k], .35, .5, 3) for k in self.names}
+        self.A = {k: _match(self.R, heard[k], .35, .5, 3, belongs[k]) for k in self.names}
         self.far = set(ev["far"])
         ok = [x for x, b in zip(ev["loudness"], ev["breath"]) if b < .5 and x > -40]
         self.loud = median(ok) if ok else -17.0
@@ -198,6 +204,8 @@ def items(ev: dict) -> list[dict]:
         return " ".join([w["w"] for w in W[max(0, a - 5):a]] + ["[?]"] + [w["w"] for w in W[b:b + 5]])
 
     for i, w in enumerate(W):
+        if norm(w["w"]) in VOCABLES and any(norm(x["w"]) == norm(w["w"]) for x in [*W[max(0, i - 1):i], *W[i + 1:i + 2]]):
+            continue                                         # "la la la": nobody can say which one is missing
         M = {k: C.A[k][0][i] for k in C.names if C.opinion(k, i, i + 1)}
         at = {k: C.T[k][j] for k, j in M.items() if j is not None}
         n, own = len(M), [x for x in at.values() if norm(x["w"]) == norm(w["w"])]
@@ -215,6 +223,9 @@ def items(ev: dict) -> list[dict]:
         groups.setdefault((C.pos.get(c["after"], -1) + 1, norm(c["w"])), []).append(c)
     cands = []
     for (g, w), cs in groups.items():
+        if len(w) > 2 and ((g and norm(W[g - 1]["w"]).endswith(w) and norm(W[g - 1]["w"]) != w)
+                           or (g < len(W) and norm(W[g]["w"]).startswith(w) and norm(W[g]["w"]) != w)):
+            continue                                         # "every time" for "everytime"
         cs = sorted(cs, key=lambda c: c["s"])
         most = max(sum(norm(C.T[k][j]["w"]) == w for j in C.A[k][1][g]) for k in C.names)
         while most and len(cs) > most and g > 0:             # one word listed twice, the times differ
@@ -226,6 +237,7 @@ def items(ev: dict) -> list[dict]:
         op = [k for k in C.names if C.opinion(k, g, g)]
         rec, by, alt = [], [], []
         same = silent = doubt = twice = 0
+        stretch = []                                         # words without a partner here, per transcript
         for k in op:
             here = [C.T[k][j] for j in C.A[k][1][g]]
             m = [norm(x["w"]) for x in here]
@@ -239,6 +251,7 @@ def items(ev: dict) -> list[dict]:
                 rec.append(sum(x["e"] - x["s"] for x in here))
             if m.count(me) >= nth:
                 by.append([x for x in here if norm(x["w"]) == me][nth - 1])
+                stretch.append(n)
                 same += 1
                 doubt += c["heard_by"].get(k, 1) < .1
             elif m:
@@ -256,8 +269,18 @@ def items(ev: dict) -> list[dict]:
         out.append({"id": c["id"], "kind": "extra", "word": c["w"], "line": view(g, g), "s": c["s"], "same": same,
                     "op": len(op), "alt": alt, "silent": silent, "at": C.voice(by) if 0 < len(by) <= len(op) / 2 else None,
                     "fit": fit, "gain": gain, "place": _room(C, c, g, True, rec), "held": held, "twice": twice,
-                    "doubt": doubt, "similar": c["similar_line"]})
+                    "doubt": doubt, "similar": c["similar_line"], "gap": g,
+                    "stretch": median(stretch) if stretch else 1})
     return out
+
+
+def whole_stretches(its: list[dict], add: set[str]) -> set[str]:
+    """Never one or two words out of a longer stretch that the published text does not have."""
+    at: dict = {}
+    for x in its:
+        if x["id"] in add:
+            at.setdefault(x["gap"], []).append(x)
+    return {x["id"] for xs in at.values() for x in xs if x["stretch"] < 4 or len(xs) >= x["stretch"] / 2}
 
 
 def rules(its: list[dict]) -> tuple[set[str], set[str]]:

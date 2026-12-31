@@ -23,11 +23,14 @@ from .util import Job, KaraokeError, log
 def _whisper(job: Job, model_name: str) -> list[dict]:
     import stable_whisper
 
-    from .sound import device
+    from .sound import gpu_or_cpu
     text_lines = lyrics.lines(job)
-    log(f"aligning {len(text_lines)} lines with whisper {model_name} on {device()}")
-    model = stable_whisper.load_model(model_name, device=device())
-    result = model.align(str(job.f("vocals.wav")), "\n".join(text_lines), language="en", original_split=True)
+
+    def work(device):
+        log(f"aligning {len(text_lines)} lines with whisper {model_name} on {device}")
+        model = stable_whisper.load_model(model_name, device=device)
+        return model.align(str(job.f("vocals.wav")), "\n".join(text_lines), language="en", original_split=True)
+    result = gpu_or_cpu(work)
     found = [w for seg in result.segments for w in seg.words]
 
     out, i = [], 0
@@ -53,7 +56,7 @@ def _standard(job: Job, verify_model: str) -> tuple[list[dict], dict]:
     checked = words.load(job)
     if checked:
         sung = {"lines": checked["lines"], "fixed": True,
-                "transcript": [w for w in transcript if standard.letters_of(w["w"])]}
+                "transcript": checked["transcript"]}
     else:                                                    # own lyrics, or words that were not checked
         sung = standard.fixed([l.split() for l in lyrics.lines(job)], transcript, sound)
     out = standard.align(sung, sound, standard.sections(sound.db, sound.notes, transcript))

@@ -68,12 +68,15 @@ def transcribe(job: Job, model_name: str) -> list[dict]:
     import stable_whisper
     import torch
 
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    log(f"transcribing vocals with whisper {model_name} on {device}")
-    model = stable_whisper.load_model(model_name, device=device)
-    torch.manual_seed(0)  # the same recording gives the same words
-    result = model.transcribe(str(job.f("vocals.wav")), language="en", vad=True,
-                              condition_on_previous_text=False, verbose=None)
+    from .sound import gpu_or_cpu
+
+    def work(device):
+        log(f"transcribing vocals with whisper {model_name} on {device}")
+        model = stable_whisper.load_model(model_name, device=device)
+        torch.manual_seed(0)  # the same recording gives the same words
+        return model.transcribe(str(job.f("vocals.wav")), language="en", vad=True,
+                                condition_on_previous_text=False, verbose=None)
+    result = gpu_or_cpu(work)
     words = [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3), "p": round(w.probability, 3)}
              for seg in result.segments for w in seg.words if w.word.strip()]
     cache.write_text(json.dumps({"model": model_name, "mode": "plain+vad", "audio": audio, "words": words}, indent=1),

@@ -16,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .util import log
+
 SR = 16000
 REF_LEVEL = -17.10      # median level (dB) of the sung parts that the thresholds assume
 CHUNK, CONTEXT = 30 * SR, 2 * SR
@@ -51,6 +53,19 @@ def only_free_memory():
     finally:
         torch.cuda.set_per_process_memory_fraction(1.0)
         free_gpu()
+
+
+def gpu_or_cpu(work):
+    """work(device), on the GPU if it has room for it, otherwise on the processor: slow, but it gets done."""
+    import torch
+    if device() == "cuda":
+        try:
+            with only_free_memory():
+                return work("cuda")
+        except torch.OutOfMemoryError:
+            log("too little free GPU memory, using the processor (slow)")
+        free_gpu()                                           # outside of except: the error holds on to the memory
+    return work("cpu")
 
 
 def loudness(y: np.ndarray) -> np.ndarray:

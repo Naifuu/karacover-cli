@@ -20,7 +20,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from karacover import align, check, cli, facts, jev, models, standard, syllables, words  # noqa: E402
+from karacover import align, check, cli, facts, heard, jev, models, standard, syllables, words  # noqa: E402
 from karacover.util import Job  # noqa: E402
 
 SECRET = "vck-made-up-key-123"
@@ -248,6 +248,66 @@ class Words(unittest.TestCase):
         self.assertIsNone(words.load(job))
 
 
+def said(text: str, start: float = 1.0, p: float = 0.9) -> list[dict]:
+    return [{"w": w, "s": round(start + 0.4 * i, 2), "e": round(start + 0.4 * i + 0.35, 2), "p": p}
+            for i, w in enumerate(text.split())]
+
+
+class Heard(unittest.TestCase):
+    TEXT = "Silver river runs below\nPaper lanterns gently glow\nNobody will ever know\n"
+
+    def draft(self, transcripts):
+        return standard.follow(self.TEXT, heard.merge(transcripts))
+
+    def test_a_line_that_one_transcript_lost_stays(self):
+        full = said("silver river runs below paper lanterns gently glow nobody will ever know")
+        lost = full[:4] + full[8:]
+        for names in ("abcdef", "fedcba"):                   # also if the first one lost it
+            d = self.draft({n: lost if n in "ab" else full for n in names})
+            self.assertEqual([l["text"] for l in d["lines"]], self.TEXT.split("\n")[:3])
+
+    def test_what_only_one_transcript_wrote_is_ignored(self):
+        full, odd = said("silver river runs below"), said("silver river runs below thanks for watching")
+        got = heard.merge({"a": full, "b": full, "c": odd})
+        self.assertEqual([w["w"] for w in got], ["silver", "river", "runs", "below"])
+
+    def test_other_spellings_are_kept(self):
+        a, b = said("silver river runs below"), said("silver liver runs below")
+        got = heard.merge({"a": a, "b": a, "c": a, "d": b, "e": b})
+        self.assertEqual((got[1]["w"], got[1]["alts"]), ("river", ["liver", "river"]))
+
+    def test_an_ad_lib_needs_most_transcripts(self):
+        full = said("silver river runs below oh paper lanterns gently glow")
+        without = [w for w in full if w["w"] != "oh"]
+        for n, there in ((3, False), (4, True)):
+            d = self.draft({k: full if i < n else without for i, k in enumerate("abcdef")})
+            self.assertEqual("Oh" in [l["text"] for l in d["lines"]], there)
+
+    def test_the_plain_check_is_the_floor(self):
+        d = self.draft({"a": said("silver river runs below nobody will ever know")})
+        self.assertEqual(len(d["lines"]), 2)
+        silent = np.zeros(1000, bool)
+        self.assertIn("left out", words.keep_lines(d, self.TEXT.splitlines(), silent, [])[0])
+        self.assertEqual(len(d["lines"]), 2)
+        d["lines"][1]["words"][0]["t"] = [6.0, 6.3]          # 3 s of voice without a word
+        notes = words.keep_lines(d, self.TEXT.splitlines(), ~silent, [])
+        self.assertEqual([l["text"] for l in d["lines"]], self.TEXT.splitlines())
+        self.assertIn("kept", notes[0])
+        self.assertEqual(words.keep_lines(d, self.TEXT.splitlines(), ~silent, []), [])
+
+    def test_a_line_only_the_plain_check_heard(self):
+        d = self.draft({"a": said("silver river runs below nobody will ever know")})
+        loud = np.zeros(1000, bool)
+        loud[600:760] = True                                 # after both lines: not in the gap between them
+        self.assertIn("kept", words.keep_lines(d, self.TEXT.splitlines(), loud, said("paper lanterns gently glow", 6))[0])
+        self.assertEqual(len(d["lines"]), 3)
+
+    def test_no_single_word_out_of_a_longer_stretch(self):
+        its = [{"id": f"c{i}", "gap": 3, "stretch": 6} for i in range(6)] + [{"id": "d", "gap": 5, "stretch": 1}]
+        self.assertEqual(facts.whole_stretches(its, {"c1", "d"}), {"d"})
+        self.assertEqual(facts.whole_stretches(its, {f"c{i}" for i in range(5)}), {f"c{i}" for i in range(5)})
+
+
 class Key(unittest.TestCase):
     def read(self, text, env=None):
         d = Path(tempfile.mkdtemp())
@@ -338,6 +398,27 @@ class Timing(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(cli.main(["--work", str(job.path.parent), "status", job.path.name]), 0)
         self.assertIn("words:  rules (Jev skipped: no key)\ntiming: standard (standard timing)", out.getvalue())
+
+
+class Memory(unittest.TestCase):
+    def test_full_gpu_hands_over_to_the_processor(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("needs torch")
+        from karacover import sound
+        used, out = [], io.StringIO()
+
+        def work(device):
+            used.append(device)
+            if device == "cuda":
+                raise torch.OutOfMemoryError("full")
+            return "done"
+        with mock.patch.object(sound, "device", lambda: "cuda"), contextlib.redirect_stdout(out), \
+                mock.patch.object(sound, "only_free_memory", contextlib.nullcontext):
+            self.assertEqual(sound.gpu_or_cpu(work), "done")
+        self.assertEqual(used, ["cuda", "cpu"])
+        self.assertIn("too little free GPU memory", out.getvalue())
 
 
 class ModelFiles(unittest.TestCase):

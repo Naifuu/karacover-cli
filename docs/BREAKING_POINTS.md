@@ -34,8 +34,11 @@ These are the places where the pipeline can fail, needs a judgement call, or isn
   - **Report:** `verify_report.md` lists every dropped line (with the reason and the evidence in seconds), every line **kept unheard**, every repeat and reordering. `check_report.md` repeats the list. The wrong-song guard still stops when under 50 % of the lyrics' distinct words are heard anywhere.
 - **Tested on:** Keep Holding On acoustic (drops 2 unsung "'Cause you know…" lines, the "La-da-da" lines and the last 7 lines; doubles "nothing you could say / do" in the 2nd chorus, exactly as sung), Criminal and On Melancholy Hill (unchanged), Thnks fr th Mmrs session (one extra "One night stand", one line dropped, one kept unheard).
 - **Earlier failure, avoided by design:** letting the transcript decide the *words* (insert unmatched text, apply word edits) deleted Criminal's first verse and put "handgun gun gun gun" and hums on screen. A lyrics `initial_prompt` made Whisper return nothing for 0–30 s and 36–61 s.
+- **Since 0.2.0:** six transcripts instead of one, then a check of every doubtful word (see PIPELINE.md). The result above is the floor and the fallback. Ad-libs that most transcripts wrote are shown; words that all of them wrote inside a line are added.
 - **Still open:**
-  - ad-libs and extra lines that are not in the official lyrics are not shown (they would have to come from the transcript, whose words aren't trusted)
+  - **runs of "la la" or "yeah yeah":** nobody can hear reliably how many there are; the count can be off by a few
+  - a very short word ("and", "it") can still be wrong, about one or two per song; fresh runs can differ in such words
+  - extra lines that are not in the official lyrics are not shown (they would have to come from the transcripts, whose words aren't trusted)
   - word changes inside a line ("can" for "could") stay official
   - a skipped line whose gap is filled with loud non-vocal bleed can be kept unheard; it is flagged as KEPT UNHEARD in the reports
   - non-English: Whisper runs in English (see 6)
@@ -74,7 +77,10 @@ These are the places where the pipeline can fail, needs a judgement call, or isn
 - **Web services:** vocalremover.org and similar sites rate-limit by IP and block VPNs, so they're unusable for automation.
 
 ## 6. Word alignment — PARTIAL
-- **Model:** forced alignment with Whisper `medium.en` via stable-ts on the vocal stem.
+- **Since 0.2.0:** `--timing standard` places words section by section on the voice; `--timing singing` is experimental. PIPELINE.md describes both.
+- **Accepted limit, vocal runs:** when one syllable is sung over many notes, or "yeah" is repeated in one breath, the start of the next word can be off by a second or more. There is no clear border in the sound. Correct it by hand in `timing.json` and run with `--from subs`.
+- **Full GPU:** each step uses only the memory that is free. If that is too little, a simpler method or the processor takes over.
+- **The points below are about the fallback:** forced alignment with Whisper `medium.en` via stable-ts on the vocal stem.
 - **Failure modes seen on real songs:**
   1. **Held phrase-final note dragged across the next gap.** e.g. a word placed at 60–61 s that was actually held 52.7–56.3 s. **Auto-fix:** snap it onto the vocals right after the previous word.
   2. **Word dropped into wordless vocalising** (humming, oohs), up to 10 s late. **Auto-fix:** same as above.

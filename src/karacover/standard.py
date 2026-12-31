@@ -122,7 +122,7 @@ def official_lines(text: str) -> list[list[tuple[str, int]]]:
 
 def follow(text: str, transcript: list[dict]) -> dict:
     """{"lines": sung lines, "official": words per official line, "optional": bracket flags,
-    "transcript": the transcript words used}"""
+    "transcript": the transcript words used}. The transcript may be the one of heard.merge()."""
     lines = official_lines(text)
     P = [(li, wi) for li, l in enumerate(lines) for wi in range(len(l))]
     N = len(P)
@@ -165,9 +165,10 @@ def follow(text: str, transcript: list[dict]) -> dict:
     back = []
     for t in T:
         h = letters_of(t["w"])
+        forms = t.get("alts") or [h]                         # several transcripts: any of their spellings may be right
         M = D[:, None] + go
         arg = M.argmin(0)
-        best = M[arg, range(N)] + np.array([mishear(h, word[p]) for p in range(N)])
+        best = M[arg, range(N)] + np.array([min(mishear(f, word[p]) for f in forms) for p in range(N)])
         extra = D + (0.4 if h in ADLIB else 1.5)
         new, src, kind = np.full(N + 1, np.inf), np.zeros(N + 1, int), np.zeros(N + 1, int)
         new[:N], src[:N] = best, arg
@@ -216,7 +217,7 @@ def follow(text: str, transcript: list[dict]) -> dict:
             if (nxt is not None and prev is not None and P[nxt][0] == P[prev][0] and nxt > prev and occ
                     and "map" in occ[-1]):
                 continue                                     # an "oh" inside a line does not split it
-            if letters_of(T[t]["w"]) in ADLIB:
+            if letters_of(T[t]["w"]) in ADLIB and T[t].get("sure", True):
                 if occ and "adlib" in occ[-1] and T[t]["s"] - T[occ[-1]["adlib"][-1]]["e"] < 1.5:
                     occ[-1]["adlib"].append(t)
                 else:
@@ -250,6 +251,11 @@ def follow(text: str, transcript: list[dict]) -> dict:
         out.append({"text": " ".join(w["w"] for w in ws), "li": o["li"], "words": ws,
                     "span": [T[m[ks[0]]]["s"], T[m[ks[-1]]]["e"]]})
     out = [l for l in out if l["words"]]
+    # an ad-lib next to a published line of nothing but "ooh" is that line, heard twice
+    ooh = [l["span"] for l in out if "span" in l and all(letters_of(re.sub(r"(.)\1{2,}", r"\1", w["w"].lower())) in ADLIB
+                                                        for w in l["words"])]
+    out = [l for l in out if "span" in l or not any(a - 1 < l["words"][-1]["t"][1] and l["words"][0]["t"][0] < b + 1
+                                                    for a, b in ooh)]
     _mark_squeezed(out)
     return {"lines": out, "official": [[w for w, _ in l] for l in lines],
             "optional": [[bool(o) for _, o in l] for l in lines], "transcript": T}

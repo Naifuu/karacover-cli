@@ -6,6 +6,43 @@ This is the manual pipeline the CLI was built from: how each step was worked out
 
 ---
 
+## Words and timing since 0.2.0
+
+These two steps replace sections 4 and 5 below, which describe the first, manual version.
+
+**Which words are sung** (`verify` stage)
+1. `structure.py`: the official lines are laid along one transcript. This result is the floor.
+2. `heard.py`: six transcripts (Whisper medium.en, large-v3-turbo and large-v3, each on the vocal stem and on the full mix) are made into one. A word counts if two of them wrote something there.
+3. `standard.follow()`: the official lyrics are laid along that. A whole line that step 1 has and this one lost comes back.
+4. `evidence.py`, `facts.py`: for every doubtful word, what the transcripts, two letter models and the singing model say.
+5. `facts.rules()` decides, or `jev.py` with a key. If this whole check fails, the result of step 1 is used.
+
+**When they are sung** (`align` stage)
+
+| Method | What it does | If it fails |
+|---|---|---|
+| `singing` (`--timing singing`, experimental) | six views of a singing model and the standard timing vote on every word | `standard` |
+| `standard` (default) | cuts the stem where the voice pauses, aligns letters inside each section with two models | `whisper` |
+| `whisper` | the earlier method: stable-ts on the whole text | |
+
+**Files in the job folder:** `transcripts.json`, `sound.npz`, `sing.npz` (caches), `evidence.json` (what the words were decided on), `words.json` (the decision), `timing.json` (words with syllables). `job.json` has `methods`: what was used, and why.
+
+**Jev:** put `AI_GATEWAY_API_KEY` into the environment or into a `.env` file (see `.env.example`). Only lyrics text and facts about single words are sent, no audio, title or artist. `python -m karacover.words evidence.json` repeats only the decision, without audio or GPU.
+
+**Models.** Nothing is bundled. Each file is downloaded from its original source on first use.
+
+| Model | Used for | Licence |
+|---|---|---|
+| [Whisper](https://github.com/openai/whisper) medium.en, large-v3-turbo, large-v3 | transcripts | MIT |
+| [MMS_FA](https://docs.pytorch.org/audio/stable/generated/torchaudio.pipelines.MMS_FA.html) | letters | CC BY-NC 4.0, not for commercial use |
+| [wav2vec2 large LV-60K 960h](https://docs.pytorch.org/audio/stable/generated/torchaudio.pipelines.WAV2VEC2_ASR_LARGE_LV60K_960H.html) | letters | MIT |
+| [HubertFA GTSinger](https://huggingface.co/Silasimo/HubertFA-GTSinger) | sounds of the singing voice | CC BY-NC-SA 4.0, not for commercial use |
+| [chinese-hubert-base](https://huggingface.co/TencentGameMate/chinese-hubert-base) | input of the model above | MIT |
+| [HubertFA](https://github.com/wolfgitpr/HubertFA) code and dictionary | same | Apache 2.0 |
+| [HubertFA breath model](https://github.com/wolfgitpr/HubertFA/releases/tag/v0.0.7) | finds breaths; everything works without it | not stated by its authors |
+
+---
+
 ## 0. Layout and setup
 
 ```
