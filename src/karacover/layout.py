@@ -44,7 +44,7 @@ from typing import Callable
 
 import numpy as np
 
-from .sylsplit import respell
+from .syllables import respell
 
 # widths are fractions of one full row at normal font size
 SOFT_WIDTH = 0.97     # wider screen lines cost extra

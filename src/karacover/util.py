@@ -143,6 +143,9 @@ class Job:
     beat_steady: bool | None = None   # do the parts of the song agree on that beat?
     done: list[str] = field(default_factory=list)
     needs_song: list[dict] | None = None  # set when the song is unknown: the top guesses (may be empty)
+    # which methods were really used: "words" (jev | rules | verify | given), "timing" (singing | standard |
+    # whisper), each with a "..._note" in plain words; "timing_wanted" is what --timing asked for
+    methods: dict = field(default_factory=dict)
 
     @property
     def path(self) -> Path:

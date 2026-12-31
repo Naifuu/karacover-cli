@@ -89,8 +89,9 @@ def build(lines_in: list[dict], beat: float, title: tuple[str, str, str], metric
     # ---- prepare lines ----------------------------------------------------
     L = []
     for ln in lines_in:
-        toks = [w[0] for w in ln["words"]]
-        wl = [(w[0], w[1] - EARLY, w[2] - EARLY) for w in ln["words"]]
+        ws = [align.as_dict(w) for w in ln["words"]]
+        toks = [w["w"] for w in ws]
+        wl = [(w["w"], w["start"] - EARLY, w["end"] - EARLY) for w in ws]
         full = " ".join(toks)
         W = metrics.width(full)
         sc = min(1.0, MAXW / W) if W else 1.0

@@ -53,13 +53,13 @@ def test_rest_inside_line_forces_split():
 
 
 def test_syllables_carried_and_rows_alternate_with_preview():
-    ls = [line(("To", 10.0, 10.3), ("gether", 10.3, 10.9, [("geth", 10.3, 10.6), ("er", 10.6, 10.9)]),
+    ls = [line(("Together", 10.0, 10.9, [("To", 10.0, 10.3), ("geth", 10.3, 10.6), ("er", 10.6, 10.9)]),
                ("we", 10.9, 11.2), ("stand", 11.2, 12.0)),
           seq("I'll be by your side", 12.2, 0.4),
           seq("I'll take your hand", 14.4, 0.4),
           seq("When it gets cold", 16.4, 0.4)]
     sc = two_rows(ls, BEAT)
-    assert sc[0]["words"][1]["syl"] == [("geth", 10.3, 10.6), ("er", 10.6, 10.9)]
+    assert sc[0]["words"][0]["syl"] == [("To", 10.0, 10.3), ("ge", 10.3, 10.6), ("ther", 10.6, 10.9)]
     assert [l["row"] for l in sc] == [0, 1, 0, 1]
     assert sc[0]["show"] == sc[1]["show"] and sc[0]["countin"] and not sc[1]["countin"]
     for k in range(2, 4):  # line k takes line k-2's row once that one is sung, before it is needed

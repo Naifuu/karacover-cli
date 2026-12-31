@@ -18,6 +18,9 @@ Also:
   * report: every structural change (dropped, kept unheard, repeated, reordered) and every place
     where the transcript and the lyrics disagree, for a human to review.
 
+Then words.py looks at every single word (six transcripts, sound models, Jev or rules) and improves
+lyrics.txt; if it fails, the result described here stays.
+
 Writes:
   transcript.json      cached Whisper words (text, start, end, probability)
   lyrics.txt           the sung lyrics: official wording, sung order and count
@@ -29,7 +32,7 @@ from __future__ import annotations
 import json
 from difflib import SequenceMatcher
 
-from . import lyrics, structure
+from . import lyrics, structure, words as word_check
 from .util import Job, KaraokeError, log
 
 MIN_HEARD = 0.5   # below this share of the lyrics' distinct words heard anywhere: wrong song
@@ -68,6 +71,7 @@ def transcribe(job: Job, model_name: str) -> list[dict]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     log(f"transcribing vocals with whisper {model_name} on {device}")
     model = stable_whisper.load_model(model_name, device=device)
+    torch.manual_seed(0)  # the same recording gives the same words
     result = model.transcribe(str(job.f("vocals.wav")), language="en", vad=True,
                               condition_on_previous_text=False, verbose=None)
     words = [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3), "p": round(w.probability, 3)}
@@ -139,9 +143,11 @@ def sung_structure(job: Job, official: list[str], words: list[dict]) -> dict:
     return st
 
 
-def stage(job: Job, model_name: str) -> None:
+def stage(job: Job, model_name: str, use_jev: bool = True) -> None:
     if lyrics.is_manual(job):
         log("verify: lyrics came from --lyrics FILE, using them as is")
+        job.f("words.json").unlink(missing_ok=True)
+        job.methods["words"], job.methods["words_note"] = "given", "words from --lyrics FILE, used as they are"
         return
     official = lyrics.lines(job, "lyrics.official.txt")
     words = transcribe(job, model_name)
@@ -170,3 +176,10 @@ def stage(job: Job, model_name: str) -> None:
         what = "official lyrics used as is (" + "; ".join(st["notes"]) + ")"
     log(f"verify: {report['words_heard']:.0%} of the lyrics' words heard, {report['in_order_match']:.0%} in order; "
         f"{what}; details in {job.f('verify_report.md')}")
+    if st["applied"] or not st["notes"]:
+        word_check.stage(job, words, model_name, use_jev)
+    else:
+        # the performance could not be followed at all: a finer check has nothing to stand on
+        job.f("words.json").unlink(missing_ok=True)
+        job.methods["words"], job.methods["words_note"] = "verify", "finer word check skipped: " + "; ".join(st["notes"])
+        log(f"words: {job.methods['words_note']}")

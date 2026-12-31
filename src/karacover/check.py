@@ -60,7 +60,7 @@ def drop_trailing(lines: list[dict], loud: np.ndarray) -> tuple[list[dict], list
         if not ws:
             k -= 1
             continue
-        s, e = ws[0][1], ws[-1][2]
+        s, e = align.as_dict(ws[0])["start"], align.as_dict(ws[-1])["end"]
         after_vocals = s >= end - 0.25
         squeezed = (e - s) < 0.12 * len(ws) and _frac(loud, s, e) < 0.5
         if not (after_vocals or squeezed):
@@ -86,6 +86,8 @@ def structure_summary(job: Job) -> list[str]:
 
 def stage(job: Job, autofix: bool = True) -> None:
     lines = align.load(job)
+    # the fixes below are made for the whisper alignment; the other methods place words by the voice itself
+    snap = autofix and align.method(job) == "whisper"
     db = level_db(job.f("vocals.wav"))
     loud, thr = loud_mask(db)
     dropped: list[dict] = []
@@ -97,32 +99,32 @@ def stage(job: Job, autofix: bool = True) -> None:
 
     def where(k):
         li, wi = flat[k]
-        return f"line {li + 1}, word {wi + 1} ('{W(k)[0]}')"
+        return f"line {li + 1}, word {wi + 1} ('{W(k)['w']}')"
 
     # A) misplaced / stretched words: snap to the loud run right after the previous word
     for k in range(len(flat)):
-        w, s, e = W(k)
+        s, e = W(k)["start"], W(k)["end"]
         dur, fr = e - s, _frac(loud, s, e)
         # very short words have unreliable voicing ratios; leave those to rule B
         if not ((dur >= 0.3 and fr < 0.5) or (dur > 2.5 and fr < 0.8)):
             continue
-        pe = W(k - 1)[2] if k else 0.0
-        ns = W(k + 1)[1] if k + 1 < len(flat) else len(loud) / HOP
+        pe = W(k - 1)["end"] if k else 0.0
+        ns = W(k + 1)["start"] if k + 1 < len(flat) else len(loud) / HOP
         cand = None
         for t in np.arange(pe - 0.05, pe + 0.4, 0.01):
             if 0 <= int(t * HOP) < len(loud) and loud[int(t * HOP)]:
                 cand = max(float(t), pe)
                 break
-        if cand is not None and autofix:
+        if cand is not None and snap:
             new_e = min(_run_from(loud, cand), ns if ns > cand + 0.1 else cand + 0.6)
             new_e = max(new_e, cand + 0.15)
             fixes.append(f"{where(k)}: {s:.2f}-{e:.2f} -> {cand:.2f}-{new_e:.2f} (moved onto vocals after previous word)")
-            W(k)[1], W(k)[2] = round(cand, 3), round(new_e, 3)
+            W(k)["start"], W(k)["end"] = round(cand, 3), round(new_e, 3)
         elif loud[int(s * HOP)] if int(s * HOP) < len(loud) else False:
             new_e = min(e, _run_from(loud, s))
-            if autofix and new_e < e - 0.3:
+            if snap and new_e < e - 0.3:
                 fixes.append(f"{where(k)}: end {e:.2f} -> {new_e:.2f} (clipped to end of vocals)")
-                W(k)[2] = round(new_e, 3)
+                W(k)["end"] = round(new_e, 3)
         else:
             warns.append(f"{where(k)} at {s:.2f}-{e:.2f}s sits over silence ({fr:.0%} voiced)")
 
@@ -131,31 +133,31 @@ def stage(job: Job, autofix: bool = True) -> None:
         ws = l["words"]
         wi = 0
         while wi < len(ws):
-            if ws[wi][2] - ws[wi][1] < 0.06:
+            if ws[wi]["end"] - ws[wi]["start"] < 0.06:
                 j = wi
-                while j < len(ws) and ws[j][2] - ws[j][1] < 0.06:
+                while j < len(ws) and ws[j]["end"] - ws[j]["start"] < 0.06:
                     j += 1
                 # share time with the neighbouring word: the one before, or after for a line-initial word
                 a = wi - 1 if wi > 0 else wi
                 b = j - 1 if wi > 0 else min(j, len(ws) - 1)
-                t0 = ws[a][1]
-                t1 = max(ws[b][2], ws[a][2], t0 + 0.15 * (b - a + 1))
+                t0 = ws[a]["start"]
+                t1 = max(ws[b]["end"], ws[a]["end"], t0 + 0.15 * (b - a + 1))
                 n = b - a + 1
-                if autofix and wi == 0 and j < len(ws):
+                if snap and wi == 0 and j < len(ws):
                     # line-initial pickup words: place them right before the first properly timed word
-                    nxt = ws[j][1]
-                    step = min(0.22, max(0.08, (nxt - ws[0][1]) / max(j, 1)))
+                    nxt = ws[j]["start"]
+                    step = min(0.22, max(0.08, (nxt - ws[0]["start"]) / max(j, 1)))
                     for m in range(j):
-                        ws[m][1] = round(nxt - step * (j - m), 3)
-                        ws[m][2] = round(nxt - step * (j - m - 1), 3)
-                    fixes.append(f"line {li + 1}, words 1-{j}: placed just before word {j + 1} ({ws[0][1]:.2f}-{nxt:.2f})")
-                elif autofix and n > 1:
+                        ws[m]["start"] = round(nxt - step * (j - m), 3)
+                        ws[m]["end"] = round(nxt - step * (j - m - 1), 3)
+                    fixes.append(f"line {li + 1}, words 1-{j}: placed just before word {j + 1} ({ws[0]['start']:.2f}-{nxt:.2f})")
+                elif snap and n > 1:
                     for m in range(n):
-                        ws[a + m][1] = round(t0 + (t1 - t0) * m / n, 3)
-                        ws[a + m][2] = round(t0 + (t1 - t0) * (m + 1) / n, 3)
+                        ws[a + m]["start"] = round(t0 + (t1 - t0) * m / n, 3)
+                        ws[a + m]["end"] = round(t0 + (t1 - t0) * (m + 1) / n, 3)
                     fixes.append(f"line {li + 1}, words {a + 1}-{b + 1}: spread evenly over {t0:.2f}-{t1:.2f}")
                 elif n == 1:
-                    warns.append(f"line {li + 1}, word {wi + 1} ('{ws[wi][0]}') has ~0 s duration (maybe not sung)")
+                    warns.append(f"line {li + 1}, word {wi + 1} ('{ws[wi]['w']}') has ~0 s duration (maybe not sung)")
                 wi = j
             else:
                 wi += 1
@@ -163,8 +165,8 @@ def stage(job: Job, autofix: bool = True) -> None:
     # C) loud vocal regions with no words (hums, ad-libs, extra lines, or bleed)
     covered = np.zeros(len(loud), bool)
     for l in lines:
-        for _, s, e in l["words"]:
-            covered[int(s * HOP):int(e * HOP) + 1] = True
+        for w in l["words"]:
+            covered[int(w["start"] * HOP):int(w["end"] * HOP) + 1] = True
     gaps, run = [], 0
     for j in range(len(loud) + 1):
         if j < len(loud) and loud[j] and not covered[j]:
@@ -175,10 +177,12 @@ def stage(job: Job, autofix: bool = True) -> None:
             run = 0
 
     align.save(job, lines)
-    rep = [f"# Timing check\n", f"vocal threshold: {thr:.1f} dB\n", "## Auto-fixes\n"]
+    rep = [f"# Timing check\n", f"vocal threshold: {thr:.1f} dB\n",
+           "## Methods\n", *(f"- {k}: {job.methods[k]} ({job.methods.get(k + '_note', '')})"
+                             for k in ("words", "timing") if k in job.methods), "\n## Auto-fixes\n"]
     rep += [f"- {x}" for x in fixes] or ["- none"]
     rep += ["\n## Not sung (dropped)\n"]
-    rep += [f"- {l['text']} ({l['words'][0][1]:.2f}-{l['words'][-1][2]:.2f}s)" if l["words"] else f"- {l['text']}"
+    rep += [f"- {l['text']} ({l['words'][0]['start']:.2f}-{l['words'][-1]['end']:.2f}s)" if l["words"] else f"- {l['text']}"
             for l in dropped] or ["- none"]
     rep += ["\n## Sung structure (from the verify stage)\n"] + structure_summary(job)
     rep += ["\n## Still suspicious\n"] + ([f"- {x}" for x in warns] or ["- none"])

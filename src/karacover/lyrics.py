@@ -28,13 +28,17 @@ CRUFT = re.compile(r"^\s*(?:\d+\s*contributors?.*|.*\bcontributors?\b.*\blyrics|
 EMBED = re.compile(r"\d*\s*Embed\s*$")  # some lyrics sites append '123Embed' to the last line
 
 
-def clean(text: str) -> str:
-    """Official lyrics -> plain sung lines."""
+def clean(text: str, brackets: bool = False) -> str:
+    """Official lyrics -> plain sung lines. With `brackets`, (backing vocals) and empty lines are kept."""
     out = []
     for line in text.splitlines():
         if LRC_META.match(line) or CRUFT.match(line):
             continue
-        line = BACKING.sub(" ", SECTION.sub(" ", LRC_TIME.sub(" ", EMBED.sub("", line))))
+        line = SECTION.sub(" ", LRC_TIME.sub(" ", EMBED.sub("", line)))
+        if brackets:
+            out.append(" ".join(line.split()))
+            continue
+        line = BACKING.sub(" ", line)
         line = " ".join(t for t in line.split() if re.search(r"\w", t))  # drop stray '-', '…'
         if line:
             out.append(line)

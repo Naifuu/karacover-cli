@@ -70,6 +70,11 @@ def cmd_run(a: argparse.Namespace) -> int:
         job.reset_from(STAGES, "prepare")
     if "lyrics" in job.done and lyrics_changed(job, a):
         job.reset_from(STAGES, "lyrics")
+    wanted = a.timing or job.methods.get("timing_wanted", "standard")
+    if "align" in job.done and wanted != job.methods.get("timing_wanted", wanted):
+        job.reset_from(STAGES, "align")
+    job.methods["timing_wanted"] = wanted
+    job.save()
     log(f"job: {job.path}")
 
     from . import align, check, download, lyrics, prepare, render, separate, subs, verify
@@ -79,8 +84,8 @@ def cmd_run(a: argparse.Namespace) -> int:
         "prepare": lambda: prepare.stage(job, a.start, a.end, a.trim),
         "separate": lambda: separate.stage(job, a.sep_model, a.model_dir),
         "lyrics": lambda: lyrics.stage(job, a.lyrics, a.artist, a.title),
-        "verify": lambda: verify.stage(job, a.verify_model),
-        "align": lambda: align.stage(job, a.align_model),
+        "verify": lambda: verify.stage(job, a.verify_model, use_jev=not a.no_jev),
+        "align": lambda: align.stage(job, a.align_model, job.methods["timing_wanted"], a.verify_model),
         "check": lambda: check.stage(job, autofix=not a.no_autofix),
         "subs": lambda: subs.stage(job, a.font, a.layout),
         "render": lambda: render.stage(job, a.out),
@@ -107,6 +112,9 @@ def cmd_status(a: argparse.Namespace) -> int:
     print(f"job:   {job.path}\ntitle: {job.artist} - {job.title}\ntrim:  {job.start:.2f} -> {job.end}")
     for s in STAGES:
         print(f"  [{'x' if s in job.done else ' '}] {s}")
+    for k in ("words", "timing"):
+        if k in job.methods:
+            print(f"{k + ':':<8}{job.methods[k]} ({job.methods.get(k + '_note', '')})")
     rep = job.f("check_report.md")
     if rep.exists():
         print("\n" + rep.read_text(encoding="utf-8"))
@@ -136,6 +144,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--model-dir", type=Path, default=Path.home() / ".cache" / "karacover" / "models")
     r.add_argument("--verify-model", default="medium.en", help="whisper model for the vocal transcript (verify)")
     r.add_argument("--align-model", default="medium.en", help="whisper model for alignment")
+    r.add_argument("--timing", choices=["standard", "singing"],
+                   help="how words are timed. standard = letter models, section by section (default). "
+                        "singing = a model trained on singing (experimental: better on some songs, worse on others). "
+                        "Both hand over to a simpler method if they fail")
+    r.add_argument("--no-jev", action="store_true",
+                   help="never ask Jev about unclear words, even if AI_GATEWAY_API_KEY is set (own rules decide)")
     r.add_argument("--no-autofix", action="store_true", help="report timing problems but don't fix them")
     r.add_argument("--font", help="bold .ttf to use (default: Segoe UI Bold / Arial Bold / DejaVu Sans Bold)")
     r.add_argument("--layout", choices=["fixed", "two", "scroll", "list"],

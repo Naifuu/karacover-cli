@@ -1,0 +1,221 @@
+"""Which words are really sung: the published lyrics checked word by word against the recording.
+
+  draft      standard.follow() lays the published lyrics along the transcript, with a first timing
+  evidence   six transcripts (three Whisper models, each on the vocal stem and on the full mix), two
+             letter models and the singing model, looked at for every word (evidence.py, facts.py)
+  decision   Jev, if there is a key (jev.py); else rules on the same facts (facts.rules)
+
+If anything here fails, the lyrics of the verify stage stay as they are.
+
+Writes words.json: the sung lines with their rough times, the timing of the draft, what was changed and
+which method decided. evidence.json holds what it was decided on; transcripts.json, sound.npz and sing.npz
+are caches.
+
+  python -m karacover.words evidence.json [--no-jev]     only the decision, from a saved evidence.json
+"""
+from __future__ import annotations
+
+import difflib
+import json
+
+from . import evidence, facts, jev, lyrics, singmodel, standard
+from .sound import Sound, device, free_gpu, only_free_memory
+from .util import Job, log
+
+MODELS = ("medium.en", "large-v3-turbo", "large-v3")
+
+
+def reason(e: BaseException) -> str:
+    """One short line for the log and the reports."""
+    text = str(e).strip().splitlines()
+    name = "out of GPU memory" if type(e).__name__ == "OutOfMemoryError" else type(e).__name__
+    return name if name.startswith("out of") or not text else f"{name}: {text[0][:160]}"
+
+
+def sound_of(job: Job) -> Sound:
+    from .verify import fingerprint
+    return Sound(job.f("vocals.wav"), job.f("sound.npz"), fingerprint(job.f("vocals.wav")))
+
+
+def singing_of(job: Job) -> list[dict]:
+    from .verify import fingerprint
+    return singmodel.measure(job.f("vocals.wav"), job.f("sing.npz"), fingerprint(job.f("vocals.wav")))
+
+
+def transcripts(job: Job, first_model: str, first: list[dict]) -> dict[str, list[dict]]:
+    """The six transcripts; the one of the verify stage is used again if it fits."""
+    from .verify import fingerprint
+    files = {"stem": job.f("vocals.wav"), "mix": job.f("audio.wav")}
+    cache, key = job.f("transcripts.json"), [fingerprint(p) for p in files.values()]
+    done: dict = {}
+    if cache.exists():
+        data = json.loads(cache.read_text(encoding="utf-8"))
+        if data.get("audio") == key:
+            done = data["transcripts"]
+    if first_model == MODELS[0]:
+        done[f"{MODELS[0]}/stem"] = first
+    import stable_whisper
+    import torch
+    for name in MODELS:
+        todo = [k for k in files if f"{name}/{k}" not in done]
+        if not todo:
+            continue
+        log(f"transcribing with whisper {name} ({' and '.join(todo)})")
+        model = stable_whisper.load_model(name, device=device())
+        for k in todo:
+            torch.manual_seed(0)
+            r = model.transcribe(str(files[k]), word_timestamps=True, condition_on_previous_text=False, language="en",
+                                 vad=k == "stem", verbose=None)
+            done[f"{name}/{k}"] = [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3),
+                                    "p": round(w.probability, 3)} for g in r.segments for w in g.words]
+        del model
+        free_gpu()
+        cache.write_text(json.dumps({"audio": key, "transcripts": done}), encoding="utf-8")
+    return {f"{m}/{k}": done[f"{m}/{k}"] for m in MODELS for k in files}
+
+
+def final_words(ev: dict, out: set[str], add: set[str]) -> list[dict]:
+    """The sung words in order, each with its line in ev."""
+    by: dict = {}
+    for c in ev["extra"]:
+        if c["id"] in add:
+            by.setdefault(c["after"], []).append(c)
+    seq = sorted(by.get("w-1", []), key=lambda c: c["s"])
+    for w in ev["words"]:
+        if w["id"] not in out:
+            seq.append(w)
+        seq += sorted(by.get(w["id"], []), key=lambda c: c["s"])
+    at = facts.Context(ev)
+    start = lambda w: at.R[at.pos[w["id"]]][1]  # noqa: E731
+    rows = []
+    for i, h in enumerate(seq):
+        if h["id"] in at.pos:
+            rows.append({"w": h["w"], "s": h["s"], "e": h["t"][1], "line": h["line"]})
+            continue
+        # an added word after the last word of a line opens the next line, unless it follows closely
+        nx = next((x for x in seq[i + 1:] if x["id"] in at.pos), None)
+        pv = next((x for x in reversed(seq[:i]) if x["id"] in at.pos), None)
+        opens = nx and (pv is None or nx["line"] == pv["line"] or start(nx) - h["s"] < h["s"] - start(pv) + 1.2)
+        rows.append({"w": h["w"].strip(), "s": h["s"], "e": h["e"], "line": (nx if opens else pv or nx or h)["line"]})
+    return rows
+
+
+def lay_out(draft: dict, timed: list[list], final: list[dict]) -> tuple[list[dict], list[str]]:
+    """The final words in the lines of the draft, and what changed. A whole line of the draft never goes."""
+    V = [(li, w) for li, (l, t) in enumerate(zip(draft["lines"], timed)) for w, x in zip(l["words"], t) if x]
+    a, b, out, changes = [w["w"].lower() for _, w in V], [w["w"].lower() for w in final], [], []
+    size = {li: sum(x == li for x, _ in V) for li, _ in V}
+    for op, i, j, x, y in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            out += V[i:j]
+            continue
+        gone = [li for li, _ in V[i:j]]
+        if any(gone.count(li) == size[li] for li in set(gone)):
+            out += V[i:j]
+            continue
+        changes += [f"not sung: '{w['w']}'" + (f" at {w['t'][0]:.1f}s" if w["t"] else "") for _, w in V[i:j]]
+        for q in range(x, y):
+            f = final[q]
+            before_next = y < len(final) and final[y]["line"] == f["line"] and j < len(V)
+            li = V[j][0] if before_next or not i else V[i - 1][0]
+            out.append((li, {"w": f["w"], "t": [f["s"], max(f["e"], f["s"])], "ti": None, "added": True}))
+            changes.append(f"sung as well: '{f['w']}' at {f['s']:.1f}s")
+    lines = []
+    for li in range(len(draft["lines"])):
+        ws = [w for k, w in out if k == li]
+        if ws:
+            lines.append({"text": " ".join(w["w"] for w in ws), "words": ws})
+    return lines, changes
+
+
+def measure(job: Job, transcript: list[dict], model_name: str) -> dict:
+    """Everything the decision needs: {"draft", "timed", "evidence"}. Raises if it cannot be made."""
+    text = lyrics.clean(job.f("lyrics.source.txt").read_text(encoding="utf-8"), brackets=True)
+    sound = sound_of(job)
+    draft = standard.follow(text, transcript)
+    timed = standard.timed(draft, sound, standard.sections(sound.db, sound.notes, transcript))
+    six = transcripts(job, model_name, transcript)
+    ev = evidence.collect(draft, timed, six, sound, singing_of(job))
+    data = json.dumps({"draft": {"lines": draft["lines"]}, "timed": timed, "evidence": ev}, ensure_ascii=False,
+                      default=float)
+    job.f("evidence.json").write_text(data, encoding="utf-8")
+    return json.loads(data)
+
+
+def decide(m: dict, use_jev: bool = True) -> dict:
+    """The content of words.json from the result of measure()."""
+    ev = m["evidence"]
+    its = facts.items(ev)
+    method, note, key = "rules", "Jev was switched off with --no-jev", None
+    if use_jev:
+        key = jev.api_key()
+        note = f"Jev skipped: no {jev.KEY}"
+    if key and its:
+        try:
+            out, add = jev.decide(its, key)
+            method, note = "jev", f"Jev decided {len(its)} unclear words"
+        except Exception as e:  # noqa: BLE001 - never lose the video over an optional service
+            note = f"Jev failed ({e if isinstance(e, jev.JevError) else type(e).__name__})"
+    elif key:
+        note = "Jev not needed: no unclear words"
+    if method == "rules":
+        out, add = facts.rules(its)
+        note += f"; own rules decided {len(its)} unclear words" if its else ""
+    lines, changes = lay_out(m["draft"], m["timed"], final_words(ev, out, add))
+    return {"method": method, "note": note, "unclear": len(its), "changes": changes, "lines": lines,
+            "draft": standard.as_lines(m["timed"])}
+
+
+def stage(job: Job, transcript: list[dict], model_name: str, use_jev: bool = True) -> None:
+    """Checked words into lyrics.txt and words.json; on any failure the verify result stays."""
+    job.f("words.json").unlink(missing_ok=True)
+    try:
+        with only_free_memory():
+            w = decide(measure(job, transcript, model_name), use_jev)
+    except Exception as e:  # noqa: BLE001 - never lose the video over the finer check
+        note = f"finer word check failed ({reason(e)}); using the lyrics of the plain check"
+        w = {"method": "verify", "note": note, "unclear": None, "changes": []}
+    log(f"words: {w['note']}")
+    job.methods["words"], job.methods["words_note"] = w["method"], w["note"]
+    job.save()
+    if w["method"] != "verify":
+        job.f("words.json").write_text(json.dumps(w, ensure_ascii=False, default=float), encoding="utf-8")
+        job.f("lyrics.txt").write_text("\n".join(l["text"] for l in w["lines"]) + "\n", encoding="utf-8")
+        log(f"words: {sum(len(l['words']) for l in w['lines'])} words in {len(w['lines'])} lines, "
+            f"{len(w['changes'])} words changed after the check")
+    if job.f("verify_report.md").exists():
+        with open(job.f("verify_report.md"), "a", encoding="utf-8") as f:
+            f.write("\n".join(["", "## Word check", "", f"- {w['note']}", *(f"- {c}" for c in w["changes"])]) + "\n")
+
+
+def load(job: Job) -> dict | None:
+    """words.json, if lyrics.txt still says the same (it may have been edited by hand)."""
+    if not job.f("words.json").exists():
+        return None
+    try:
+        w = json.loads(job.f("words.json").read_text(encoding="utf-8"))
+        same = [" ".join(l["text"].split()) for l in w["lines"]] == lyrics.lines(job)
+    except (ValueError, KeyError):
+        return None
+    return w if same else None
+
+
+def main(argv: list[str]) -> int:
+    """Decide again from a saved evidence.json and print the sung lines. No audio, GPU or models needed."""
+    from pathlib import Path
+
+    from .util import utf8_stdio
+    utf8_stdio()
+    files = [a for a in argv if not a.startswith("--")]
+    if len(files) != 1:
+        print("usage: python -m karacover.words evidence.json [--no-jev]")
+        return 2
+    w = decide(json.loads(Path(files[0]).read_text(encoding="utf-8")), "--no-jev" not in argv)
+    log(f"words: {w['note']}")
+    print("\n".join([f"method: {w['method']}", *(f"- {c}" for c in w["changes"]), "", *(l["text"] for l in w["lines"])]))
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main(sys.argv[1:]))
