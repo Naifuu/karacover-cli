@@ -2,6 +2,11 @@
 
 ## 0.2.0
 
+**Look**
+- Four fixed rows. Lines never move; a finished line is replaced in place. `--layout two`, `scroll` and `list` are the other looks.
+- The yellow fill and the ball follow every syllable.
+- A lead-in bar with the ball glides to the first word, at the start and after longer pauses.
+
 **Words**
 - Six transcripts instead of one decide which lines are sung. A line is no longer lost because one transcript missed it.
 - Every doubtful word is checked against the recording. The program's own rules decide. `--jev` asks Jev instead: an online service, experimental, needs a key, only text is sent.

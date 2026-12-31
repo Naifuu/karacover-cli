@@ -1,127 +1,170 @@
-# karacover CLI
+# karacover
 
-**From link to ready-made karaoke version.**
+**From a link to a ready-made karaoke video.**
 
-Built for vocal practice on covers, which are the down-to-earth versions singing teachers like to work from. Give it a YouTube link and it produces a karaoke video of that exact performance.
+Give karacover a YouTube link. It removes the vocals, works out which words are really sung in that performance, times them to the singer, and gives you a karaoke video.
 
-**English songs only for now:** the `verify` and `align` stages run Whisper in English.
+It is made for practising covers, acoustic and live versions, which rarely follow the official lyrics line by line.
 
 ```
 karacover run "https://youtu.be/<id>"
 ```
 
-**What you get:** a 1080p H.264/AAC MP4 with fast start, so it streams in most web and chat players. It has:
-- **Audio:** the original performance with the **vocals removed**.
-- **Background:** the video blurred and darkened, so the lyrics are the focus. Square or vertical videos keep their shape, with blurred fill at the sides instead of black bars.
-- **Centred lyrics:** upcoming lines are previewed below, and each word fills in gold as it's sung.
-- **Bouncing ball:** lands on every syllable at the moment it's sung.
-- **Four fixed rows:** a line never moves. A sung line is replaced in place, from top to bottom, then from the top again, if possible between two phrases. `--layout two` gives two alternating rows, `--layout scroll` five scrolling lines.
-- **Lead-in:** at the start and after each long pause, a bar with the ball on top glides to the first word and reaches it when the singing starts.
-- **Cards:** a title card during the intro and instrumental cards with progress bars during breaks.
+**Made for English songs.** Other languages may run, but they are not supported yet.
+
+It works without any API key. [Jev](#set-up-jev-optional) is an optional, experimental helper for the lyrics.
+
+## What you get
+
+A 1080p MP4 that streams in most web and chat players:
+
+- **The original performance without the vocals.**
+- **Lyrics that match what is sung.** Skipped lines are left out, repeated choruses are repeated, and small words the singer adds, such as "yeah" or "see", are kept.
+- **Four fixed rows.** Lines never move. A finished line is replaced in place.
+- **Yellow fill, syllable by syllable.** It shows when to start and how long to hold. Words are split the way they are sung: "hol-ding", not "hold-ing".
+- **A bouncing ball** that lands on every syllable.
+- **A lead-in.** At the start and after longer pauses, a small bar with the ball on top glides to the first word and gets there exactly when the singing starts.
+- **A blurred, darkened version of the video** as the background, plus a title card and cards for instrumental breaks.
+
+Prefer another look? `--layout two` shows two alternating rows, `--layout scroll` shows five scrolling lines, and `--layout list` is the original centred list.
 
 ## How it works
 
-| Stage | What happens | Output (in the job folder) |
-|---|---|---|
-| `download` | yt-dlp, with a fallback that fetches the streams separately and merges them | `source.mkv` |
-| `prepare` | picks the trim points (leading/trailing silence, or `--start/--end`) and extracts the audio | `audio.wav` |
-| `separate` | BS-RoFormer vocal/instrumental split (audio-separator, GPU) | `vocals.wav`, `instrumental.wav` |
-| `lyrics` | identifies the original song from the video metadata (confirmed with an LRCLIB search), fetches the official lyrics from LRCLIB and cleans them. `--lyrics FILE` overrides this and `verify` | `song.json`, `lyrics.source.txt`, `lyrics.official.txt` |
-| `verify` | follows the performance: aligns the official lines to a Whisper transcript of the vocal stem and decides which lines are sung, in what order and how many times (skipped lines dropped, repeated choruses and phrases repeated). The wording always stays official. Every change is listed in the report. Stops if the lyrics clearly belong to another song | `lyrics.txt`, `transcript.json`, `verify_report.md/.json` |
-| `align` | word-level forced alignment on the vocal stem (stable-ts / Whisper) | `timing.json`, `timing.raw.json` |
-| `check` | compares the timings with the vocal stem's level and auto-fixes the known failure modes | `timing.json`, `check_report.md` |
-| `subs` | builds the animated ASS subtitles (libass), with the tempo estimated for the lead-in bar | `karaoke.ass` |
-| `render` | burns everything in with ffmpeg as H.264/AAC with faststart | `<title> - KARAOKE.mp4` |
+| Stage | What happens |
+|---|---|
+| `download` | Fetches the video with yt-dlp |
+| `prepare` | Cuts silence at both ends, or uses your `--start` and `--end` |
+| `separate` | Splits vocals and instruments (BS-RoFormer) |
+| `lyrics` | Identifies the song and gets the official lyrics from LRCLIB |
+| `verify` | Compares the lyrics with the singing and decides which words are really sung |
+| `align` | Finds the start and end of every word and syllable |
+| `check` | Looks for timing mistakes and fixes the known ones |
+| `subs` | Builds the animated lyrics |
+| `render` | Puts everything together with ffmpeg |
 
-**Job folders:** each video gets `work/<video-id>/`. Finished stages are recorded in `job.json`, so a re-run resumes where it stopped. A stage that runs again marks every later stage as not done.
+Each video gets its own folder, `work/<video-id>/`. If a run stops, the next one continues where it left off.
 
-**Redoing part of a job:**
-- **Wrong song found:** `karacover run <url> --artist "Artist" --title "Song"`; everything from `lyrics` onward is redone.
-- **Song not identified (exit code 3):** karacover prints `NEEDS_SONG {"guesses": [...]}` with its top guesses. Pick one and rerun with `--artist/--title` as above.
-- **Fix timings by hand:** edit `timing.json`, then `karacover run <url> --from subs`.
-- **Change the trim:** run with `--start/--end`; everything from `prepare` onward is redone.
-- **Check progress:** `karacover status <url>` shows the stages and the timing report.
+### Which words are sung
+
+The official lyrics provide the wording. Several speech-recognition passes over the vocals, plus measurements of the sound itself, show what was really sung. Clear cases are settled by rules.
+
+With `--jev`, **Jev** decides the unclear ones instead. This is optional and experimental: see [Set up Jev](#set-up-jev-optional).
+
+### When they are sung
+
+There are two timing methods:
+
+- **`--timing standard`** (default): the most reliable one, also on songs we did not tune it for.
+- **`--timing singing`** (experimental): uses a model trained on singing. It handles breaths, short pauses and unusual pronunciation better on some songs and is worse on others. Try it if the default feels off.
 
 ## Install
 
-**Tested on:** Windows with an NVIDIA RTX GPU (PyTorch CUDA 12.8 build), end to end on two songs. On macOS, only the imports and the lyrics lookup were checked; the GPU stages were not run there.
+You need:
 
-**Get the code:**
+- **Python 3.10 or newer**
+- **ffmpeg with libass.** Windows: a "full" build, for example from gyan.dev. macOS: `brew install ffmpeg-full`, then add it to your PATH as Homebrew explains. Linux: your distribution's `ffmpeg`. To check, run `ffmpeg -filters` and look for `ass`.
+- **A JavaScript runtime** such as [Deno](https://deno.com). yt-dlp needs one for YouTube.
+- **An NVIDIA GPU** for reasonable speed. It also runs on a CPU, but much slower.
 
 ```bash
 git clone https://github.com/Naifuu/karacover-cli.git
 cd karacover-cli
+python -m venv .venv
 ```
 
-The command it installs is `karacover`.
-
-**You need:**
-- **Python 3.10+.**
-- **ffmpeg with libass** on PATH. Windows: a "full" build (for example from gyan.dev). macOS: `brew install ffmpeg`. Linux: your distribution's `ffmpeg`. Check with `ffmpeg -filters | grep ass` (it must list `ass`).
-- **A JavaScript runtime for yt-dlp,** such as [Deno](https://deno.com). yt-dlp needs one to solve YouTube's challenges; without it some videos fail or lose formats.
-- **An NVIDIA GPU** for reasonable speed. A CPU works too, but separation and alignment are much slower.
-
-**Windows / Linux with an NVIDIA GPU: install the CUDA build of PyTorch first.** Otherwise the separator's dependencies pull in a CPU-only build. The commands use the Windows venv path `.venv/Scripts/python`; on Linux use `.venv/bin/python`.
+**Windows or Linux with an NVIDIA GPU.** Install PyTorch with CUDA first, otherwise you end up with the slow CPU version. On Linux, use `.venv/bin/python` instead of `.venv/Scripts/python`.
 
 ```bash
-python -m venv .venv
 .venv/Scripts/python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
-# pin it so nothing downgrades it to CPU
+# keep that version, so nothing replaces it with a CPU build
 .venv/Scripts/python -c "import torch;print(f'torch=={torch.__version__}')" > constraints.txt
 .venv/Scripts/python -c "import torchaudio;print(f'torchaudio=={torchaudio.__version__}')" >> constraints.txt
 .venv/Scripts/python -m pip install -e . -c constraints.txt --extra-index-url https://download.pytorch.org/whl/cu128
 .venv/Scripts/python -c "import torch;print(torch.cuda.is_available())"   # should print True
 ```
 
-**macOS, or any machine without an NVIDIA GPU:** the CUDA build doesn't apply. Install the plain build (untested end to end):
+**macOS, or no NVIDIA GPU.** Not tested from start to finish.
 
 ```bash
-python3 -m venv .venv
 .venv/bin/python -m pip install torch torchaudio
 .venv/bin/python -m pip install -e .
 ```
 
-**Models are downloaded on first use** from third parties, under their own licences (see [Responsible use](#responsible-use)):
-- separation model (BS-RoFormer, via audio-separator): about 600 MB, saved to `~/.cache/karacover/models` (change with `--model-dir`)
-- Whisper `medium.en` (OpenAI, MIT): about 1.5 GB, saved to `~/.cache/whisper`
+**The first run downloads about 10 GB of models.** In our tests, a song took about four minutes on an NVIDIA RTX card and used about 8 GB of its memory. If the memory runs out, karacover switches to a slower way instead of stopping.
 
-## Options
+## Set up Jev (optional)
 
-```
-karacover [--work DIR] run URL|JOB_DIR [--lyrics FILE] [--out FILE]   # --work: job folders (default ./work)
-            [--artist A] [--title T] [--subtitle S]          # intro card + lyrics search (defaults from YouTube metadata)
-            [--start S] [--end E] [--trim auto|none]         # trim, in source seconds
-            [--sep-model CKPT] [--model-dir DIR] [--verify-model medium.en] [--align-model medium.en]
-            [--font BOLD.ttf] [--no-autofix]
-            [--from STAGE] [--to STAGE]
-karacover status URL|JOB_DIR
-```
+[Jev](https://docs.typesafe.ai) is a small decision model by TypeSafe AI. karacover asks it one kind of question: "is this word really sung here?" In our tests it caught some words the rules missed, but the rules were right more often. That is why it is off unless you ask for it.
 
-**No lyrics found:** if LRCLIB doesn't have the song, save the lyrics to a text file, one sung line per line, and pass `--lyrics FILE`.
+1. Create an API key in the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway). karacover reaches Jev through it.
+2. Copy the example file:
 
-**Separation models:** list them with `audio-separator --list_models`. The default, `model_bs_roformer_ep_317_sdr_12.9755.ckpt`, has the best listed instrumental score (16.5 SDR, signal-to-distortion ratio, higher is cleaner).
+   ```bash
+   cp .env.example .env
+   ```
 
-## Status
+3. Open `.env` and add your key:
 
-**Version:** 0.1, tested end-to-end on two songs.
+   ```
+   AI_GATEWAY_API_KEY=your-key-here
+   ```
 
-**Known gaps:** see [docs/BREAKING_POINTS.md](docs/BREAKING_POINTS.md).
+4. Run karacover with `--jev`:
 
-**Reasoning and design notes:** see [docs/PIPELINE.md](docs/PIPELINE.md).
+   ```bash
+   karacover run "https://youtu.be/<id>" --jev
+   ```
 
-**Planned separate projects:** a GUI and a Telegram bot on top of this CLI.
+   The log says whether Jev was used.
+
+**Good to know:**
+
+- **Cost:** well under a cent per song in our tests. You pay Vercel directly.
+- **Privacy:** only text is sent: the lyrics, what the speech recognition heard, and descriptions of the sound. Your audio and video stay on your computer.
+- **Your key stays with you.** `.env` is ignored by git. Never commit it or share it.
+- **If Jev is unavailable,** you still get your video. karacover falls back to its own rules and says so in the log.
+- **Without `--jev`,** Jev is never contacted, even if you have a key.
+
+## When something is off
+
+| Problem | What to do |
+|---|---|
+| Wrong song found | `karacover run <url> --artist "Artist" --title "Song"` |
+| Song not recognised | karacover stops and prints its best guesses. Pick one and run it again with `--artist` and `--title` |
+| Lyrics not found | Put them in a text file, one sung line per line: `--lyrics FILE` |
+| Talking, a jingle or applause in the video | Cut it off with `--start` and `--end`, in seconds |
+| Timing feels off | Try `--timing singing` |
+| One word is wrong | Edit `timing.json` in the job folder, then run with `--from subs` |
+
+`karacover status <url>` shows how far a job got. `karacover run --help` lists every option.
+
+## Known limits
+
+- **Talking or jingles** before and after the song are not cut automatically yet ([#1](https://github.com/Naifuu/karacover-cli/issues/1)).
+- **Vocal runs** are shown as one long word. When a singer rolls a word into "a-ah-o-ooh", the separate notes are not shown.
+- **The end of a fading note** is hard to place, so the fill can stop a little early or late.
+- **Unusual pronunciation** can shift a word.
+- **Small words** such as "and" or "it" are sometimes missed or added.
+- **It has only been checked closely on a few songs.** Expect mistakes on new ones.
+
+More detail: [docs/BREAKING_POINTS.md](docs/BREAKING_POINTS.md) and [docs/PIPELINE.md](docs/PIPELINE.md).
+
+## Planned
+
+- Finding the start and end of the song automatically
+- Following the beat, with a visual count for the singer ([#13](https://github.com/Naifuu/karacover-cli/issues/13))
+- A practice export with separate vocals and a metronome ([#9](https://github.com/Naifuu/karacover-cli/issues/9))
 
 ## Responsible use
 
-karacover is for personal practice. Use it only with recordings you own, recordings you have permission to use, or content whose licence allows it (for example, Creative Commons).
+karacover is for personal practice. Use it with recordings you own, have permission to use, or whose licence allows it.
 
-- Downloading from YouTube may be against YouTube's Terms of Service. Check them, and respect the rights of the performers and songwriters.
-- The output contains the original recording and the song's lyrics. Don't publish or share it unless you hold the rights to both.
-- Lyrics are fetched from a third-party service (LRCLIB) for your own use. They are not stored in this repository.
-- Separation and speech models are downloaded from third parties and are under their own licences. karacover doesn't bundle or redistribute them.
+- Downloading from YouTube may be against its Terms of Service. Please check them.
+- The finished video contains the original recording and the song's lyrics. Don't publish or share it unless you have the rights to both.
+- Lyrics come from LRCLIB for your own use. None are stored in this repository.
 
-This project is not affiliated with YouTube, Google, LRCLIB or any artist.
+karacover is not affiliated with YouTube, Google, LRCLIB, TypeSafe AI or any artist.
 
 ## License
 
-[MIT](LICENSE). This covers karacover's code only, not the tools it calls (yt-dlp, ffmpeg), the models it downloads, or any content you process with it.
+[MIT](LICENSE), for karacover's own code. The models and tools it downloads have their own licences, and **some of the models allow non-commercial use only**. The list is in [docs/PIPELINE.md](docs/PIPELINE.md).
