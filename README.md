@@ -26,6 +26,8 @@ A 1080p MP4 that streams in most web and chat players:
 - **A lead-in.** At the start and after longer pauses, a small bar with the ball on top glides to the first word and gets there exactly when the singing starts.
 - **A blurred, darkened version of the video** as the background, plus a title card and cards for instrumental breaks.
 
+Want to sing along with the singer? `--voice` leaves the voice in. See [With the singer's voice](#with-the-singers-voice).
+
 Prefer another look? `--layout two` shows two alternating rows, `--layout scroll` shows five scrolling lines, and `--layout list` is the original centred list.
 
 ## How it works
@@ -56,6 +58,15 @@ There are two timing methods:
 
 - **`--timing standard`** (default): the most reliable one, also on songs we did not tune it for.
 - **`--timing singing`** (experimental): uses a model trained on singing. It handles breaths, short pauses and unusual pronunciation better on some songs and is worse on others. Try it if the default feels off.
+
+### With the singer's voice
+
+`karacover run <url> --voice` makes the same video with the original sound. The lyrics, the timing and the picture do not change.
+
+- You can have both versions of a song. If one is made already, the other needs only the render.
+- The files have different names: `<title> - KARAOKE.mp4` and `<title> - KARAOKE with voice.mp4`. If you set `--out`, choose two names yourself.
+- karacover does not remember the option. Without it, the voice is removed.
+- `karacover status <url>` shows which versions are made.
 
 ## Install
 

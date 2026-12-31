@@ -38,11 +38,16 @@ def video_filter(subs: str | None = "ass=karaoke.ass:fontsdir=fonts", size: tupl
             f"[fill][fit]overlay=(W-w)/2:(H-h)/2,setsar=1{tail}[v]")
 
 
-def stage(job: Job, out: Path | None, crf: int = 21, maxrate: str = "3500k") -> Path:
+def stage(job: Job, out: Path | None, voice: bool = False, crf: int = 21, maxrate: str = "3500k") -> Path:
     if out is None:
         name = f"{job.title} - KARAOKE.mp4" if job.title else f"{job.video_id} - KARAOKE.mp4"
-        out = Path.cwd() / slug(name, 120)
+        name = slug(name, 120)
+        if voice:  # after the cut to 120, so a long title never gives both versions one name
+            name = name.removesuffix(".mp4") + " with voice.mp4"
+        out = Path.cwd() / name
     out = out.resolve()
+    # both are the cut section, from the same first sample: the original sound, or without the voice
+    sound = "audio.wav" if voice else "instrumental.wav"
     fps = job.fps or 25
     dur = (job.end - job.start) if job.end else None
     cmd = [need("ffmpeg"), "-hide_banner", "-loglevel", "error", "-stats", "-y",
@@ -50,7 +55,7 @@ def stage(job: Job, out: Path | None, crf: int = 21, maxrate: str = "3500k") -> 
     if dur:
         cmd += ["-t", f"{dur:.3f}"]
     # ffmpeg runs inside the job dir so the ass filter only sees relative paths (no escaping issues)
-    cmd += ["-i", "source.mkv", "-i", "instrumental.wav", "-filter_complex",
+    cmd += ["-i", "source.mkv", "-i", sound, "-filter_complex",
             video_filter(size=video_size(job.path / "source.mkv")),
             "-map", "[v]", "-map", "1:a",
             "-r", f"{fps:g}", "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-level", "4.1",

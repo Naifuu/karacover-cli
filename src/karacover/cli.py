@@ -3,6 +3,7 @@
   karacover run URL                              full pipeline: finds the lyrics itself (resumes where it left off)
   karacover run URL --artist A --title T         ... when the song is identified wrong
   karacover run URL --lyrics lyrics.txt          ... with your own lyrics, used as is
+  karacover run URL --voice                      ... with the singer's voice left in the video
   karacover run URL --from subs                  redo from a stage (e.g. after editing timing.json)
   karacover status URL|JOB_DIR                   show stage progress and the check report
 """
@@ -60,6 +61,8 @@ def cmd_run(a: argparse.Namespace) -> int:
         job.artist = a.artist
     if a.subtitle is not None:
         job.subtitle = a.subtitle
+    if "render" in job.done:  # made before --voice existed: the voice was always removed
+        job.methods.setdefault("videos", {"without_voice": None})
     job.save()
     if a.from_stage:
         job.reset_from(STAGES, a.from_stage)
@@ -77,6 +80,10 @@ def cmd_run(a: argparse.Namespace) -> int:
     if a.jev and "verify" in job.done and not job.methods.get("jev_wanted"):
         job.reset_from(STAGES, "verify")
     job.methods["jev_wanted"] = a.jev or job.methods.get("jev_wanted", False)
+    # the two versions differ only in the sound, so the other one needs only a render
+    version = "with_voice" if a.voice else "without_voice"
+    if "render" in job.done and version not in job.methods["videos"]:
+        job.reset_from(STAGES, "render")
     job.save()
     log(f"job: {job.path}")
 
@@ -91,7 +98,7 @@ def cmd_run(a: argparse.Namespace) -> int:
         "align": lambda: align.stage(job, a.align_model, job.methods["timing_wanted"], a.verify_model),
         "check": lambda: check.stage(job, autofix=not a.no_autofix),
         "subs": lambda: subs.stage(job, a.font, a.layout),
-        "render": lambda: render.stage(job, a.out),
+        "render": lambda: render.stage(job, a.out, a.voice),
     }
     last = STAGES.index(a.to_stage) if a.to_stage else len(STAGES) - 1
     for name in STAGES[:last + 1]:
@@ -99,8 +106,14 @@ def cmd_run(a: argparse.Namespace) -> int:
             continue
         t = time.time()
         log(f"== {name}")
+        if name != "render":
+            job.methods.pop("videos", None)  # videos made before this are out of date
         job.reset_from(STAGES, name)  # a stage that runs again makes everything after it stale
         result = runners[name]()
+        if name == "render":
+            # one entry per file: with the same --out, the new video has replaced the other one
+            kept = {k: v for k, v in job.methods.get("videos", {}).items() if v != str(result)}
+            job.methods["videos"] = {**kept, version: str(result)}
         job.mark(name)
         log(f"   {name} done in {time.time() - t:.0f}s")
         if name == "render":
@@ -118,6 +131,8 @@ def cmd_status(a: argparse.Namespace) -> int:
     for k in ("words", "timing"):
         if k in job.methods:
             print(f"{k + ':':<8}{job.methods[k]} ({job.methods.get(k + '_note', '')})")
+    for k, v in job.methods.get("videos", {"without_voice": None} if "render" in job.done else {}).items():
+        print(f"video:  {k.split('_')[0]} the singer's voice{f' ({v})' if v else ''}")
     rep = job.f("check_report.md")
     if rep.exists():
         print("\n" + rep.read_text(encoding="utf-8"))
@@ -135,7 +150,11 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("target", help="YouTube URL or an existing job folder")
     r.add_argument("--lyrics", type=Path,
                    help="your own lyrics, one sung line per line; used as is (no fetch, no verify)")
-    r.add_argument("--out", type=Path, help="output .mp4 (default: '<title> - KARAOKE.mp4' in cwd)")
+    r.add_argument("--out", type=Path, help="output .mp4 (default: '<title> - KARAOKE.mp4' in cwd; with "
+                                            "--voice: '<title> - KARAOKE with voice.mp4')")
+    r.add_argument("--voice", action="store_true",
+                   help="keep the singer's voice in the video (without it, the voice is removed). "
+                        "Lyrics and picture are the same; the other version needs only a new render")
     r.add_argument("--title", help="song title: for the intro card and the lyrics search")
     r.add_argument("--artist", help="original artist: for the intro card and the lyrics search")
     r.add_argument("--subtitle", help="third line of the intro card (e.g. 'acoustic cover')")
