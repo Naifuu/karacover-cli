@@ -31,6 +31,7 @@ from .sound import Sound, device, free_gpu, only_free_memory
 from .util import Job, level_db, log
 
 MODELS = ("medium.en", "large-v3-turbo", "large-v3")
+FAR = 3.0                            # seconds: an added word further from its line does not belong to it
 
 
 def reason(e: BaseException) -> str:
@@ -85,7 +86,7 @@ def transcripts(job: Job, first_model: str, first: list[dict]) -> dict[str, list
 
 
 def final_words(ev: dict, out: set[str], add: set[str]) -> list[dict]:
-    """The sung words in order, each with its line in ev."""
+    """The sung words in order, each with its line in ev; "id": only for the published ones."""
     by: dict = {}
     for c in ev["extra"]:
         if c["id"] in add:
@@ -100,7 +101,7 @@ def final_words(ev: dict, out: set[str], add: set[str]) -> list[dict]:
     rows = []
     for i, h in enumerate(seq):
         if h["id"] in at.pos:
-            rows.append({"w": h["w"], "s": h["s"], "e": h["t"][1], "line": h["line"]})
+            rows.append({"id": h["id"], "w": h["w"], "s": h["s"], "e": h["t"][1], "line": h["line"]})
             continue
         # an added word after the last word of a line opens the next line, unless it follows closely
         nx = next((x for x in seq[i + 1:] if x["id"] in at.pos), None)
@@ -110,31 +111,88 @@ def final_words(ev: dict, out: set[str], add: set[str]) -> list[dict]:
     return rows
 
 
-def lay_out(draft: dict, timed: list[list], final: list[dict]) -> tuple[list[dict], list[str]]:
-    """The final words in the lines of the draft, and what changed. A whole line of the draft never goes."""
-    V = [(li, w) for li, (l, t) in enumerate(zip(draft["lines"], timed)) for w, x in zip(l["words"], t) if x]
-    a, b, out, changes = [w["w"].lower() for _, w in V], [w["w"].lower() for w in final], [], []
-    size = {li: sum(x == li for x, _ in V) for li, _ in V}
-    for op, i, j, x, y in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if op == "equal":
-            out += V[i:j]
+def places(draft: dict, ev: dict) -> dict[str, tuple[int, int]]:
+    """Where the published words of the evidence stand in the draft: id -> (line, word). The evidence leaves out
+    ad-lib lines and the words that follow() added, so its line numbers are not those of the draft."""
+    lines: dict[int, list[dict]] = {}
+    for w in ev["words"]:
+        lines.setdefault(w["line"], []).append(w)
+    found, li = {}, -1
+    for ws in lines.values():
+        for n in range(li + 1, len(draft["lines"])):
+            own, at = draft["lines"][n]["words"], []
+            for w in ws:                                     # its words, in order
+                k = next((k for k in range(at[-1] + 1 if at else 0, len(own))
+                          if own[k]["w"] == w.get("published", w["w"]) and not own[k].get("adlib")), None)
+                if k is None:
+                    break
+                at.append(k)
+            if len(at) == len(ws):
+                li = n
+                found.update({w["id"]: (n, k) for w, k in zip(ws, at)})
+                break
+    return found
+
+
+def lay_out(draft: dict, timed: list[list], final: list[dict], at: dict[str, tuple[int, int]]) -> tuple[list[dict], list[str]]:
+    """The final words in the lines of the draft, and what changed. A whole line of the draft never goes.
+    at: places() of the published words."""
+    sung = {at[f["id"]]: f for f in final if f.get("id") in at}
+    line_of = {f["line"]: at[f["id"]][0] for f in final if f.get("id") in at}
+    first = {li: min(k for l, k in sung if l == li) for li, _ in sung}
+    adlibs = [(li, facts.norm(w["w"])) for li, l in enumerate(draft["lines"]) for w in l["words"] if w.get("adlib")]
+    more: dict[tuple[int, int], list[dict]] = {}             # (line, word) -> added words behind it
+    last, then = None, [at[f["id"]][0] if f.get("id") in at else None for f in final]
+    for n, f in enumerate(final):
+        if f.get("id") in at:
+            last = at[f["id"]]
             continue
-        gone = [li for li, _ in V[i:j]]
-        if any(gone.count(li) == size[li] and not V[i + gone.index(li)][1].get("adlib") for li in set(gone)):
-            out += V[i:j]
+        if f["line"] not in line_of:
             continue
-        out += [v for v in V[i:j] if v[1].get("adlib")]      # most transcripts wrote it, that is enough
-        changes += [f"not sung: '{w['w']}'" + (f" at {w['t'][0]:.1f}s" if w["t"] else "")
-                    for _, w in V[i:j] if not w.get("adlib")]
-        for q in range(x, y):
-            f = final[q]
-            before_next = y < len(final) and final[y]["line"] == f["line"] and j < len(V)
-            li = V[j][0] if before_next or not i else V[i - 1][0]
-            out.append((li, {"w": f["w"], "t": [f["s"], max(f["e"], f["s"])], "ti": None, "added": True}))
-            changes.append(f"sung as well: '{f['w']}' at {f['s']:.1f}s")
-    lines = []
-    for li in range(len(draft["lines"])):
-        ws = [w for k, w in out if k == li]
+        after = next((li for li in then[n:] if li is not None), len(draft["lines"]))
+        shown = next((a for a in adlibs if (last[0] if last else -1) < a[0] < after and a[1] == facts.norm(f["w"])), None)
+        if shown:                                            # an ad-lib line between the two has it already
+            adlibs.remove(shown)
+            continue
+        li = line_of[f["line"]]
+        own = [w["t"] for k, w in enumerate(draft["lines"][li]["words"]) if (li, k) in sung and w["t"]]
+        if own and min(max(a - f["e"], f["s"] - b) for a, b in own) > FAR:
+            continue                                         # talk, or a line of its own: see unlisted.py
+        more.setdefault(last if last and last[0] == li else (li, first[li] - 1), []).append(f)
+    # words that follow() added already stay, if the decision added them too: {(line, word): its word}
+    own, known = set(at.values()), {}
+    for li, (l, t) in enumerate(zip(draft["lines"], timed)):
+        for k, (w, x) in enumerate(zip(l["words"], t)):
+            if x and (li, k) not in own and not w.get("adlib"):
+                known[li, k] = next((f for f in more.get((li, k - 1), []) if facts.norm(f["w"]) == facts.norm(w["w"])), None)
+    for (li, k), f in known.items():
+        if f:
+            f["draft"] = draft["lines"][li]["words"][k]
+    lines, changes = [], []
+
+    def new(f):
+        if f.get("draft"):
+            return f["draft"]
+        changes.append(f"sung as well: '{f['w']}' at {f['s']:.1f}s")
+        return {"w": f["w"], "t": [f["s"], max(f["e"], f["s"])], "ti": None, "added": True}
+
+    for li, (l, t) in enumerate(zip(draft["lines"], timed)):
+        whole = not any((li, k) in sung for k in range(len(l["words"])))
+        ws = [new(f) for f in more.get((li, -1), [])]
+        for k, (w, x) in enumerate(zip(l["words"], t)):
+            f, behind = sung.get((li, k)), more.get((li, k), [])
+            if f and x:
+                ws.append(w)
+                if f["w"] != w["w"]:
+                    ws[-1] = {**w, "w": f["w"]}
+                    changes.append(f"'{w['w']}' is sung as '{f['w']}' at {f['s']:.1f}s")
+            elif f:
+                ws.append(new(f))                            # the timing had left it out
+            elif x and (whole or w.get("adlib")):            # an ad-lib: most transcripts wrote it, that is enough
+                ws.append(w)
+            elif x and not known.get((li, k)):
+                changes.append(f"not sung: '{w['w']}'" + (f" at {w['t'][0]:.1f}s" if w["t"] else ""))
+            ws += [new(q) for q in behind]
         if ws:
             lines.append({"text": " ".join(w["w"] for w in ws), "words": ws})
     return lines, changes
@@ -153,7 +211,8 @@ def _bulk(line: dict) -> list[list[float]]:
 
 def keep_lines(draft: dict, floor: list[str], loud, transcript: list[dict]) -> list[str]:
     """The plain check of the verify stage is the floor: a whole line it has and the draft lost comes back,
-    if there is singing in its place that no word of the draft explains (misheard words explain nothing).
+    if there is singing in its place that no word of the draft explains (misheard words explain nothing, but where
+    most transcripts agree on other words, see unlisted.add(), those are spoken there).
     Its place is where the transcript of that check has it, else the gap between its neighbours. Lines of
     nothing but "la da" stay out: hums are loud too. loud: voice or not, every 10 ms.
     Returns what was done, in plain words."""
@@ -170,7 +229,7 @@ def keep_lines(draft: dict, floor: list[str], loud, transcript: list[dict]) -> l
             lost.setdefault(0 if before is None else a[before][0] + 1, []).append(k)
     free = np.array(loud, bool)
     times = [_bulk(l) for l in draft["lines"]]
-    for start, end in (t for l in times for t in l):           # a word explains a second at most
+    for start, end in [*(t for l in times for t in l), *draft.get("other", [])]:     # a word explains a second at most
         free[int(start * 100):int(min(end, start + 1) * 100) + 1] = False
     at: dict[int, list] = {}                                 # line of the plain check -> where it was heard
     T = [w for w in transcript if heard.plain(w["w"])]
@@ -235,6 +294,7 @@ def decide(m: dict, use_jev: bool = False) -> dict:
     """The content of words.json from the result of measure()."""
     ev = m["evidence"]
     facts.respell(ev)
+    at = places(m["draft"], ev)
     adlibs = [w["t"][0] for l in m["draft"]["lines"] for w in l["words"] if w.get("adlib")]
     its = [x for x in facts.items(ev) if not (x["kind"] == "extra" and facts.norm(x["word"]) in standard.ADLIB
                                               and any(abs(t - x["s"]) < .6 for t in adlibs))]
@@ -254,7 +314,7 @@ def decide(m: dict, use_jev: bool = False) -> dict:
         out, add = facts.rules(its)
         note = "; ".join([*([note] if note else []), f"own rules decided {len(its)} unclear words"])
     add = facts.whole_stretches(its, add)
-    lines, changes = lay_out(m["draft"], m["timed"], final_words(ev, out, add))
+    lines, changes = lay_out(m["draft"], m["timed"], final_words(ev, out, add), at)
     return {"method": method, "note": note, "unclear": len(its), "changes": m["draft"].get("notes", []) + changes,
             "lines": lines, "transcript": m["draft"].get("transcript"), "draft": standard.as_lines(m["timed"])}
 

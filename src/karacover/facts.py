@@ -297,7 +297,8 @@ def whole_stretches(its: list[dict], add: set[str]) -> set[str]:
 
 def respell(ev: dict) -> None:
     """A published word nobody wrote gets the word that the transcripts agree on, if the same line has that one
-    elsewhere in the song ("taste" / "tastes"). Changes ev; doing it twice changes nothing more."""
+    elsewhere in the song ("taste" / "tastes"). Changes ev, "published" keeps the old word; doing it twice
+    changes nothing more."""
     lines: dict[int, list[dict]] = {}
     for w in ev["words"]:
         lines.setdefault(w["line"], []).append(w)
@@ -310,6 +311,7 @@ def respell(ev: dict) -> None:
             if alt and alt != own[k] and wrote.count(alt) >= SURE:
                 twin = next((t for t, n in zip(texts, normal) if n == own[:k] + [alt] + own[k + 1:]), None)
                 if twin:
+                    w["published"] = w.get("published", w["w"])
                     w["w"] = twin[k]
 
 

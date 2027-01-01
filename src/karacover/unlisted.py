@@ -9,6 +9,7 @@ add() then makes new lines of the words that no line explains, as far as most tr
 lost.restore() puts back published lines, so that a published line always wins over one made of transcript words."""
 from __future__ import annotations
 
+from . import layout
 from .evidence import plain, sim
 from .facts import by_sound, sounds_of
 from .standard import ADLIB, letters_of
@@ -17,6 +18,8 @@ ALIKE = .5              # a line whose sounds match what was heard less than thi
 HEARD = .6              # ... unless this share of its words was heard
 AGREE = .7              # share of the heard words that most transcripts agree on
 WORDS, PAUSE = 3, 1.0   # shortest new line; seconds between two lines
+ALONE = 6.0             # a first or last line this many seconds from the others may be the announced title
+CAPITAL = 3.0           # what a capital letter is worth as a place to split; compare layout.break_cost()
 
 
 def share(line: list[str], words: list[str]) -> float:
@@ -78,18 +81,46 @@ def remove(draft: dict) -> list[str]:
     return notes
 
 
+def _song(draft: dict) -> tuple[int, int]:
+    """First and last transcript word of the published lines. Before and after them there is often talk: an
+    announcement, thanks to the audience. The title in an announcement looks like a sung line that stands alone."""
+    T = draft["transcript"]
+    L = [(min(k), max(k)) for l in draft["lines"] if l.get("li") is not None and (k := _heard(l))]
+    if len(L) > 2 and T[L[1][0]]["s"] - T[L[0][1]]["e"] > ALONE:
+        L = L[1:]
+    if len(L) > 2 and T[L[-1][0]]["s"] - T[L[-2][1]]["e"] > ALONE:
+        L = L[:-1]
+    return (L[0][0], L[-1][1]) if L else (len(T), -1)
+
+
+def _split(words: list[dict], lower: set[str]) -> list[list[dict]]:
+    """Transcript words as lines that fit one row of the screen: cut at a pause, a comma, a clause start or where
+    the transcript starts a new sentence. lower: words that are also written with a small letter, so no names."""
+    if layout.approx_width(" ".join(w["w"] for w in words)) <= layout.SOFT_WIDTH or len(words) < 2 * WORDS:
+        return [words]
+
+    def cost(k):                                             # of a cut before word k
+        capital = words[k]["w"][0].isupper() and plain(words[k]["w"]) in lower
+        uneven = abs(2 * k - len(words)) / len(words)
+        return layout.break_cost(words, k - 1, .5, None, 0)[0] - CAPITAL * capital + 2 * uneven
+
+    k = min(range(WORDS, len(words) - WORDS + 1), key=cost)
+    return _split(words[:k], lower) + _split(words[k:], lower)
+
+
 def add(draft: dict) -> list[str]:
-    """Adds the lines the lyrics lack to the draft, in place. Returns what was done, in plain words."""
+    """Adds the lines the lyrics lack to the draft, in place. Returns what was done, in plain words.
+    draft["other"]: when words were heard that stay without a line, talk before and after the song: [[start, end]]."""
     T, notes, lines = draft["transcript"], [], draft["lines"]
-    used = _explained(draft, lines)
-    # before the first and after the last published line there is often talk: an announcement, thanks to the audience
-    own = [i for l in lines if l.get("li") is not None for i in _heard(l)]
-    first_own, last_own = min(own, default=len(T)), max(own, default=-1)
+    used, (begin, end) = _explained(draft, lines), _song(draft)
+    lower = {plain(w["w"]) for w in T if w["w"][:1].islower()} | {
+        plain(w) for l in draft["official"] for w in l if w[:1].islower()}
     runs: list[list[int]] = []
+    draft["other"] = []
     for i, w in enumerate(T):
-        if not first_own < i < last_own or i in used or letters_of(w["w"]) in ADLIB:
+        if i in used or letters_of(w["w"]) in ADLIB:
             continue
-        if runs and runs[-1][-1] == i - 1 and w["s"] - T[i - 1]["e"] < PAUSE:
+        if runs and runs[-1][-1] == i - 1 and i - 1 not in (begin, end) and w["s"] - T[i - 1]["e"] < PAUSE:
             runs[-1].append(i)
         else:
             runs.append([i])
@@ -97,13 +128,17 @@ def add(draft: dict) -> list[str]:
         ks = [i for i in r if T[i]["sure"]]
         if len(ks) < WORDS or len(ks) < AGREE * len(r):
             continue
-        ws = [{"w": T[i]["w"].strip(' .,!?"'), "t": [T[i]["s"], T[i]["e"]], "ti": i} for i in ks]
-        line = {"text": " ".join(w["w"] for w in ws), "li": len(draft["official"]), "words": ws,
-                "span": [T[ks[0]]["s"], T[ks[-1]]["e"]], "unlisted": True}
-        draft["official"].append([w["w"] for w in ws])
-        draft["optional"].append([False] * len(ws))
-        first = lambda l: min((w["t"][0] for w in l["words"] if w["t"]), default=None)  # noqa: E731
-        at = next((k for k, l in enumerate(lines) if first(l) is not None and first(l) > T[ks[0]]["s"]), len(lines))
-        lines.insert(at, line)
-        notes.append(f"sung, but not in the published lyrics: '{line['text']}' at {T[ks[0]]['s']:.1f}s")
+        if not begin < ks[0] < end:
+            draft["other"] += [[T[i]["s"], T[i]["e"]] for i in ks]
+            continue
+        for part in _split([{**T[i], "ti": i} for i in ks], lower):
+            ws = [{"w": w["w"].strip(' .,!?"'), "t": [w["s"], w["e"]], "ti": w["ti"]} for w in part]
+            line = {"text": " ".join(w["w"] for w in ws), "li": len(draft["official"]), "words": ws,
+                    "span": [part[0]["s"], part[-1]["e"]], "unlisted": True}
+            draft["official"].append([w["w"] for w in ws])
+            draft["optional"].append([False] * len(ws))
+            first = lambda l: min((w["t"][0] for w in l["words"] if w["t"]), default=None)  # noqa: E731
+            at = next((k for k, l in enumerate(lines) if first(l) is not None and first(l) > part[0]["s"]), len(lines))
+            lines.insert(at, line)
+            notes.append(f"sung, but not in the published lyrics: '{line['text']}' at {part[0]['s']:.1f}s")
     return notes

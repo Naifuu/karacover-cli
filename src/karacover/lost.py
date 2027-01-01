@@ -27,6 +27,14 @@ def distance(a: list[str], b: list[str]) -> float:
     return d[-1] / max(len(a), len(b), 1)
 
 
+def window(line: list[str], said: list[str]) -> tuple[float, int, int]:
+    """The part of what was said that is most like the line: (distance, first word, end)."""
+    n = len(line)
+    sizes = range(max(1, n - int(n * NEAR)), n + int(n * NEAR) + 1)
+    return min(((distance(line, said[a:a + k]), a, min(a + k, len(said))) for a in range(len(said)) for k in sizes
+                if a + k <= len(said)), default=(1.0, 0, 0))
+
+
 def unexplained(draft: dict, transcripts: dict[str, list[dict]]) -> list[dict[str, list[dict]]]:
     """Stretches of words that stand between two lines of the draft: {transcript: words}, in order of time."""
     R, line, t = [], [], 0.0
@@ -73,15 +81,20 @@ def _restore(draft: dict, transcripts: dict[str, list[dict]]) -> list[str]:
         texts = {k: [facts.norm(w["w"]) for w in v] for k, v in heard.items()}
         best = None
         for key, (li, own) in lines.items():
-            near = {k: d for k, h in texts.items() if (d := distance(list(key), h)) <= NEAR}
+            near = {}
+            for k, h in texts.items():
+                d, i, j = window(list(key), h)
+                if d <= NEAR:
+                    near[k] = (d, heard[k][i:j])
+            at = facts.median([v[0]["s"] for _, v in near.values()]) if near else 0
+            near = {k: (d, v) for k, (d, v) in near.items() if abs(v[0]["s"] - at) < GAP}
             if len(near) >= HEARD:
-                rank = (-len(near), sum(near.values()) / len(near), li in used)
+                rank = (-len(near), sum(d for d, _ in near.values()) / len(near), li in used)
                 if best is None or rank < best[0]:
-                    best = (rank, li, own, min(near, key=near.get))
+                    best = (rank, li, own, min(near.values(), key=lambda x: x[0])[1])
         if best is None:
             continue
-        _, li, own, name = best
-        said = heard[name]
+        _, li, own, said = best
         if any(l.get("span") and facts.norm(l["text"]) == facts.norm(" ".join(own))
                and l["span"][0] < said[-1]["e"] and said[0]["s"] < l["span"][1] for l in draft["lines"]):
             continue                                         # it stands there already, only its words lie apart

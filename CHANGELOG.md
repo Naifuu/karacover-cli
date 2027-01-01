@@ -4,7 +4,9 @@
 
 **Words**
 - Lines the singer sings and the published lyrics lack are now shown, if most of the six transcripts agree on them. Only between published lines: what stands before and after the song is often talk.
-- A published line that was laid over other words goes.
+- Long new lines are split to fit one row, at a pause, a comma, a clause start or where a transcript starts a sentence.
+- Fixed: in a song that repeats its chorus, a whole chorus could appear twice, the second time as one giant line.
+- A published line that was laid over other words goes. An added word more than three seconds from its line goes too: that is mostly a host talking before the song.
 - A published line that at least three of six transcripts heard can no longer get lost.
 - A word that five of six transcripts wrote and the sound models hear stays, also when Whisper was unsure.
 - A published word nobody wrote gets the form the same line has elsewhere, if five of six transcripts wrote that one ("taste" / "tastes").
