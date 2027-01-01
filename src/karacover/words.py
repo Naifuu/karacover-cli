@@ -155,7 +155,8 @@ def lay_out(draft: dict, timed: list[list], final: list[dict], at: dict[str, tup
             adlibs.remove(shown)
             continue
         li = line_of[f["line"]]
-        own = [w["t"] for k, w in enumerate(draft["lines"][li]["words"]) if (li, k) in sung and w["t"]]
+        own = [w["t"] or [x["start"], x["end"]] for k, (w, x) in enumerate(zip(draft["lines"][li]["words"], timed[li]))
+               if (li, k) in sung and (w["t"] or x)]
         if own and min(max(a - f["e"], f["s"] - b) for a, b in own) > FAR:
             continue                                         # talk, or a line of its own: see unlisted.py
         more.setdefault(last if last and last[0] == li else (li, first[li] - 1), []).append(f)

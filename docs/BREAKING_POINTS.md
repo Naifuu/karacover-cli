@@ -38,7 +38,7 @@ These are the places where the pipeline can fail, needs a judgement call, or isn
 - **Still open:**
   - **runs of "la la" or "yeah yeah":** nobody can hear reliably how many there are; the count can be off by a few
   - a very short word ("and", "it") can still be wrong, up to a handful per song; fresh runs can differ in such words
-  - extra lines that are not in the official lyrics are not shown (they would have to come from the transcripts, whose words aren't trusted)
+  - lines that are not in the official lyrics are shown only if most of six transcripts agree on the words, and only between official lines (see PIPELINE.md); a missing first or last verse stays missing
   - word changes inside a line ("can" for "could") stay official
   - a skipped line whose gap is filled with loud non-vocal bleed can be kept unheard; it is flagged as KEPT UNHEARD in the reports
   - non-English: Whisper runs in English (see 6)

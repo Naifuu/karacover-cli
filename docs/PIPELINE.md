@@ -13,7 +13,11 @@ These two steps replace sections 4 and 5 below, which describe the first, manual
 **Which words are sung** (`verify` stage)
 1. `structure.py`: the official lines are laid along one transcript. This result is the floor.
 2. `heard.py`: six transcripts (Whisper medium.en, large-v3-turbo and large-v3, each on the vocal stem and on the full mix) are made into one. A word counts if two of them wrote something there.
-3. `standard.follow()`: the official lyrics are laid along that. A whole line that step 1 has and this one lost comes back.
+3. `standard.follow()`: the official lyrics are laid along that. Then the draft is repaired, in this order:
+   - `unlisted.remove()`: a line laid over other words goes. What was heard there sounds different, and most transcripts agree on it.
+   - `lost.restore()`: an official line that at least three transcripts heard and the draft lacks comes back.
+   - `unlisted.add()`: words that most transcripts agree on and no line explains become a new line, split to fit one row. Only between official lines: before and after the song there is often talk. So if the lyrics lack the start or the end of the song, it stays empty there.
+   - `words.keep_lines()`: a whole line that step 1 has and the draft lost comes back, if something is sung there that nothing else explains.
 4. `evidence.py`, `facts.py`: for every doubtful word, what the transcripts, two letter models and the singing model say.
 5. `facts.rules()` decides, or with `--jev` the online service Jev. If this whole check fails, the result of step 1 is used.
 
