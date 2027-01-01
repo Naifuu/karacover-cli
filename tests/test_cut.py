@@ -15,7 +15,7 @@ import soundfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from karacover import (align, beats, check, cli, cut, download, jev, listen, lyrics, models, prepare, render,  # noqa: E402
+from karacover import (align, check, cli, cut, download, jev, listen, lyrics, models, prepare, render,  # noqa: E402
                        separate, stretches, subs, verify)
 from karacover.util import Job, KaraokeError  # noqa: E402
 
