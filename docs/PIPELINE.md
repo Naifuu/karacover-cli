@@ -10,12 +10,12 @@ This is the manual pipeline the CLI was built from: how each step was worked out
 
 These two steps replace sections 4 and 5 below, which describe the first, manual version.
 
-**What is cut off around the song** (`--jev`, just before the `verify` stage; `cut.py`, `stretches.py`, `listen.py`). `prepare` removes only silence. The rest needs the stems and the transcripts, so it comes after `separate` and `lyrics`.
+**What is cut off around the song** (`--jev`, just before the `verify` stage; `cut.py`, `stretches.py`, `listen.py`). `prepare` removes only silence. The rest needs the stems, a transcript and the lyrics, so it comes after `separate` and `lyrics`.
 1. `listen.py`: a sound model (BEATs) hears mix, voice and instruments and says every 40 ms how much speech, singing, music and applause there is.
 2. `stretches.py` divides the recording where a voice, music or a crowd starts or stops, or speech turns into singing. Starts are moved to the real first sound. Music under cheering is found by its low notes.
-3. Jev gets every stretch with its times, loudness, tempo, sounds, the words of all transcripts, the published lines heard in it, and how it ends. It is asked for each one: the song, the song and something else at once, talk, a jingle, an audience, or something else? Asked directly for the start and the end, it cut openings that are sung without instruments.
-4. `sides()`: for every possible cut, how likely is it that everything outside is not the song and everything inside is? A cut is made only if Jev is at least 80 % sure that there is something to cut, and it lies where at least half of that certainty agrees. So doubt makes a cut smaller, never larger.
-5. `apply()` cuts `audio.wav` and both stems and moves the words of the transcripts. Nothing is separated or transcribed again. `job.start` and `job.end` move too, so the rest of the pipeline sees the same as after `--start` and `--end`.
+3. Jev gets every stretch with its times, loudness, tempo, sounds, the words Whisper medium.en wrote, the published lines heard in it, and how it ends. It is asked for each one: the song, the song and something else at once, talk, a jingle, an audience, or something else? Asked directly for the start and the end, it cut openings that are sung without instruments.
+4. `sides()`: for every possible cut, how likely is it that everything outside is not the song and everything inside is? A cut is made only if Jev is at least 80 % sure that there is something to cut, and it is only as large as it is 70 % sure of. So doubt makes a cut smaller, never larger.
+5. `apply()` cuts `audio.wav` and both stems. Nothing is separated again. `verify` listens to the cut voice afresh, which is one more Whisper pass: with a jingle in front of it, four of six transcripts missed the first line of a song that they hear without it. Nothing cut, no extra pass. `job.start` and `job.end` move too, so the rest of the pipeline sees the same as after `--start` and `--end`.
 
 A start cut lies 0.1 s before the first sound, 0.3 s under cheering, or 0.4 s after the talk if the pause is not silent. An end cut lies where the last sound has faded, or 1 s into the applause. `cut.json` holds the stretches and the answers. It takes about 30 s on a processor, and costs less than a cent.
 
