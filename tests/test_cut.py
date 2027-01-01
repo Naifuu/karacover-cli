@@ -16,7 +16,7 @@ import soundfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from karacover import (align, beats, check, cli, cut, download, jev, listen, lyrics, models, prepare, render,  # noqa: E402
-                       separate, stretches, subs, verify, words)
+                       separate, stretches, subs, verify)
 from karacover.util import Job, KaraokeError  # noqa: E402
 
 TEXT = ["Silver river runs below", "Paper lanterns gently glow"]
@@ -28,7 +28,7 @@ KIND = {"jingle": "jingle", "talk": "talk", "music": "song", "sing": "song", "au
 
 
 def recording():
-    """(waves, sounds, beat, transcripts) of ROW, 16 kHz."""
+    """(waves, sounds, beat, words) of ROW, 16 kHz."""
     sr, rng = listen.SR, np.random.default_rng(1)
     names, total = listen.names(), sum(d for _, d in ROW)
     n = total * sr
@@ -59,7 +59,7 @@ def recording():
     beat = np.zeros(total * 50)
     beat[::25] = .9
     waves = {k: x.astype(np.float32) for k, x in (("mix", voice + inst), ("voice", voice), ("inst", inst))}
-    return waves, sounds, beat, {"medium.en/stem": said, "medium.en/mix": said}
+    return waves, sounds, beat, said
 
 
 def divided(start=0.0):
@@ -115,7 +115,7 @@ class Stretches(unittest.TestCase):
             sounds[k][names.index("Applause"), :250] = .8
             sounds[k][names.index("Music"), 250:] = .8                         # the model hears it only when they stop
         mix = (crowd + notes).astype(np.float32)
-        r = stretches.divide({"mix": mix, "voice": mix * 0, "inst": mix}, sounds, names, np.zeros(2000), {"a/stem": []})
+        r = stretches.divide({"mix": mix, "voice": mix * 0, "inst": mix}, sounds, names, np.zeros(2000), [])
         first = next(s for s in r["stretches"] if s["music"])
         self.assertAlmostEqual(first["start"], 6, delta=.25)
         self.assertTrue(first["crowd"])
@@ -159,8 +159,8 @@ class Request(unittest.TestCase):
     def test_what_jev_reads(self):
         rows = self.state["recording"]
         talk = next(x for x in rows if x["voice"] == "speaking")
-        self.assertEqual(talk["words"]["A, voice only"], "welcome to the morning show")
-        self.assertEqual(talk["published_lyrics"], "0 of 10 written words; none of the published lines")
+        self.assertEqual(talk["words"], "welcome to the morning show")
+        self.assertEqual(talk["published_lyrics"], "0 of 5 written words; none of the published lines")
         self.assertTrue(talk["how_it_ends"].startswith("it stops, then 1."))
         song = next(x for x in rows if x["voice"] == "singing")
         self.assertIn("lines 1 to 2", song["published_lyrics"])
@@ -201,9 +201,8 @@ class Folder(unittest.TestCase):
             (self.dir / "job").mkdir(exist_ok=True)
             soundfile.write(str(self.dir / "job" / path), y // k, self.sr, subtype="PCM_16")
         said = [{"w": w, "s": s, "e": s + .5, "p": .9} for w, s in (("welcome", 4.0), ("silver", 20.0), ("bye", 66.0))]
-        prints = [verify.fingerprint(self.dir / "job" / f) for f in ("vocals.wav", "audio.wav")]
-        self.write("transcript.json", {"model": "medium.en", "mode": "plain+vad", "audio": prints[0], "words": said})
-        self.write("transcripts.json", {"audio": prints, "transcripts": {"medium.en/stem": said}})
+        self.write("transcript.json", {"model": "medium.en", "mode": "plain+vad", "words": said,
+                                       "audio": verify.fingerprint(self.dir / "job" / "vocals.wav")})
         self.write("song.json", {"artist": "A", "title": "Paper Boats", "lyrics_source": {"name": "lrclib"}})
         self.write("lyrics.official.txt", "\n".join(TEXT))
         self.job = Job(dir=str(self.dir / "job"), url="x", video_id="abcdefghijk", title="Paper Boats", start=2.0, end=72.0,
@@ -222,25 +221,22 @@ class Folder(unittest.TestCase):
 
 
 class Apply(Folder):
-    def test_sound_and_words_move_together(self):
+    def test_all_sounds_are_cut_alike(self):
         cut.apply(self.job, 12.0, 62.0)                        # source time: 10 to 60 in the files
         for name, k in (("audio.wav", 1), ("vocals.wav", 2), ("instrumental.wav", 3)):
             y, sr = soundfile.read(str(self.job.f(name)), dtype="int16")
             self.assertEqual((len(y), sr), (50 * self.sr, self.sr))
             self.assertEqual(np.flatnonzero(y[:, 0])[:3].tolist(), [0, sr, 2 * sr])
             self.assertEqual(y[0, 0], 9000 // k)
-        for d in (self.read("transcript.json"), ):
-            self.assertEqual([(w["w"], w["s"]) for w in d["words"]], [("silver", 10.0)])
         job = Job.load(self.job.path)
         self.assertEqual((job.start, job.end, job.beat), (12.0, 62.0, None))
         self.assertEqual(job.done, ["download", "prepare", "separate", "lyrics"])
 
-    def test_no_second_transcription(self):
+    def test_the_old_transcript_is_not_used_for_the_cut_voice(self):
+        """It is used without a cut, so a job with nothing to cut is transcribed once."""
+        self.assertEqual(len(verify.transcribe(self.job, "medium.en")), 3)
         cut.apply(self.job, 12.0, None)
-        d = self.read("transcripts.json")
-        self.assertEqual(d["audio"], [verify.fingerprint(self.job.f(f)) for f in ("vocals.wav", "audio.wav")])
-        self.assertEqual([w["w"] for w in d["transcripts"]["medium.en/stem"]], ["silver", "bye"])
-        self.assertEqual([w["w"] for w in verify.transcribe(self.job, "medium.en")], ["silver", "bye"])    # no Whisper
+        self.assertNotEqual(self.read("transcript.json")["audio"], verify.fingerprint(self.job.f("vocals.wav")))
 
     def test_start_is_a_whole_picture(self):
         cut.apply(self.job, 12.013, None)
@@ -264,14 +260,14 @@ class Stage(Folder):
     def run_stage(self, ask=None, key="k", hear=None):
         r = {}
 
-        def heard(job, transcripts):
+        def heard(job, words):
             r["r"] = divided(job.start)
             return r["r"]
         out = io.StringIO()
         with mock.patch.object(cut, "_hear", hear or heard), mock.patch.object(jev, "api_key", lambda: key), \
                 mock.patch.object(jev, "ask_all", ask or (lambda state, versions, key: answers(r["r"]))), \
                 mock.patch.object(cut, "duration", lambda p: 75.0), \
-                mock.patch.object(cut, "_transcripts", lambda job, m: {"medium.en/stem": []}), \
+                mock.patch.object(cut, "_words", lambda job, m: []), \
                 contextlib.redirect_stdout(out):
             cut.stage(self.job, "medium.en")
         return out.getvalue()
@@ -320,6 +316,13 @@ class Stage(Folder):
         half = {**dict.fromkeys(cut.KINDS, 0), "song": .5, "other": .5}
         self.untouched("unsure about the start and the end",
                        ask=lambda *a: answers(divided(2.0), talk=half, jingle=half, audience=half))
+
+    def test_lyrics_of_another_song(self):
+        self.write("lyrics.official.txt", "Nothing here was ever heard")
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(KaraokeError):
+            cut._words(self.job, "medium.en")
+        self.write("song.json", {"lyrics_source": {"name": "manual"}})         # --lyrics FILE: taken as it is
+        self.assertEqual([w["w"] for w in cut._words(self.job, "medium.en")], ["welcome", "silver", "bye"])
 
     def test_both_sides_by_hand(self):
         self.job.methods["given"] = {"start": 2.0, "end": 72.0}

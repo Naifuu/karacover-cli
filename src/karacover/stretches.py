@@ -3,7 +3,7 @@
 A new stretch begins where a voice, music or a crowd starts or stops, or where speech turns into singing. Nothing here
 knows which stretch is the song; cut.py asks Jev. Times are seconds of the source video.
 
-  divide()   the row of stretches, from the sound model (listen.py), the levels, the beats and the transcripts
+  divide()   the row of stretches, from the sound model (listen.py), the levels, the beats and a transcript
   points()   the places where a cut can be, and where exactly it lies there
 """
 from __future__ import annotations
@@ -106,7 +106,7 @@ def _music(L: dict, heard: dict, y: np.ndarray, sr: int, voice, people) -> np.nd
     plays = tidy(_on(sound, ri - 17, ri - 26) & _on(median_filter(music, 9), .42, .25) & tonal, .4, 1.)
     # an intro often starts softly under the cheering. A crowd has next to nothing below 400 Hz, instruments do
     under = tidy(people & ~voice & _on(low, -19, -23) & _on(low_clear, 13, 9), .5, .5)
-    plays = (plays | under) & ~tidy(L["mix"] < rm - 30, .3, 0)
+    plays = tidy(plays | under, 0, 1.) & ~tidy(L["mix"] < rm - 30, .3, 0)
     faint = L["mix"] < rm + QUIET
 
     def rise(x, j, width):
@@ -141,10 +141,10 @@ def _voice_kind(voice, talk, sing) -> np.ndarray:
     return kind
 
 
-def divide(waves: dict, sounds: dict, names: list[str], beat: np.ndarray, transcripts: dict, start: float = 0.0) -> dict:
+def divide(waves: dict, sounds: dict, names: list[str], beat: np.ndarray, words: list[dict], start: float = 0.0) -> dict:
     """waves: {"mix", "voice", "inst"}: samples at 16 kHz; sounds: the same through listen.hear(), names its rows;
-    beat: how likely a beat is, 50 per second; transcripts: {name: [{"w", "s", "e"}]}. Word times count from the start
-    of the audio, which is `start` in the source video."""
+    beat: how likely a beat is, 50 per second; words: [{"w", "s", "e"}], in seconds from the start of the audio, which is
+    `start` in the source video."""
     from scipy.ndimage import median_filter
 
     from .beats import FPS
@@ -176,10 +176,10 @@ def divide(waves: dict, sounds: dict, names: list[str], beat: np.ndarray, transc
     if len(edges) > 2 and (edges[-1] - edges[-2]) * H < .25:
         del edges[-2]
 
-    # recognisers write "thank you" into a guitar solo: words where the voice track is silent stand apart
+    # Whisper writes "thank you" into a guitar solo: words where the voice track is silent stand apart
     near = tidy(L["voice"] > rv - 30, 0, .3)
-    words = {k: [(w["w"], (w["s"] + w["e"]) / 2, near[int(max(0, w["s"] - .3) / H):int((w["e"] + .3) / H) + 1].any())
-                 for w in ws] for k, ws in transcripts.items()}
+    said = [(w["w"], (w["s"] + w["e"]) / 2, near[int(max(0, w["s"] - .3) / H):int((w["e"] + .3) / H) + 1].any())
+            for w in words]
     out = []
     for a, b in zip(edges, edges[1:]):
         f0, f1 = int(a * H * fps), max(int(a * H * fps) + 1, int(b * H * fps))
@@ -194,7 +194,7 @@ def divide(waves: dict, sounds: dict, names: list[str], beat: np.ndarray, transc
             "sounds": {names[i]: round(float(p[i]), 2) for i in np.argsort(-p)[:6]
                        if p[i] > .12 and names[i] not in ANYWHERE},
             "tempo": tempo(beat[int(a * H * FPS):int(b * H * FPS)], FPS),
-            **{key: {k: [w for w, t, voiced in ws if a * H <= t < b * H and voiced == want] for k, ws in words.items()}
+            **{key: [w for w, t, voiced in said if a * H <= t < b * H and voiced == want]
                for key, want in (("words", True), ("words_without_voice", False))}})
     return {"start": start, "end": round(size * H + start, 2), "stretches": out,
             "loud": [round(float(x), 1) for x in L["mix"] - peak]}
