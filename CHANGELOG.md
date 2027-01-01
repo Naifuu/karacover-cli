@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.3
 
 **Words**
 - Lines the singer sings and the published lyrics lack are now shown, if most of the six transcripts agree on them. Only between published lines: what stands before and after the song is often talk.
