@@ -378,8 +378,9 @@ class Options(unittest.TestCase):
     """What the command line hands to the stages; the stages themselves do nothing here."""
     def run_cli(self, job, *args):
         got = {}
-        from karacover import verify
+        from karacover import cut, verify
         with mock.patch.object(verify, "stage", lambda *a, use_jev: got.update(jev=use_jev)), \
+                mock.patch.object(cut, "stage", lambda *a: None), \
                 mock.patch.object(align, "stage", lambda j, m, timing, v: got.update(timing=timing)), \
                 mock.patch.object(cli, "lyrics_changed", lambda *a: False), \
                 contextlib.redirect_stdout(io.StringIO()):

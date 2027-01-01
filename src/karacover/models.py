@@ -32,6 +32,9 @@ FILES = {
     "beat_this-final0.ckpt": (                               # MIT
         "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt",
         "8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331", None),
+    "BEATs_strong_1.pt": (                                   # MIT
+        "https://github.com/fschmid56/PretrainedSED/releases/download/v0.0.1/BEATs_strong_1.pt",
+        "db13a79ae90a0cfd0f9911a6a1d8cdb89324322bee642dcfe32de022123b8b54", None),
 }
 
 

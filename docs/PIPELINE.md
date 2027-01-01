@@ -10,6 +10,17 @@ This is the manual pipeline the CLI was built from: how each step was worked out
 
 These two steps replace sections 4 and 5 below, which describe the first, manual version.
 
+**What is cut off around the song** (`--jev`, just before the `verify` stage; `cut.py`, `stretches.py`, `listen.py`). `prepare` removes only silence. The rest needs the stems and the transcripts, so it comes after `separate` and `lyrics`.
+1. `listen.py`: a sound model (BEATs) hears mix, voice and instruments and says every 40 ms how much speech, singing, music and applause there is.
+2. `stretches.py` divides the recording where a voice, music or a crowd starts or stops, or speech turns into singing. Starts are moved to the real first sound. Music under cheering is found by its low notes.
+3. Jev gets every stretch with its times, loudness, tempo, sounds, the words of all transcripts, the published lines heard in it, and how it ends. It is asked for each one: the song, the song and something else at once, talk, a jingle, an audience, or something else? Asked directly for the start and the end, it cut openings that are sung without instruments.
+4. `sides()`: for every possible cut, how likely is it that everything outside is not the song and everything inside is? A cut is made only if Jev is at least 80 % sure that there is something to cut, and it lies where at least half of that certainty agrees. So doubt makes a cut smaller, never larger.
+5. `apply()` cuts `audio.wav` and both stems and moves the words of the transcripts. Nothing is separated or transcribed again. `job.start` and `job.end` move too, so the rest of the pipeline sees the same as after `--start` and `--end`.
+
+A start cut lies 0.1 s before the first sound, 0.3 s under cheering, or 0.4 s after the talk if the pause is not silent. An end cut lies where the last sound has faded, or 1 s into the applause. `cut.json` holds the stretches and the answers. It takes about 30 s on a processor, and costs less than a cent.
+
+`methods.cut` in `job.json`, and the line `CUT {...}` on stdout (once per run, only with automatic cutting): `start`, `end`, `duration` in seconds of the source video; `start_by`, `end_by`: `jev`, `user` or `silence`; `cut`: a list of `{"from", "to", "what"}` with `talk`, `jingle`, `audience`, `other`; `note`: why nothing was decided, or empty.
+
 **Which words are sung** (`verify` stage)
 1. `structure.py`: the official lines are laid along one transcript. This result is the floor.
 2. `heard.py`: six transcripts (Whisper medium.en, large-v3-turbo and large-v3, each on the vocal stem and on the full mix) are made into one. A word counts if two of them wrote something there.
@@ -41,13 +52,13 @@ No beats, unsure beats or an error: the timing stays as it was, and the log says
 
 **The ball on the lead-in** (`layout.bounces()`, fixed rows only) uses the same beats, with both timings: up to three bounces from beat to beat, the last one onto the first syllable. If the last beat is too close to that syllable, the ball skips it. A bounce takes at least 0.3 s, so songs above 200 BPM bounce on every second beat. Without reliable beats, or without room for two of them, it makes three even bounces.
 
-**Files in the job folder:** `beats.json` (beats and bars), `transcripts.json`, `sound.npz`, `sing.npz` (caches), `evidence.json` (what the words were decided on), `words.json` (the decision), `timing.json` (words with syllables). `job.json` has `methods`: what was used, and why.
+**Files in the job folder:** `beats.json` (beats and bars), `cut.json` (what was cut off and why), `transcripts.json`, `sound.npz`, `sing.npz` (caches), `evidence.json` (what the words were decided on), `words.json` (the decision), `timing.json` (words with syllables). `job.json` has `methods`: what was used, and why.
 
 **Jev** (`--jev`, experimental, off by default; `context.py`, `jev.py`, `video.py`). The song is laid out as places: every line of the text, and every moment where the transcripts have words and the text has none.
 - **What it gets:** the numbered lyrics, all six transcripts side by side for every place, statements about the sound that held in tests, and the video's title, channel, description and length. The request describes and does not advise: each difference is given with both possible reasons.
 - **What it is asked:** for every place, whether it is the song, talk, both, or nothing. For every spot where the texts differ, which whole line is sung. For a moment without a line, whether something is sung there, and what. "No words are sung here" can be chosen everywhere except where only an added word is in question.
 - **What happens with the answer:** each question is asked five times with the options in another order. The most likely answer is used as it is (`SURE` in `context.py` can demand more). No key, no answer or an error: the text of the rules stays.
-- **What is sent:** this text and the public data of the video, including song and artist. No audio. Put `AI_GATEWAY_API_KEY` into the environment or into a `.env` file (see `.env.example`).
+- **What is sent:** this text, the description of the stretches above, and the public data of the video, including song and artist. No audio. Put `AI_GATEWAY_API_KEY` into the environment or into a `.env` file (see `.env.example`).
 
 Tested on eight live TV performances against their broadcast captions, missing plus extra words in all eight together: 259 with the rules, 214 with Jev on top (better in five songs, worse in two). More than half of the gain is talk before and after the song (39 to 13); inside the songs it is 220 to 201. Two faults of the request were repaired after a first look at these songs, so this is no proof for other songs. On ten sets of two songs checked by hand Jev made more mistakes than the rules (38 against 12), mostly small words that all six transcripts misheard.
 
@@ -64,6 +75,7 @@ Tested on eight live TV performances against their broadcast captions, missing p
 | [chinese-hubert-base](https://huggingface.co/TencentGameMate/chinese-hubert-base) | input of the model above | MIT |
 | [HubertFA](https://github.com/wolfgitpr/HubertFA) code and dictionary | same | Apache 2.0 |
 | [Beat This!](https://github.com/CPJKU/beat_this) `final0`, code and model | beats and bars | MIT. Its authors note that some of the training recordings are copyrighted |
+| [BEATs](https://github.com/microsoft/unilm/tree/master/beats), trained further in [PretrainedSED](https://github.com/fschmid56/PretrainedSED) (`BEATs_strong_1`) | speech, singing, music, applause (only with `--jev`) | MIT, both. The names of the sounds are those of [AudioSet](https://research.google.com/audioset/ontology/index.html), CC BY 4.0 |
 | [HubertFA breath model](https://github.com/wolfgitpr/HubertFA/releases/tag/v0.0.7) | finds breaths; everything works without it | not stated by its authors |
 
 ---

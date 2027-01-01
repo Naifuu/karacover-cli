@@ -1,8 +1,9 @@
-"""Optional and experimental (--jev): Jev (https://typesafe.ai) checks the text that the rules decided, through the
-Vercel AI Gateway.
+"""Optional and experimental (--jev): Jev (https://typesafe.ai) says what is the song and what is talk or a jingle
+(cut.py), and checks the text that the rules decided (context.py), through the Vercel AI Gateway.
 
-It gets the whole picture (context.py). Sent are the published lyrics, all six transcripts with their rough times, and
-the public data of the video: title, channel, description, length, song and artist. No audio. The key is
+Sent are the published lyrics, all six transcripts with their rough times, what the sound of the recording is like, in
+words and numbers, and the public data of the video: title, channel, description, length, song and artist. No audio.
+The key is
 AI_GATEWAY_API_KEY, from the environment or from a .env file (in the folder karacover is run in, or in the
 repository); it is never printed or stored.
 """
@@ -107,22 +108,26 @@ def _ask(body: dict, key: str, until: float) -> dict[str, dict[str, float]]:
     raise JevError(last)
 
 
+def ask_all(state: dict, versions: list[dict[str, dict]], key: str, ask=None) -> list[dict[str, dict[str, float]]]:
+    """versions: the same questions again and again, each time with another order of the choices. One dict of
+    {question: {choice: probability}} per version."""
+    ask = ask or _ask
+    jobs = [(n, body) for n, questions in enumerate(versions) for body in requests_of(state, questions)]
+    until = time.monotonic() + PATIENCE
+    replies = [ask(body, key, until) for _, body in jobs[:1]]   # alone: a refused key is not tried five times
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        replies += pool.map(lambda job: ask(job[1], key, until), jobs[1:])
+    out: list[dict] = [{} for _ in versions]
+    for (n, _), got in zip(jobs, replies):
+        out[n].update(got)
+    return out
+
+
 def decide(song, key: str, ask=_ask) -> tuple[list[dict], int]:
     """song: context.Song. (the changes that Jev's answers make, number of questions). Raises JevError; then the text
     of the rules stays."""
-    asked, state = song.asked(), song.state()
-    jobs, names = [], []
-    for n in range(ANSWERS):
-        made = {k: song.question(i, what, n) for k, (i, what) in asked.items()}
-        bodies = requests_of(state, {k: q for k, (q, _) in made.items()})
-        jobs += bodies
-        names += [{k: options for k, (_, options) in made.items()}] * len(bodies)
-    until = time.monotonic() + PATIENCE
-    replies = [ask(body, key, until) for body in jobs[:1]]   # alone: a refused key is not tried five times
-    with ThreadPoolExecutor(AT_ONCE) as pool:
-        replies += pool.map(lambda body: ask(body, key, until), jobs[1:])
-    answers: dict[str, list] = {k: [] for k in asked}
-    for got, options in zip(replies, names):
-        for k, p in got.items():
-            answers[k].append((options[k], p))
+    asked = song.asked()
+    made = [{k: song.question(i, what, n) for k, (i, what) in asked.items()} for n in range(ANSWERS)]
+    replies = ask_all(song.state(), [{k: q for k, (q, _) in m.items()} for m in made], key, ask)
+    answers = {k: [(m[k][1], got[k]) for m, got in zip(made, replies)] for k in asked}
     return [c for k, (i, what) in asked.items() if (c := song.change(i, what, answers[k]))], len(asked)
