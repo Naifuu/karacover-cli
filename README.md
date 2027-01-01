@@ -68,7 +68,7 @@ With `--jev`, karacover cuts off what stands before and after the song: a host, 
 - **Your own times win:** `--start 9` and `--end 197`, in seconds of the source video. If you set only one, the other side stays automatic.
 - **`--trim silence`** cuts off only silence, also with `--jev`. **`--trim none`** cuts off nothing.
 
-In our tests on 29 videos it cut off no music and no sung word. We looked at most of these videos while we built it, so expect mistakes on others. Without `--jev`, only silence is cut off.
+On 29 test videos we found no music and no sung word cut off, but nobody listened to them, and we built it on 23 of them. Some applause or talk can stay: up to three seconds more than needed. Expect mistakes on other videos. Without `--jev`, only silence is cut off.
 
 ### With the singer's voice
 
