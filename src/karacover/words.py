@@ -4,6 +4,9 @@
              one (heard.py), because each of them misses other words and sometimes whole lines
   draft      standard.follow() lays the published lyrics along it, with a first timing. A line that the
              verify stage has and the draft lost comes back if something is sung there
+  repairs    a line of the draft that lies over other words goes (unlisted.py), a published line that the
+             transcripts heard and the draft lacks comes back (lost.py), and words that no line explains
+             become a new line (unlisted.py)
   evidence   the transcripts, two letter models and the singing model, for every word (evidence.py, facts.py)
   decision   rules on these facts (facts.rules); or, with --jev and a key, Jev (jev.py)
 
@@ -22,7 +25,7 @@ import json
 
 import numpy as np
 
-from . import evidence, facts, heard, jev, lyrics, singmodel, standard
+from . import evidence, facts, heard, jev, lost, lyrics, singmodel, standard, unlisted
 from .structure import is_vocable_line
 from .sound import Sound, device, free_gpu, only_free_memory
 from .util import Job, level_db, log
@@ -202,14 +205,24 @@ def keep_lines(draft: dict, floor: list[str], loud, transcript: list[dict]) -> l
     return notes[::-1]
 
 
+def make_draft(text: str, six: dict[str, list[dict]], floor: list[str], loud, transcript: list[dict]) -> tuple[dict, list[str]]:
+    """The sung lines before the word check, and what was done, in plain words. text: the published lyrics;
+    six: the transcripts; floor, loud, transcript: see keep_lines()."""
+    draft = standard.follow(text, heard.merge(six))
+    notes = unlisted.remove(draft) + lost.restore(draft, six) + unlisted.add(draft)
+    notes += keep_lines(draft, floor, loud, transcript)
+    standard.mark_squeezed(draft["lines"])                   # the neighbours may have changed
+    return draft, notes
+
+
 def measure(job: Job, transcript: list[dict], model_name: str) -> dict:
     """Everything the decision needs: {"draft", "timed", "evidence"}. Raises if it cannot be made."""
     from .check import loud_mask
     text = lyrics.clean(job.f("lyrics.source.txt").read_text(encoding="utf-8"), brackets=True)
     sound = sound_of(job)
     six = transcripts(job, model_name, transcript)
-    draft = standard.follow(text, heard.merge(six))
-    notes = keep_lines(draft, lyrics.lines(job), loud_mask(level_db(job.f("vocals.wav")))[0], transcript)
+    loud = loud_mask(level_db(job.f("vocals.wav")))[0]
+    draft, notes = make_draft(text, six, lyrics.lines(job), loud, transcript)
     timed = standard.timed(draft, sound, standard.sections(sound.db, sound.notes, transcript))
     ev = evidence.collect(draft, timed, six, sound, singing_of(job))
     data = json.dumps({"draft": {"lines": draft["lines"], "transcript": draft["transcript"], "notes": notes},
@@ -221,6 +234,7 @@ def measure(job: Job, transcript: list[dict], model_name: str) -> dict:
 def decide(m: dict, use_jev: bool = False) -> dict:
     """The content of words.json from the result of measure()."""
     ev = m["evidence"]
+    facts.respell(ev)
     adlibs = [w["t"][0] for l in m["draft"]["lines"] for w in l["words"] if w.get("adlib")]
     its = [x for x in facts.items(ev) if not (x["kind"] == "extra" and facts.norm(x["word"]) in standard.ADLIB
                                               and any(abs(t - x["s"]) < .6 for t in adlibs))]

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+**Words**
+- Lines the singer sings and the published lyrics lack are now shown, if most of the six transcripts agree on them. Only between published lines: what stands before and after the song is often talk.
+- A published line that was laid over other words goes.
+- A published line that at least three of six transcripts heard can no longer get lost.
+- A word that five of six transcripts wrote and the sound models hear stays, also when Whisper was unsure.
+- A published word nobody wrote gets the form the same line has elsewhere, if five of six transcripts wrote that one ("taste" / "tastes").
+
 ## 0.2.2
 
 **Look**

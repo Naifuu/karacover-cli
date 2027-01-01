@@ -122,7 +122,8 @@ def official_lines(text: str) -> list[list[tuple[str, int]]]:
 
 def follow(text: str, transcript: list[dict]) -> dict:
     """{"lines": sung lines, "official": words per official line, "optional": bracket flags,
-    "transcript": the transcript words used}. The transcript may be the one of heard.merge()."""
+    "transcript": the transcript words used, "hidden": which of them are backing vocals that are not shown}.
+    The transcript may be the one of heard.merge()."""
     lines = official_lines(text)
     P = [(li, wi) for li, l in enumerate(lines) for wi in range(len(l))]
     N = len(P)
@@ -256,12 +257,13 @@ def follow(text: str, transcript: list[dict]) -> dict:
                                                         for w in l["words"])]
     out = [l for l in out if "span" in l or not any(a - 1 < l["words"][-1]["t"][1] and l["words"][0]["t"][0] < b + 1
                                                     for a, b in ooh)]
-    _mark_squeezed(out)
+    mark_squeezed(out)
     return {"lines": out, "official": [[w for w, _ in l] for l in lines],
-            "optional": [[bool(o) for _, o in l] for l in lines], "transcript": T}
+            "optional": [[bool(o) for _, o in l] for l in lines], "transcript": T,
+            "hidden": [t for t, p in path if p is not None and opt[p]]}
 
 
-def _mark_squeezed(lines: list[dict]) -> None:
+def mark_squeezed(lines: list[dict]) -> None:
     """An unheard word (or two) between two words that Whisper heard back to back may not be sung."""
     seq = [w for l in lines for w in l["words"]]
     for i, w in enumerate(seq):

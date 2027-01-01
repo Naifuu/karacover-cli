@@ -34,18 +34,30 @@ def _sounds() -> dict[str, list[str]]:
     return out
 
 
-def alike(a: str, b: str) -> bool:
-    """Do two words sound alike? Edit distance over their sounds."""
-    x, y = _sounds().get(norm(a)), _sounds().get(norm(b))
+def sounds_of(word: str) -> list[str] | None:
+    return _sounds().get(norm(word))
+
+
+@functools.lru_cache(maxsize=None)
+def by_sound(a: str, b: str) -> float:
+    """1 = the same sounds, 0 = nothing in common, or a word the dictionary lacks. Edit distance over the sounds."""
+    x, y = sounds_of(a), sounds_of(b)
     if not x or not y:
-        return sim(norm(a), norm(b)) >= .6
+        return 0.0
     d = list(range(len(y) + 1))
     for i, u in enumerate(x, 1):
         n = [i]
         for j, v in enumerate(y, 1):
             n.append(min(d[j] + 1, n[-1] + 1, d[j - 1] + (u != v)))
         d = n
-    return d[-1] / max(len(x), len(y)) <= .5
+    return 1 - d[-1] / max(len(x), len(y))
+
+
+def alike(a: str, b: str) -> bool:
+    """Do two words sound alike?"""
+    if not sounds_of(a) or not sounds_of(b):
+        return sim(norm(a), norm(b)) >= .6
+    return by_sound(a, b) >= .5
 
 
 def _match(R: list[tuple], T: list[tuple], pull: float, free: float, most: float, belongs: dict | None = None):
@@ -283,6 +295,24 @@ def whole_stretches(its: list[dict], add: set[str]) -> set[str]:
     return {x["id"] for xs in at.values() for x in xs if x["stretch"] < 4 or len(xs) >= x["stretch"] / 2}
 
 
+def respell(ev: dict) -> None:
+    """A published word nobody wrote gets the word that the transcripts agree on, if the same line has that one
+    elsewhere in the song ("taste" / "tastes"). Changes ev; doing it twice changes nothing more."""
+    lines: dict[int, list[dict]] = {}
+    for w in ev["words"]:
+        lines.setdefault(w["line"], []).append(w)
+    texts = [[w["w"] for w in ws] for ws in lines.values()]
+    normal = [[norm(w) for w in t] for t in texts]
+    for ws, own in zip(lines.values(), normal):
+        for k, w in enumerate(ws):
+            wrote = [norm(x) for x in w["votes"].values() if x not in (None, "same")]
+            alt = max(wrote, key=wrote.count, default="")
+            if alt and alt != own[k] and wrote.count(alt) >= SURE:
+                twin = next((t for t, n in zip(texts, normal) if n == own[:k] + [alt] + own[k + 1:]), None)
+                if twin:
+                    w["w"] = twin[k]
+
+
 def rules(its: list[dict]) -> tuple[set[str], set[str]]:
     """(published words to leave out, extra words to add), decided without Jev."""
     out, add = set(), set()
@@ -293,6 +323,9 @@ def rules(its: list[dict]) -> tuple[set[str], set[str]]:
             if not written and not x["alt"] and place.startswith("squeezed") and fit not in ("very", "good"):
                 out.add(x["id"])
         elif written - x["doubt"] > x["op"] / 2 and not x["held"]:
+            add.add(x["id"])
+        elif (written >= SURE and not x["held"] and fit in ("very", "good") and x["gain"] == "better with this word"
+              and place.startswith("enough")):               # the recognisers were unsure, but the sound models hear it
             add.add(x["id"])
         elif (x["similar"] and fit == "very" and any(alike(a, x["word"]) for a in x["alt"])
               and not place.startswith(("no room", "squeezed"))):

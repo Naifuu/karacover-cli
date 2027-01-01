@@ -37,7 +37,7 @@ def evidence() -> dict:
             ws.append({"id": f"w{len(ws)}", "w": w, "line": li, "s": round(t, 2), "n_sounds": 4,
                        "place": {"a": t, "b": t + d, "pitch": d, "db": 0.0},
                        "rank_singing_model": [18, 20] if skipped else [0, 20], "letter_models": {},
-                       "votes": 0 if skipped else 6, "t": [t, t + d], "sung": True})
+                       "votes": {}, "t": [t, t + d], "sung": True})
             if not skipped:
                 heard.append({"w": w, "s": round(t, 2), "e": round(t + d, 2), "p": 0.9})
             if w == "gently":
