@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.4
 
 **Talk, jingles and applause** (with `--jev`)
 - What stands before and after the song is cut off: a host, a station jingle, applause. Before, lyrics could appear on top of it. Nothing is ever cut out of the middle.
