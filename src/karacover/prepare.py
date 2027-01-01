@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .util import Job, duration, level_db, log, need, run, video_fps
+from .util import Job, KaraokeError, duration, level_db, log, need, run, video_fps
 
 FADE = 0.3
 
@@ -15,8 +15,8 @@ FADE = 0.3
 def auto_trim(job: Job, lead: float = 0.05, thresh_rel: float = 30.0) -> tuple[float, float]:
     """Trim leading/trailing near-silence only.
 
-    Spoken pre-roll, station idents and applause are NOT detected (see docs/BREAKING_POINTS.md);
-    pass --start/--end for those.
+    Talk, station jingles and applause are not silence: cut.py cuts them later, with --jev. Without it, pass
+    --start/--end.
     """
     db = level_db(job.f("source.mkv"))
     peak = np.percentile(db, 95)
@@ -28,14 +28,26 @@ def auto_trim(job: Job, lead: float = 0.05, thresh_rel: float = 30.0) -> tuple[f
     return start, end
 
 
+def by_hand(job: Job) -> bool:
+    """Did the user set the start or the end? Jobs from before 0.2.4 do not say so: then anything else than the
+    automatic trim is taken for the user's choice."""
+    if "given" in job.methods:
+        return any(x is not None for x in job.methods["given"].values())
+    s, e = auto_trim(job)
+    near = .6 / job.fps + .01
+    return abs(job.start - s) > near or job.end is None or abs(job.end - e) > near
+
+
 def stage(job: Job, start: float | None, end: float | None, trim: str) -> None:
     src = job.f("source.mkv")
     job.fps = video_fps(src)
     total = duration(src)
-    if trim == "auto" and start is None and end is None:
-        s, e = auto_trim(job)
-    else:
-        s, e = start or 0.0, end if end is not None else total
+    s, e = (0.0, total) if trim == "none" or None not in (start, end) else auto_trim(job)
+    s, e = s if start is None else start, e if end is None else end      # each given side wins, the other stays automatic
+    if e <= s:
+        raise KaraokeError(f"the end ({e:g} s) is not after the start ({s:g} s)")
+    job.methods["given"] = {"start": start, "end": end}
+    job.methods.pop("cut", None)
     # snap start to a video frame boundary so audio and picture stay locked
     s = round(s * job.fps) / job.fps
     e = min(e, total)

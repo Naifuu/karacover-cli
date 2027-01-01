@@ -22,6 +22,7 @@ dependencies = [
     "cmudict",         # sung syllables
     "librosa",         # pitch and loudness of the vocal stem
     "soundfile",
+    "scipy",           # where talk, music and applause start and stop
     "numba",           # the singing aligner's search
     "beat-this",       # beats and bars
     "torch<2.16",      # see below
@@ -41,4 +42,4 @@ karacover = "karacover.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-karacover = ["wordpool.txt"]
+karacover = ["wordpool.txt", "sounds.txt"]

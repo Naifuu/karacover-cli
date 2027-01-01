@@ -58,13 +58,15 @@ These are the places where the pipeline can fail, needs a judgement call, or isn
 - **Would need:** parsing of common cover title patterns ("Artist - Song (cover) | Performer") into song, original artist and performer.
 
 ## 4. Trimming — PARTIAL
-- **Handled:** `--trim auto` removes only leading and trailing near-silence.
-- **Not detected:**
-  - spoken intros, station idents or logos with audio (song 1 had 8.9 s of speech plus a jingle)
-  - applause and outro chatter
-  - **final-chord pitfall:** a short burst after a fade can be the *last chord*, which must be kept (song 1)
-- **Today:** pass `--start/--end` after checking the job's `audio.wav` or the source.
-- **Would need:** speech/music classification (e.g. a VAD on the vocal stem combined with energy on the instrumental) and applause detection.
+- **Handled:** `--trim auto` removes leading and trailing near-silence. With `--jev` also talk, station jingles and applause (`cut.py`; how it works is in `docs/PIPELINE.md`).
+- **Final-chord pitfall:** a short burst after a fade can be the *last chord*, which must be kept (song 1). It is kept.
+- **Soft starts under cheering:** the first version cut 1 to 7 s of the intro in six of eight live videos. Low notes show the music now: a crowd has next to nothing below 400 Hz.
+- **Not solved:**
+  - applause or talk that overlaps the last chord: up to 3 s of it can stay
+  - an intro without low notes under loud cheering can be cut
+  - talk in the middle of a recording is never cut
+  - without `--jev`: only silence. Pass `--start/--end`
+- **Checked on** 29 videos, by pictures and spectrograms, not by ear. 23 of them were seen while it was built. English songs only.
 
 ## 5. Vocal separation — PARTIAL
 - **Quality:** BS-RoFormer is strong, but there is bleed both ways.

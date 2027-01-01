@@ -145,6 +145,7 @@ class Job:
     needs_song: list[dict] | None = None  # set when the song is unknown: the top guesses (may be empty)
     # which methods were really used: "words" (jev | rules | verify | given), "timing" (singing | standard |
     # whisper), each with a "..._note" in plain words; "timing_wanted" and "jev_wanted" are what was asked for;
+    # "trim_wanted" and "given" (--start, --end) as well; "cut": what was cut off around the song, and why (cut.py);
     # "videos": the up-to-date videos, {"without_voice" | "with_voice": file} (file None = not known)
     methods: dict = field(default_factory=dict)
     bars: dict = field(default_factory=dict)   # the check against the bars: {"note", "moved": [a line per start]}

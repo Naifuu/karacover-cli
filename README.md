@@ -59,6 +59,17 @@ There are two timing methods:
 - **`--timing standard`** (default): the most reliable one, also on songs we did not tune it for.
 - **`--timing singing`** (experimental): uses a model trained on singing. It handles breaths, short pauses and unusual pronunciation better on some songs and is worse on others. Try it if the default feels off. It also tracks beats and bars: if a repeated line sits at another place in the bar than its repeats, karacover listens again and moves the word only if the sound supports it. Every moved word is in `check_report.md`.
 
+### Talk, jingles and applause
+
+With `--jev`, karacover cuts off what stands before and after the song: a host, a station jingle, applause. A sound model finds where voices, music and applause start and stop, and Jev says which of these parts are the song.
+
+- **You always see what was cut:** in the log, and with `karacover status <url>`. For example: `0:00.0-0:08.8: jingle and talk`.
+- **If Jev is unsure or does not answer,** only silence is cut off, and the log says so.
+- **Your own times win:** `--start 9` and `--end 197`, in seconds of the source video. If you set only one, the other side stays automatic.
+- **`--trim silence`** cuts off only silence, also with `--jev`. **`--trim none`** cuts off nothing.
+
+In our tests on 29 videos it cut off no music and no sung word. We looked at most of these videos while we built it, so expect mistakes on others. Without `--jev`, only silence is cut off.
+
 ### With the singer's voice
 
 `karacover run <url> --voice` makes the same video with the original sound. The lyrics, the timing and the picture do not change.
@@ -105,7 +116,7 @@ python -m venv .venv
 
 ## Set up Jev (optional)
 
-[Jev](https://docs.typesafe.ai) is a small decision model by TypeSafe AI. karacover shows it the published lyrics and everything the speech recognition heard, and asks two kinds of question: "is this the song, or is somebody talking?" and "which of these texts is sung here?" Its answer is used as it is.
+[Jev](https://docs.typesafe.ai) is a small decision model by TypeSafe AI. karacover shows it the published lyrics, everything the speech recognition heard and what the recording sounds like. It asks three kinds of question: "what is this part: the song, talk, a jingle, an audience?", "is this line the song, or is somebody talking?" and "which of these texts is sung here?" The first decides what is cut off before and after the song.
 
 In our tests it helped with live TV recordings, partly because it spots the host talking before and after the song. On two songs checked by hand it made more mistakes than the rules: it believes the speech recognition when every pass mishears the same word. That is why it is off unless you ask for it.
 
@@ -133,7 +144,7 @@ In our tests it helped with live TV recordings, partly because it spots the host
 **Good to know:**
 
 - **Cost:** about one cent per song in our tests. You pay Vercel directly.
-- **Privacy:** with `--jev`, this text is sent to the service: the lyrics, everything the speech recognition heard, short descriptions of the sound, and the public data of the video (title, channel, description, length, song and artist). Your audio and video stay on your computer.
+- **Privacy:** with `--jev`, this text is sent to the service: the lyrics, everything the speech recognition heard, a description of the sound (for every part of the recording its times, how loud it is, its tempo, and what a sound model hears in it, such as "singing" or "applause"), and the public data of the video (title, channel, description, length, song and artist). Your audio and video stay on your computer.
 - **Your key stays with you.** `.env` is ignored by git. Never commit it or share it.
 - **If Jev is unavailable,** you still get your video. karacover falls back to its own rules and says so in the log.
 - **Without `--jev`,** Jev is never contacted, even if you have a key.
@@ -145,7 +156,8 @@ In our tests it helped with live TV recordings, partly because it spots the host
 | Wrong song found | `karacover run <url> --artist "Artist" --title "Song"` |
 | Song not recognised | karacover stops and prints its best guesses. Pick one and run it again with `--artist` and `--title` |
 | Lyrics not found | Put them in a text file, one sung line per line: `--lyrics FILE` |
-| Talking, a jingle or applause in the video | Cut it off with `--start` and `--end`, in seconds |
+| Talking, a jingle or applause in the video | Use `--jev`, or cut it off yourself with `--start` and `--end`, in seconds |
+| Too much or too little was cut off | Set `--start` or `--end` yourself, or switch it off with `--trim silence` |
 | Timing feels off | Try `--timing singing` |
 | One word is wrong | Edit `timing.json` in the job folder, then run with `--from subs` |
 
@@ -153,7 +165,7 @@ In our tests it helped with live TV recordings, partly because it spots the host
 
 ## Known limits
 
-- **Talking or jingles** before and after the song are not cut automatically yet ([#1](https://github.com/Naifuu/karacover-cli/issues/1)).
+- **Talking or jingles** before and after the song are cut automatically only with `--jev`. It can be wrong: look at what it cut ([Talk, jingles and applause](#talk-jingles-and-applause)).
 - **Vocal runs** are shown as one long word. When a singer rolls a word into "a-ah-o-ooh", the separate notes are not shown.
 - **The end of a fading note** is hard to place, so the fill can stop a little early or late.
 - **Unusual pronunciation** can shift a word.
@@ -164,7 +176,6 @@ More detail: [docs/BREAKING_POINTS.md](docs/BREAKING_POINTS.md) and [docs/PIPELI
 
 ## Planned
 
-- Finding the start and end of the song automatically
 - Following the beat, with a visual count for the singer ([#13](https://github.com/Naifuu/karacover-cli/issues/13))
 - A practice export with separate vocals and a metronome ([#9](https://github.com/Naifuu/karacover-cli/issues/9))
 

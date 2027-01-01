@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+**Talk, jingles and applause** (with `--jev`)
+- What stands before and after the song is cut off: a host, a station jingle, applause. Before, lyrics could appear on top of it. Nothing is ever cut out of the middle.
+- A sound model finds where voices, music and applause start and stop. Jev says what each part is. If it is unsure or does not answer, only silence is cut off, as before.
+- The log, `karacover status` and `job.json` say what was cut off and why. Programs that call karacover get a line `CUT {...}` with the times and the reasons.
+- `--trim silence` switches it off. `--trim none` cuts off nothing at all, as before.
+- **More is sent to Jev:** for every part of the recording its times, how loud it is, its tempo, and what the sound model hears in it. Still no audio, and nothing at all without `--jev`.
+- A song that was made before with `--jev`, or is run with it now, gets its cut on the next run: everything from the word check on is made again. Not if you set the start or the end yourself.
+- New download with `--jev`, on first use: BEATs (MIT), 347 MB. New dependency: SciPy, which librosa already brings along.
+
+**Trimming**
+- `--start` and `--end` each win on their own side, and the other side stays automatic. Before, silence on the other side was kept if you set only one.
+- Running a job again with the same `--start` and `--end` no longer starts it from the beginning.
+
 ## 0.2.3
 
 **Words**
