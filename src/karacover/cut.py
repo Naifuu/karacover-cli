@@ -20,10 +20,9 @@ import math
 import os
 import random
 import re
-from pathlib import Path
 
 from . import jev, lyrics, video
-from .stretches import QUIET, SPEAKING, divide, has_beat, points, silent
+from .stretches import SPEAKING, divide, has_beat, points, silent
 from .util import Job, KaraokeError, duration, log
 
 CERTAIN = .8                         # so sure must Jev be that there is something to cut
