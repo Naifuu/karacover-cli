@@ -28,7 +28,8 @@ LINES = [["Silver", "river", "so", "runs", "below"], ["Paper", "lanterns", "gent
 
 
 def evidence() -> dict:
-    """'so' is published but nobody heard it and there is no time for it; 'all' is sung but not published."""
+    """'so' is published but nobody heard it and there is no time for it; 'all' is sung but not published. All
+    recognisers wrote 'wooden' for 'Paper'."""
     ws, heard, t = [], [], 1.0
     for li, line in enumerate(LINES):
         for w in line:
@@ -39,7 +40,7 @@ def evidence() -> dict:
                        "rank_singing_model": [18, 20] if skipped else [0, 20], "letter_models": {},
                        "votes": {}, "t": [t, t + d], "sung": True})
             if not skipped:
-                heard.append({"w": w, "s": round(t, 2), "e": round(t + d, 2), "p": 0.9})
+                heard.append({"w": "wooden" if w == "Paper" else w, "s": round(t, 2), "e": round(t + d, 2), "p": 0.9})
             if w == "gently":
                 heard.append({"w": "all", "s": round(t + 0.5, 2), "e": round(t + 0.9, 2), "p": 0.9})
                 t += 0.5
@@ -62,7 +63,8 @@ def measured() -> dict:
         i += len(line)
         draft.append({"text": " ".join(line), "words": [{"w": w["w"], "t": w["t"], "ti": None} for w in ws]})
         timed.append([{"w": w["w"], "start": w["t"][0], "end": w["t"][1]} for w in ws])
-    return {"draft": {"lines": draft}, "timed": timed, "evidence": ev}
+    return {"draft": {"lines": draft}, "timed": timed, "evidence": ev, "video": {"title": "Made up", "kind": "live"},
+            "source": "\n".join(" ".join(l) for l in LINES)}
 
 
 def job_with_lyrics() -> Job:
@@ -105,9 +107,19 @@ def server(answer):
 
 
 def says(p):
-    """A good answer; p(word) is the certainty that the word is sung."""
-    return lambda body, n: (200, {}, json.dumps({"answers": {
-        q: {"noul": p(x["instructions"]["word"])} for q, x in body["questions"].items()}}).encode())
+    """A good answer: the text with 'wooden' has the certainty p, the text of the rules the rest. All of it is the song."""
+    def answer(body, n):
+        out = {}
+        for q, x in body["questions"].items():
+            c = x["criteria"]
+            if "the song" in c:
+                out[q] = {"probabilities": {k: float(k == "the song") for k in c}}
+                continue
+            new = next((k for k, v in c.items() if v.startswith("wooden lanterns gently all")), None)
+            old = next(k for k, v in c.items() if v in (Words.CHECKED[0].lower(), Words.CHECKED[1].lower()))
+            out[q] = {"probabilities": {k: p if k == new else (1 - p if new else 1) if k == old else 0 for k in c}}
+        return 200, {}, json.dumps({"answers": out}).encode()
+    return answer
 
 
 def with_key(value=SECRET):
@@ -134,7 +146,7 @@ class Words(unittest.TestCase):
             job, out = self.stage(use_jev=True)
         self.assertEqual(job.methods["words"], "rules")
         self.assertIn(f"Jev failed ({why})", job.methods["words_note"])
-        self.assertIn("own rules decided 2 unclear words", job.methods["words_note"])
+        self.assertIn("own rules decided 3 unclear words", job.methods["words_note"])
         self.assertEqual(out.count("Jev failed"), 1)
         self.assertEqual(self.lyrics(job), self.CHECKED)
         self.assertNotIn(SECRET, out + "".join(p.read_text(encoding="utf-8") for p in job.path.glob("*.*")))
@@ -142,44 +154,56 @@ class Words(unittest.TestCase):
 
     def test_rules(self):
         its = facts.items(evidence())
-        self.assertEqual([(x["word"], x["kind"]) for x in its], [("so", "text"), ("all", "extra")])
+        self.assertEqual([(x["word"], x["kind"]) for x in its], [("so", "text"), ("Paper", "text"), ("all", "extra")])
         self.assertEqual(facts.rules(its), ({"w2"}, {"c0"}))
 
     def test_jev_decides(self):
-        with server(says(lambda w: 0.9)) as got, with_key():
+        with server(says(0.9)) as got, with_key():
             job, out = self.stage(use_jev=True)
         self.assertEqual(job.methods["words"], "jev")
-        self.assertIn("Jev decided 2 unclear words", out)
-        self.assertEqual(self.lyrics(job), ["Silver river so runs below", "Paper lanterns gently all glow"])
+        self.assertIn("questions and changed 1 places", out)
+        self.assertEqual(self.lyrics(job), ["Silver river runs below", "Wooden lanterns gently all glow"])
         self.assertEqual(len(got), jev.ANSWERS)
         self.assertEqual({g["key"] for g in got}, {f"Bearer {SECRET}"})
         self.assertEqual({g["body"]["model"] for g in got}, {jev.MODEL})
+        state = got[0]["body"]["state"]
+        self.assertEqual(state["published_lyrics"], ["1. Silver river so runs below", "2. Paper lanterns gently glow"])
+        self.assertEqual(state["recording"]["title"], "Made up")
         self.assertNotIn(SECRET.encode(), got[0]["raw"])
         self.assertNotIn(SECRET, out + "".join(p.read_text(encoding="utf-8") for p in job.path.glob("*.*")))
 
-    def test_jev_unsure_keeps_the_published_text(self):
-        with server(says(lambda w: 0.5)), with_key():
+    def test_the_most_likely_answer_can_be_the_text_of_the_rules(self):
+        with server(says(0.4)), with_key():
             job, _ = self.stage(use_jev=True)
-        self.assertEqual(self.lyrics(job), [" ".join(l) for l in LINES])
+        self.assertEqual(self.lyrics(job), self.CHECKED)
 
     def test_the_mean_of_the_answers_counts(self):
-        wobbly = [0.0, 0.0, 0.0, 0.0, 1.0]                   # mean 0.2: leave out, do not add
-        with server(lambda b, n: says(lambda w: wobbly[n - 1])(b, n)), with_key():
-            job, _ = self.stage(use_jev=True)
-        self.assertEqual(self.lyrics(job), ["Silver river runs below", "Paper lanterns gently glow"])
+        for wobbly, first in (([0.0, 0.0, 0.0, 1.0, 1.0], "Paper"), ([0.0, 0.0, 1.0, 1.0, 1.0], "Wooden")):
+            with self.subTest(first), server(lambda b, n: says(wobbly[n - 1])(b, n)), with_key(), \
+                    mock.patch.object(jev, "AT_ONCE", 1):
+                job, _ = self.stage(use_jev=True)
+            self.assertEqual(self.lyrics(job)[1], f"{first} lanterns gently all glow")
+
+    def test_no_line_left_keeps_the_rules(self):
+        """Jev calls every place talk: that is no answer for a song."""
+        def talk(body, n):
+            return 200, {}, json.dumps({"answers": {q: {"probabilities": {
+                k: float(k == "talk") if "talk" in x["criteria"] else 1 / len(x["criteria"]) for k in x["criteria"]}}
+                for q, x in body["questions"].items()}}).encode()
+        self.fails(talk, "no line was left")
 
     def test_no_key(self):
         with mock.patch.object(jev, "api_key", lambda: None):
             job, out = self.stage(use_jev=True)
         self.assertEqual(job.methods["words"], "rules")
-        self.assertIn("Jev skipped: no AI_GATEWAY_API_KEY; own rules decided 2 unclear words", out)
+        self.assertIn("Jev skipped: no AI_GATEWAY_API_KEY; own rules decided 3 unclear words", out)
         self.assertEqual(self.lyrics(job), self.CHECKED)
 
     def test_without_the_option_nothing_is_sent(self):
-        with server(says(lambda w: 0.9)) as got, with_key():
+        with server(says(0.9)) as got, with_key():
             job, out = self.stage()
         self.assertEqual((job.methods["words"], got), ("rules", []))
-        self.assertIn("words: own rules decided 2 unclear words", out)
+        self.assertIn("words: own rules decided 3 unclear words", out)
 
     def test_refused_key_and_no_credit_are_not_repeated(self):
         for status, why in ((401, "the key was refused"), (402, "no credit left"), (403, "access refused")):
@@ -191,7 +215,7 @@ class Words(unittest.TestCase):
         self.fails(lambda b, n: (429, {"Retry-After": "999"}, b"{}"), "rate limit")
 
     def test_rate_limit_that_ends(self):
-        good = says(lambda w: 0.9)
+        good = says(0.9)
         with server(lambda b, n: (429, {}, b"{}") if n == 1 else good(b, n)), with_key(), \
                 mock.patch.object(jev.time, "sleep"):
             job, _ = self.stage(use_jev=True)
@@ -212,10 +236,18 @@ class Words(unittest.TestCase):
             stop.set()
 
     def test_unusable_answers(self):
-        one = lambda v: json.dumps({"answers": {"q0": {"noul": v}, "q1": {"noul": v}}}).encode()  # noqa: E731
-        for data in (b"not json", b"[]", b"{}", b'{"answers": {"q0": {"noul": 0.9}}}', one("yes"), one(7), one(None)):
-            with self.subTest(data):
-                self.fails(lambda b, n: (200, {}, data), "the answer could not be read")
+        def one(v):
+            return lambda b, n: (200, {}, json.dumps({"answers": {
+                q: {"probabilities": dict.fromkeys(x["criteria"], v)} for q, x in b["questions"].items()}}).encode())
+        for bad in (*(lambda b, n, d=d: (200, {}, d) for d in (b"not json", b"[]", b"{}", b'{"answers": {"q0": {}}}')),
+                    one("yes"), one(7), one(None), one(0)):
+            with self.subTest():
+                self.fails(bad, "the answer could not be read")
+
+    def test_evidence_saved_before_this_version(self):
+        old = {k: v for k, v in measured().items() if k not in ("source", "video")}
+        with server(says(0.9)), with_key():
+            self.assertEqual(words.decide(old, True)["method"], "jev")
 
     def test_no_connection(self):
         with with_key(), mock.patch.multiple(jev, URL="http://127.0.0.1:9/", PATIENCE=0.5, TIMEOUT=0.3):

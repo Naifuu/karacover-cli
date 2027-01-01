@@ -50,7 +50,7 @@ Each video gets its own folder, `work/<video-id>/`. If a run stops, the next one
 
 The official lyrics provide the wording. Several speech-recognition passes over the vocals, plus measurements of the sound itself, show what was really sung. Clear cases are settled by rules.
 
-With `--jev`, **Jev** decides the unclear ones instead. This is optional and experimental: see [Set up Jev](#set-up-jev-optional).
+With `--jev`, **Jev** then checks the whole text. This is optional and experimental: see [Set up Jev](#set-up-jev-optional).
 
 ### When they are sung
 
@@ -105,7 +105,9 @@ python -m venv .venv
 
 ## Set up Jev (optional)
 
-[Jev](https://docs.typesafe.ai) is a small decision model by TypeSafe AI. karacover asks it one kind of question: "is this word really sung here?" In our tests it caught some words the rules missed, but the rules were right more often. That is why it is off unless you ask for it.
+[Jev](https://docs.typesafe.ai) is a small decision model by TypeSafe AI. karacover shows it the published lyrics and everything the speech recognition heard, and asks two kinds of question: "is this the song, or is somebody talking?" and "which of these texts is sung here?" Its answer is used as it is.
+
+In our tests it helped with live TV recordings, partly because it spots the host talking before and after the song. On two songs checked by hand it made more mistakes than the rules: it believes the speech recognition when every pass mishears the same word. That is why it is off unless you ask for it.
 
 1. Create an API key in the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway). karacover reaches Jev through it.
 2. Copy the example file:
@@ -130,8 +132,8 @@ python -m venv .venv
 
 **Good to know:**
 
-- **Cost:** well under a cent per song in our tests. You pay Vercel directly.
-- **Privacy:** only text is sent: the lyrics, what the speech recognition heard, and descriptions of the sound. Your audio and video stay on your computer.
+- **Cost:** about one cent per song in our tests. You pay Vercel directly.
+- **Privacy:** with `--jev`, this text is sent to the service: the lyrics, everything the speech recognition heard, short descriptions of the sound, and the public data of the video (title, channel, description, length, song and artist). Your audio and video stay on your computer.
 - **Your key stays with you.** `.env` is ignored by git. Never commit it or share it.
 - **If Jev is unavailable,** you still get your video. karacover falls back to its own rules and says so in the log.
 - **Without `--jev`,** Jev is never contacted, even if you have a key.

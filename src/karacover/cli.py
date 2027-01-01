@@ -171,8 +171,9 @@ def main(argv: list[str] | None = None) -> int:
                         "singing = a model trained on singing (experimental: better on some songs, worse on others). "
                         "Both hand over to a simpler method if they fail")
     r.add_argument("--jev", action="store_true",
-                   help="ask Jev, an online service, about unclear words (experimental; only text is sent; needs "
-                        "AI_GATEWAY_API_KEY). Without it, or if it fails, karacover's own rules decide")
+                   help="let Jev, an online service, check the sung words (experimental; needs AI_GATEWAY_API_KEY). Sent are "
+                        "the lyrics, the transcripts and the video's title, channel, description and length, no audio. "
+                        "Without it, or if it fails, karacover's own rules decide")
     r.add_argument("--no-autofix", action="store_true", help="report timing problems but don't fix them")
     r.add_argument("--font", help="bold .ttf to use (default: Segoe UI Bold / Arial Bold / DejaVu Sans Bold)")
     r.add_argument("--layout", choices=["fixed", "two", "scroll", "list"],

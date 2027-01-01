@@ -11,6 +11,12 @@
 - A word that five of six transcripts wrote and the sound models hear stays, also when Whisper was unsure.
 - A published word nobody wrote gets the form the same line has elsewhere, if five of six transcripts wrote that one ("taste" / "tastes").
 
+**Jev** (`--jev`, experimental, still off by default)
+- Jev now sees the whole song: the full lyrics, all six transcripts side by side, and what kind of video it is. Before, it got single words with a few words around them.
+- It can say that somebody is talking, and that nothing is sung at a place. Its most likely answer is used directly. Without an answer the rules decide, as before.
+- **More is sent than before:** besides lyrics and transcripts also the public data of the video: title, channel, description, length, song and artist. Still no audio, and nothing at all without `--jev`.
+- It costs about one cent per song.
+
 ## 0.2.2
 
 **Look**

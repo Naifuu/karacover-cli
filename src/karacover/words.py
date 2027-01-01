@@ -8,7 +8,8 @@
              transcripts heard and the draft lacks comes back (lost.py), and words that no line explains
              become a new line (unlisted.py)
   evidence   the transcripts, two letter models and the singing model, for every word (evidence.py, facts.py)
-  decision   rules on these facts (facts.rules); or, with --jev and a key, Jev (jev.py)
+  decision   rules on these facts (facts.rules); with --jev and a key, Jev then checks
+             the text with the whole picture in view (context.py, jev.py)
 
 If anything here fails, the lyrics of the verify stage stay as they are.
 
@@ -25,7 +26,7 @@ import json
 
 import numpy as np
 
-from . import evidence, facts, heard, jev, lost, lyrics, singmodel, standard, unlisted
+from . import context, evidence, facts, heard, jev, lost, lyrics, singmodel, standard, unlisted, video
 from .structure import is_vocable_line
 from .sound import Sound, device, free_gpu, only_free_memory
 from .util import Job, level_db, log
@@ -278,7 +279,8 @@ def make_draft(text: str, six: dict[str, list[dict]], floor: list[str], loud, tr
 def measure(job: Job, transcript: list[dict], model_name: str) -> dict:
     """Everything the decision needs: {"draft", "timed", "evidence"}. Raises if it cannot be made."""
     from .check import loud_mask
-    text = lyrics.clean(job.f("lyrics.source.txt").read_text(encoding="utf-8"), brackets=True)
+    source = job.f("lyrics.source.txt").read_text(encoding="utf-8")
+    text = lyrics.clean(source, brackets=True)
     sound = sound_of(job)
     six = transcripts(job, model_name, transcript)
     loud = loud_mask(level_db(job.f("vocals.wav")))[0]
@@ -286,7 +288,8 @@ def measure(job: Job, transcript: list[dict], model_name: str) -> dict:
     timed = standard.timed(draft, sound, standard.sections(sound.db, sound.notes, transcript))
     ev = evidence.collect(draft, timed, six, sound, singing_of(job))
     data = json.dumps({"draft": {"lines": draft["lines"], "transcript": draft["transcript"], "notes": notes},
-                       "timed": timed, "evidence": ev}, ensure_ascii=False, default=float)
+                       "timed": timed, "evidence": ev, "source": source, "video": video.of(job)},
+                      ensure_ascii=False, default=float)
     job.f("evidence.json").write_text(data, encoding="utf-8")
     return json.loads(data)
 
@@ -299,23 +302,23 @@ def decide(m: dict, use_jev: bool = False) -> dict:
     adlibs = [w["t"][0] for l in m["draft"]["lines"] for w in l["words"] if w.get("adlib")]
     its = [x for x in facts.items(ev) if not (x["kind"] == "extra" and facts.norm(x["word"]) in standard.ADLIB
                                               and any(abs(t - x["s"]) < .6 for t in adlibs))]
-    method, note, key = "rules", "", None
-    if use_jev:
-        key = jev.api_key()
-        note = f"Jev skipped: no {jev.KEY}"
-    if key and its:
+    out, add = facts.rules(its)
+    lines, changes = lay_out(m["draft"], m["timed"], final_words(ev, out, facts.whole_stretches(its, add)), at)
+    method, note, key = "rules", f"own rules decided {len(its)} unclear words", jev.api_key() if use_jev else None
+    if key:
         try:
-            out, add = jev.decide(its, key)
-            method, note = "jev", f"Jev decided {len(its)} unclear words"
+            source = m.get("source") or "\n".join(l["text"] for l in m["draft"]["lines"])     # saved before 0.2.3
+            song = context.Song(m, its, lines, source, m.get("video"), at)
+            found, asked = jev.decide(song, key)
+            checked, more = song.apply(found)
+            if not checked:
+                raise jev.JevError("no line was left")
+            lines, changes, method = checked, changes + more, "jev"
+            note += f"; Jev answered {asked} questions and changed {len(more)} places"
         except Exception as e:  # noqa: BLE001 - never lose the video over an optional service
-            note = f"Jev failed ({e if isinstance(e, jev.JevError) else type(e).__name__})"
-    elif key:
-        note = "Jev not needed: no unclear words"
-    if method == "rules":
-        out, add = facts.rules(its)
-        note = "; ".join([*([note] if note else []), f"own rules decided {len(its)} unclear words"])
-    add = facts.whole_stretches(its, add)
-    lines, changes = lay_out(m["draft"], m["timed"], final_words(ev, out, add), at)
+            note = f"Jev failed ({e if isinstance(e, jev.JevError) else type(e).__name__}); {note}"
+    elif use_jev:
+        note = f"Jev skipped: no {jev.KEY}; {note}"
     return {"method": method, "note": note, "unclear": len(its), "changes": m["draft"].get("notes", []) + changes,
             "lines": lines, "transcript": m["draft"].get("transcript"), "draft": standard.as_lines(m["timed"])}
 

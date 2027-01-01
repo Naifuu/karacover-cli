@@ -19,7 +19,7 @@ These two steps replace sections 4 and 5 below, which describe the first, manual
    - `unlisted.add()`: words that most transcripts agree on and no line explains become a new line, split to fit one row. Only between official lines: before and after the song there is often talk. So if the lyrics lack the start or the end of the song, it stays empty there.
    - `words.keep_lines()`: a whole line that step 1 has and the draft lost comes back, if something is sung there that nothing else explains.
 4. `evidence.py`, `facts.py`: for every doubtful word, what the transcripts, two letter models and the singing model say.
-5. `facts.rules()` decides, or with `--jev` the online service Jev. If this whole check fails, the result of step 1 is used.
+5. `facts.rules()` decides. With `--jev`, the online service Jev then checks the text. If Jev fails, the text of the rules stays. If this whole check fails, the result of step 1 is used.
 
 Tested on 19 fresh sets of transcripts and stems from five songs, words per set that were missing / extra: 3.6 / 4.1 now, 11.6 / 5.4 with step 1 alone.
 
@@ -43,7 +43,15 @@ No beats, unsure beats or an error: the timing stays as it was, and the log says
 
 **Files in the job folder:** `beats.json` (beats and bars), `transcripts.json`, `sound.npz`, `sing.npz` (caches), `evidence.json` (what the words were decided on), `words.json` (the decision), `timing.json` (words with syllables). `job.json` has `methods`: what was used, and why.
 
-**Jev** (`--jev`, experimental) decided slightly worse than the rules on ten fresh test sets, so it is off by default. Put `AI_GATEWAY_API_KEY` into the environment or into a `.env` file (see `.env.example`). Only lyrics text and facts about single words are sent, no audio, title or artist. `python -m karacover.words evidence.json` repeats only the decision, without audio or GPU.
+**Jev** (`--jev`, experimental, off by default; `context.py`, `jev.py`, `video.py`). The song is laid out as places: every line of the text, and every moment where the transcripts have words and the text has none.
+- **What it gets:** the numbered lyrics, all six transcripts side by side for every place, statements about the sound that held in tests, and the video's title, channel, description and length. The request describes and does not advise: each difference is given with both possible reasons.
+- **What it is asked:** for every place, whether it is the song, talk, both, or nothing. For every spot where the texts differ, which whole line is sung. For a moment without a line, whether something is sung there, and what. "No words are sung here" can be chosen everywhere except where only an added word is in question.
+- **What happens with the answer:** each question is asked five times with the options in another order. The most likely answer is used as it is (`SURE` in `context.py` can demand more). No key, no answer or an error: the text of the rules stays.
+- **What is sent:** this text and the public data of the video, including song and artist. No audio. Put `AI_GATEWAY_API_KEY` into the environment or into a `.env` file (see `.env.example`).
+
+Tested on eight live TV performances against their broadcast captions, missing plus extra words in all eight together: 259 with the rules, 214 with Jev on top (better in five songs, worse in two). More than half of the gain is talk before and after the song (39 to 13); inside the songs it is 220 to 201. Two faults of the request were repaired after a first look at these songs, so this is no proof for other songs. On ten sets of two songs checked by hand Jev made more mistakes than the rules (38 against 12), mostly small words that all six transcripts misheard.
+
+`python -m karacover.words evidence.json` repeats only the decision, without audio or GPU.
 
 **Models.** Nothing is bundled. Each file is downloaded from its original source on first use.
 
